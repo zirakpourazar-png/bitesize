@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketchy</title>
+<meta name="description" content="Everyone draws the same thing, one line each. One of you has no idea what it is. An online party game for 3 to 8 friends.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffc928">
+<meta property="og:title" content="Sketchy: one of you is faking it">
+<meta property="og:description" content="Everyone draws the same thing, one line each. One of you has no idea what it is.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/sketchy.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffc928'/%3E%3Cpath d='M6 21q5-14 9-3t11-8' fill='none' stroke='%231d1a3d' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<style>
+@font-face{font-family:Grandstander;font-weight:600;src:url(../fonts/grandstander-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grandstander;font-weight:800;src:url(../fonts/grandstander-latin-800.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grandstander;font-weight:600;src:url(../fonts/grandstander-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Grandstander;font-weight:800;src:url(../fonts/grandstander-latin-ext-800.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--sun:#ffc928;--ink:#1d1a3d;--paper:#fff;--soft:#ffe28a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--sun);-webkit-text-size-adjust:100%}
+body{min-height:100%;color:var(--ink);font:600 18px/1.35 Grandstander,system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#app{min-height:100vh;min-height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px)}
+button,input{font:inherit;color:inherit}
+button{border:3px solid var(--ink);background:var(--paper);border-radius:16px;min-height:52px;padding:8px 20px 6px;font-weight:800;font-size:19px;cursor:pointer}
+button:active{transform:translateY(2px)}button:disabled{opacity:.4;cursor:default;transform:none}
+button.go{background:var(--ink);color:#fff;font-size:22px;min-height:60px}
+button.link{border:0;background:none;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-size:17px;padding:4px 10px}
+:focus-visible{outline:4px solid #2f6bff;outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px;gap:8px}.top a,.top button{color:inherit;font-weight:800;font-size:17px;text-decoration:underline;text-underline-offset:4px;border:0;background:none;padding:8px 4px;min-height:44px}
+h1{font-size:clamp(64px,21vw,116px);line-height:.95;font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(30px,8.4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.col{display:flex;flex-direction:column;gap:10px}
+input{width:100%;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:14px 16px 12px;font-size:21px;-webkit-user-select:text;user-select:text}
+ol{padding-left:1.3em;display:grid;gap:6px}
+.who{display:grid;gap:8px;list-style:none;padding:0}
+.who li,.who button{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 14px 6px;min-height:52px;font-weight:800;font-size:19px;text-align:left}
+.who .away{opacity:.45}.who em{margin-left:auto;font-style:normal;font-weight:600;font-size:16px}.who button.on{background:var(--ink);color:#fff}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;margin-top:-2px}
+div.who{grid-template-columns:1fr 1fr}.who button{padding:8px 10px 6px;min-width:0}
+.name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.word{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.word b{font-size:clamp(28px,8vw,38px);font-weight:800;line-height:1.05;letter-spacing:-.02em}.word span{font-size:16px;text-align:right}
+.word.fake b{color:#c81e3a}
+#sheet{position:relative;align-self:center;width:min(100%,calc(100dvh - 330px));min-width:240px;aspect-ratio:1;background:var(--paper);border-radius:6px;box-shadow:0 0 0 3px var(--ink);transform:rotate(-.6deg)}
+#sheet canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;border-radius:6px}
+.small #sheet{width:min(100%,calc(100dvh - 520px))}
+.turns{display:flex;flex-wrap:wrap;gap:6px}.turns span{display:flex;align-items:center;gap:7px;border-radius:99px;padding:5px 12px 3px 7px;font-size:16px;background:var(--soft);max-width:48%}.turns span.now{background:var(--ink);color:#fff}.turns .dot{width:18px;height:18px}
+.say{text-align:center;font-size:20px;font-weight:800;min-height:28px;text-wrap:balance}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts button{font-size:18px;padding:8px 6px 6px}
+table{width:100%;border-collapse:collapse;font-size:19px}td{padding:7px 4px 5px;border-top:2px solid #1d1a3d2e}tr:first-child td{border-top:0}td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}td .dot{display:inline-block;vertical-align:-5px;margin-right:10px}td:last-child{font-weight:800;width:3.2em}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px 10px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:88vw;text-align:center;z-index:3}#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), GAME='sketchy1', HERE=location.origin+location.pathname;
+const store={get(k){ try{ return JSON.parse(localStorage.getItem('sketchy.'+k)); }catch(e){ return null; } },set(k,v){ try{ localStorage.setItem('sketchy.'+k,JSON.stringify(v)); }catch(e){} }};
+const INK=['#2f6bff','#e8322f','#12995a','#a03be0','#f07800','#00a0b4','#e0409a','#7a5230'];
+/* ---- Words: [English, Turkish] ---- */
+const WORDS=[
+ [['an animal','bir hayvan'],'Elephant|Fil,Octopus|Ahtapot,Giraffe|Zürafa,Penguin|Penguen,Snail|Salyangoz,Shark|Köpekbalığı,Camel|Deve,Rabbit|Tavşan,Crocodile|Timsah,Owl|Baykuş,Hedgehog|Kirpi,Turtle|Kaplumbağa,Bat|Yarasa,Kangaroo|Kanguru'],
+ [['food','bir yiyecek'],'Pizza|Pizza,Hamburger|Hamburger,Ice cream|Dondurma,Fried egg|Sahanda yumurta,Watermelon|Karpuz,Simit|Simit,Döner|Döner,Birthday cake|Doğum günü pastası,Pineapple|Ananas,Popcorn|Patlamış mısır,Baklava|Baklava,Mushroom|Mantar,Banana|Muz,Cookie|Kurabiye'],
+ [['a vehicle','bir taşıt'],'Bicycle|Bisiklet,Helicopter|Helikopter,Submarine|Denizaltı,Ambulance|Ambulans,Tractor|Traktör,Hot air balloon|Sıcak hava balonu,Train|Tren,Ferry|Vapur,Rocket|Roket,Scooter|Scooter,Garbage truck|Çöp kamyonu,Tank|Tank,Sailboat|Yelkenli,Taxi|Taksi'],
+ [['something at home','evdeki bir eşya'],'Washing machine|Çamaşır makinesi,Toilet|Klozet,Sofa|Koltuk,Lamp|Lamba,Teapot|Çaydanlık,Iron|Ütü,Fridge|Buzdolabı,Mirror|Ayna,Vacuum cleaner|Elektrikli süpürge,Toothbrush|Diş fırçası,Clock|Saat,Bathtub|Küvet,Scissors|Makas,Umbrella|Şemsiye'],
+ [['a job','bir meslek'],'Doctor|Doktor,Firefighter|İtfaiyeci,Chef|Aşçı,Barber|Berber,Astronaut|Astronot,Pirate|Korsan,Dentist|Dişçi,Farmer|Çiftçi,Police officer|Polis,Clown|Palyaço,Diver|Dalgıç,Magician|Sihirbaz,Painter|Ressam,King|Kral'],
+ [['a place','bir yer'],'Beach|Plaj,Hospital|Hastane,Lighthouse|Deniz feneri,Castle|Kale,Island|Ada,Volcano|Yanardağ,Mosque|Cami,Bridge|Köprü,Cinema|Sinema,Cemetery|Mezarlık,Playground|Çocuk parkı,Desert|Çöl,Igloo|İglo,Gas station|Benzinlik'],
+ [['a sport or hobby','bir spor ya da hobi'],'Football|Futbol,Basketball|Basketbol,Fishing|Balık tutmak,Swimming|Yüzme,Skiing|Kayak,Boxing|Boks,Chess|Satranç,Camping|Kamp,Bowling|Bovling,Weightlifting|Halter,Tennis|Tenis,Archery|Okçuluk,Surfing|Sörf,Dancing|Dans'],
+ [['something scary or magical','korkunç ya da sihirli bir şey'],'Ghost|Hayalet,Dragon|Ejderha,Witch|Cadı,Vampire|Vampir,Unicorn|Tek boynuzlu at,Mermaid|Deniz kızı,Zombie|Zombi,Alien|Uzaylı,Skeleton|İskelet,Genie|Lamba cini,Mummy|Mumya,Robot|Robot,Spider web|Örümcek ağı,Monster|Canavar'],
+ [['something you wear','giyilen bir şey'],'Hat|Şapka,Glasses|Gözlük,High heels|Topuklu ayakkabı,Crown|Taç,Tie|Kravat,Socks|Çorap,Wedding dress|Gelinlik,Backpack|Sırt çantası,Watch|Kol saati,Glove|Eldiven,Bikini|Bikini,Scarf|Atkı,Boots|Bot,Pajamas|Pijama'],
+ [['nature','doğadan bir şey'],'Rainbow|Gökkuşağı,Palm tree|Palmiye,Mountain|Dağ,Lightning|Şimşek,Sunflower|Ayçiçeği,Cactus|Kaktüs,Waterfall|Şelale,Tornado|Hortum,Snowflake|Kar tanesi,Moon|Ay,Cloud|Bulut,River|Nehir,Rose|Gül,Earth|Dünya']
+].map(([name,list])=>({name,list:list.split(',').map(w=>w.split('|'))}));
+/* ---- Text in both languages ---- */
+const T={
+ en:{pitch:'One of you is faking it.',how:['Everyone gets the same word, except one player: the faker.','Take turns adding one line to the same drawing. Two lines each.','Vote for the faker. A caught faker can still escape by guessing the word.'],
+  name:'Your name',make:'Make a room',join:'Join the room',back:'Back to my room',more:'More games',lang:'Türkçe',lobby:'Who’s playing?',need:n=>n===1?'You need 1 more player':`You need ${n} more players`,share:'Invite friends',msg:'Come draw with us!',start:'Start',wait:n=>`Waiting for ${n} to start`,you:'you',away:'away',copied:'Link copied. Paste it to your friends.',nocopy:'Couldn’t copy. Copy the address from your browser.',
+  conn:'Connecting…',draw:'Draw',fake:'You’re the faker',hint:c=>`It’s ${c}. Blend in!`,round:n=>`Round ${n}`,your:'Your turn. Draw one line!',turn:n=>`${n} is drawing`,ok:'Keep it',redo:'Draw again',skip:n=>`Skip ${n}`,vote:'Who’s the faker?',voted:(a,b)=>`${a} of ${b} have voted`,talk:'Talk it over, then tap a name.',
+  caught:n=>`You caught ${n}!`,free:n=>`${n} got away with it!`,theword:w=>`The word was ${w}`,last:'You’re caught. Guess the word to escape!',lastw:n=>`${n} is guessing the word`,right:n=>`${n} guessed the word and escaped`,wrong:(n,w)=>`${n} guessed ${w}. Wrong!`,noguess:n=>`${n} didn’t guess`,votes:'votes',pts:'points',next:'Next round',watch:'You’re in from the next round.',leave:'Leave',sure:'Leave the room?',stay:'Stay',moved:'This room is now open in another tab.',here:'Use it here',full:'This room is full.'},
+ tr:{pitch:'Aranızdan biri sahtekâr.',how:['Herkese aynı kelime gelir, bir kişi hariç: sahtekâr.','Sırayla aynı resme birer çizgi eklersiniz. Kişi başı iki çizgi.','Sahtekârı oylarsınız. Yakalanan, kelimeyi bilirse yine kurtulur.'],
+  name:'Adın',make:'Oda kur',join:'Odaya gir',back:'Odama dön',more:'Diğer oyunlar',lang:'English',lobby:'Kimler oynuyor?',need:n=>`${n} kişi daha lazım`,share:'Arkadaşlarını çağır',msg:'Gel birlikte çizelim!',start:'Başla',wait:n=>`${n} başlatınca oyun açılacak`,you:'sen',away:'uzakta',copied:'Link kopyalandı. Arkadaşlarına yapıştır.',nocopy:'Kopyalanamadı. Adresi tarayıcıdan kopyala.',
+  conn:'Bağlanıyor…',draw:'Çiz',fake:'Sahtekâr sensin',hint:c=>`Konu: ${c}. Çaktırma!`,round:n=>`${n}. tur`,your:'Sıra sende. Tek çizgi çiz!',turn:n=>`${n} çiziyor`,ok:'Tamam',redo:'Baştan çiz',skip:n=>`Atla: ${n}`,vote:'Sahtekâr kim?',voted:(a,b)=>`${b} kişiden ${a} kişi oy verdi`,talk:'Önce tartışın, sonra bir isme dokun.',
+  caught:n=>`${n} yakalandı!`,free:n=>`${n} yakayı sıyırdı!`,theword:w=>`Kelime: ${w}`,last:'Yakalandın. Kurtulmak için kelimeyi bil!',lastw:n=>`${n} kelimeyi tahmin ediyor`,right:n=>`${n} kelimeyi bildi ve kurtuldu`,wrong:(n,w)=>`${n} “${w}” dedi. Yanlış!`,noguess:n=>`${n} tahmin etmedi`,votes:'oy',pts:'puan',next:'Sonraki tur',watch:'Sonraki turda sen de oynarsın.',leave:'Çık',sure:'Odadan çıkılsın mı?',stay:'Kal',moved:'Bu oda başka bir sekmede açıldı.',here:'Burada aç',full:'Bu oda dolu.'}
+};
+let lang=store.get('lang')||(/^tr/i.test(navigator.language)?'tr':'en'), L=T[lang];
+const li=()=>lang==='tr'?1:0;
+/* ---- The game, worked out from everyone's documents ----
+   A document: {n name, j joined, start, r:{rd, st:{turn:points}, vote, skip:[], guess}}
+   A start: {rd, by, lang, c category, w word, f faker, ps:[[id,name,colour]] in drawing order, tot:{id:points}, used:[]} */
+let net=null, me=null, mine=null, ghost=null, live={}, stepAt=0, stepKey='', kicked=false;
+const docOf=id=>net.docs.get(id);
+const roster=()=>[...net.docs.values()].filter(d=>d.n&&!d.left&&(d.id===me||net.here(d.id))).sort((a,b)=>a.j-b.j||(a.id<b.id?-1:1)).slice(0,8);
+function newest(){ let S=null; for(const d of net.docs.values()){ const s=d.start; if(s&&s.ps&&(!S||s.rd>S.rd||s.rd===S.rd&&s.by<S.by)) S=s; } return S; }
+function look(){
+  const S=newest(); if(!S) return {ph:'lobby'};
+  const ids=S.ps.map(p=>p[0]), R=id=>{ const d=docOf(id); return d&&d.r&&d.r.rd===S.rd&&d.r.by===S.by?d.r:{}; }, skip=new Set(); for(const d of net.docs.values()) if(d.r&&d.r.rd===S.rd&&d.r.by===S.by) for(const k of d.r.skip||[]) skip.add(k);
+  const G={S,ids,R,skip,lines:[],nm:id=>(S.ps.find(p=>p[0]===id)||[])[1]||'?',ink:id=>INK[(S.ps.find(p=>p[0]===id)||[0,0,0])[2]]}, N=ids.length*2;
+  let t=0; for(;t<N;t++){ const id=ids[t%ids.length],l=(R(id).st||{})[t]; if(l) G.lines.push([l,G.ink(id)]); else if(!skip.has('t'+t)) break; }
+  G.t=t; if(t<N) return Object.assign(G,{ph:'draw',on:ids[t%ids.length]});
+  const out=ids.filter(id=>skip.has('v'+id)), wait=ids.filter(id=>!R(id).vote&&!out.includes(id)); if(wait.length) return Object.assign(G,{ph:'vote',wait});
+  const got={}; for(const id of ids) got[id]=0; for(const id of ids) if(!out.includes(id)&&R(id).vote in got) got[R(id).vote]++;
+  G.got=got; const top=Math.max(...Object.values(got)); G.caught=got[S.f]===top&&ids.filter(id=>got[id]===top).length===1; const g=R(S.f).guess;
+  if(G.caught&&g===undefined&&!skip.has('g')) return Object.assign(G,{ph:'guess',on:S.f});
+  G.guess=skip.has('g')&&g===undefined?null:g; G.right=G.caught&&G.guess===S.w;
+  G.add={}; for(const id of ids) G.add[id]=id===S.f?(!G.caught?3:G.right?2:0):(!out.includes(id)&&R(id).vote===S.f?2:0); G.tot={}; for(const id of ids) G.tot[id]=(S.tot[id]||0)+G.add[id];
+  return Object.assign(G,{ph:'end'});
+}
+function save(){ store.set('room',{room:net.room,id:me,doc:mine}); }
+function push(){ net.push(); save(); }
+function changed(){
+  if(!net) return; const S=newest();
+  if(S&&(!mine.r||mine.r.rd!==S.rd||mine.r.by!==S.by)){ mine.start=S; mine.r={rd:S.rd,by:S.by,st:{},skip:[]}; ghost=null; live={}; if(S.lang!==lang){ lang=S.lang; L=T[lang]; } setTimeout(()=>net&&push(),0); }
+  render();
+}
+function begin(){
+  const G=look(), ps=roster(); if(ps.length<3) return; const S=G.S, R=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+  let used=S?S.used:[], c,w; for(let i=0;i<200;i++){ c=R(WORDS.length); w=R(WORDS[c].list.length); if(!used.some(u=>u[0]===c&&u[1]===w)&&!(used.length&&used[used.length-1][0]===c)) break; }
+  const tint={}; if(S) for(const p of S.ps) tint[p[0]]=p[2]; const free=INK.map((_,i)=>i).filter(i=>!ps.some(d=>tint[d.id]===i));
+  for(const d of ps) if(!(d.id in tint)) tint[d.id]=free.shift()??0;
+  const tot=Object.assign({},S?S.tot:{},G.tot||{}); // the first to draw moves on by one each round
+  const rd=S?S.rd+1:1, off=rd%ps.length, order=[...ps.slice(off),...ps.slice(0,off)];
+  mine.start={rd,by:me,lang,c,w,f:ps[R(ps.length)].id,ps:order.map(d=>[d.id,d.n,tint[d.id]]),tot,used:[...used,[c,w]].slice(-90)};
+  mine.r={rd,by:me,st:{},skip:[]}; ghost=null; live={}; push();
+}
+/* ---- Room ---- */
+const setHash=h=>{ try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){} };
+function enter(room){
+  const old=store.get('room'), same=old&&old.room===room, n=(store.get('name')||'').trim(); me=same?old.id:token(10); mine=same?old.doc:{j:Date.now(),r:null,start:null}; mine.n=n; delete mine.left; kicked=false; ghost=null; live={}; drawn='';
+  if(net) net.close(); setHash('#play='+room);
+  net=openRoom({game:GAME,room,id:me,doc:mine,change:changed,live:(id,o)=>{ if(o.p&&!(id in live&&o.k<live[id].k)){ live[id]=o; paint(); } },moved:()=>{ kicked=true; net.close(); render(); }}); save(); push(); wakeLock();
+}
+function leave(){ mine.left=true; net.push(); net.close(); net=null; store.set('room',null); setHash(''); render(); }
+let lock=null; async function wakeLock(){ try{ if(net&&!document.hidden) lock=await navigator.wakeLock.request('screen'); }catch(e){} } document.addEventListener('visibilitychange',wakeLock);
+/* ---- Sound ---- */
+let ac=null; function beep(...f){ try{ ac=ac||new (window.AudioContext||webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); f.forEach((h,i)=>{ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11; o.type='triangle'; o.frequency.value=h; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.16,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+.22); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+.25); }); }catch(e){} }
+/* ---- Screens ---- */
+let toastT=0; function toast(t){ $('toast').textContent=t; $('toast').classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>$('toast').classList.remove('on'),2600); }
+function el(tag,props,...kids){ const e=document.createElement(tag); for(const k in props||{}) if(k==='class') e.className=props[k]; else if(k==='style') e.style.cssText=props[k]; else if(k.startsWith('on')) e[k]=props[k]; else if(props[k]!==undefined&&props[k]!==false) e.setAttribute(k,props[k]===true?'':props[k]); e.append(...kids.flat().filter(x=>x!==null&&x!==undefined&&x!==false)); return e; }
+const btn=(t,f,c,off)=>el('button',{class:c||'',onclick:()=>{ beep(520); f(); },disabled:!!off},t);
+const dot=c=>el('i',{class:'dot',style:'background:'+c});
+let drawn='', ask=false;
+const invite=()=>shareLink(L.msg,HERE+'#play='+net.room,ok=>toast(ok?L.copied:L.nocopy));
+function topbar(G){ return el('div',{class:'top'},el('button',{onclick:()=>{ ask=true; render(); }},L.leave),el('span',{},!net.up?L.conn:G&&G.S?L.round(G.S.rd):''),net.docs.size<9?el('button',{onclick:invite},L.share):el('span')); }
+function home(){
+  const room=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1], old=store.get('room');
+  const inp=el('input',{maxlength:'12',placeholder:L.name,'aria-label':L.name,autocomplete:'nickname',enterkeyhint:'go'}); inp.value=store.get('name')||'';
+  const go=()=>{ const n=inp.value.trim(); if(!n){ inp.focus(); return; } store.set('name',n); beep(440,660); enter(room||token(10)); }; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  return [el('div',{class:'top'},el('a',{href:'../'},L.more),el('button',{onclick:()=>{ lang=lang==='tr'?'en':'tr'; L=T[lang]; store.set('lang',lang); render(); }},L.lang)),
+    el('div',{class:'mid'},el('div',{},el('h1',{},'Sketchy'),el('h2',{},L.pitch)),el('ol',{},L.how.map(t=>el('li',{},t))),el('div',{class:'col'},inp,el('button',{class:'go',onclick:go},room?L.join:L.make),!room&&old?btn(L.back,()=>{ if(inp.value.trim()) store.set('name',inp.value.trim()); enter(old.room); }):null))];
+}
+function lobby(){
+  const ps=roster(), boss=ps[0], n=3-ps.length;
+  return [topbar(),el('div',{class:'mid'},el('h2',{},L.lobby),el('ul',{class:'who'},ps.map((d,i)=>el('li',{},dot(INK[i]),el('span',{class:'name'},d.n),d.id===me?el('em',{},L.you):null))),
+    el('div',{class:'col'},btn(L.share,invite,n>0?'go':''),n>0?el('p',{class:'say'},L.need(n)):boss.id===me?btn(L.start,begin,'go'):el('p',{class:'say'},L.wait(boss.n))))];
+}
+const wordOf=(S,w=S.w)=>WORDS[S.c].list[w][li()];
+function banner(G){
+  const S=G.S,cat=WORDS[S.c].name[li()]; if(!G.ids.includes(me)) return el('div',{class:'word'},el('span',{},L.watch));
+  return S.f===me?el('div',{class:'word fake'},el('b',{},L.fake),el('span',{},L.hint(cat))):el('div',{class:'word'},el('b',{},wordOf(S)),el('span',{},cat));
+}
+const sheet=()=>el('div',{id:'sheet'},el('canvas',{'aria-label':L.draw}));
+function skipper(id,key,G){ // someone who left, or who takes far too long, can be passed over
+  if(id===me||!G.ids.includes(me)||net.here(id)&&Date.now()-stepAt<60000) return null;
+  return btn(L.skip(G.nm(id)),()=>{ mine.r.skip.push(key); push(); },'link');
+}
+function screen(G){
+  if(G.ph==='draw'){ const my=G.on===me;
+    return [topbar(G),banner(G),sheet(),el('div',{class:'turns'},G.ids.map(id=>el('span',{class:id===G.on?'now':''},dot(G.ink(id)),el('span',{class:'name',style:'all:unset'},G.nm(id))))),
+      my&&ghost&&ghost.done?el('div',{class:'row'},btn(L.redo,()=>{ ghost=null; live={}; net.say({p:[],k:Date.now()}); render(); }),btn(L.ok,()=>{ mine.r.st[G.t]=ghost.p; ghost=null; push(); },'go')):el('p',{class:'say'},my?L.your:L.turn(G.nm(G.on))),skipper(G.on,'t'+G.t,G)]; }
+  if(G.ph==='vote'){ const v=G.R(me).vote, inn=G.ids.includes(me);
+    return [topbar(G),banner(G),sheet(),el('h2',{},L.vote),el('div',{class:'who'},G.ids.filter(id=>id!==me).map(id=>el('button',{class:v===id?'on':'',disabled:!inn,'aria-pressed':String(v===id),onclick:()=>{ beep(520); mine.r.vote=id; push(); }},dot(G.ink(id)),el('span',{class:'name'},G.nm(id))))),
+      el('p',{class:'say'},v||!inn?L.voted(G.ids.length-G.wait.length,G.ids.length):L.talk),G.wait.map(id=>skipper(id,'v'+id,G))]; }
+  if(G.ph==='guess'){ const S=G.S, my=S.f===me;
+    if(!my) return [topbar(G),sheet(),el('div',{class:'mid'},el('h2',{},L.caught(G.nm(S.f))),el('p',{class:'say'},L.lastw(G.nm(S.f)))),skipper(S.f,'g',G)];
+    const list=WORDS[S.c].list.map((_,i)=>i), pick=list.filter(i=>i!==S.w).sort((a,b)=>(a*5+S.rd*3+S.w)%14-(b*5+S.rd*3+S.w)%14).slice(0,7); pick.push(S.w); pick.sort((a,b)=>wordOf(S,a).localeCompare(wordOf(S,b)));
+    return [topbar(G),sheet(),el('h2',{},L.last),el('div',{class:'opts'},pick.map(i=>btn(wordOf(S,i),()=>{ mine.r.guess=i; push(); })))]; }
+  const S=G.S, f=G.nm(S.f), ps=roster(), boss=ps[0], rank=[...G.ids].sort((a,b)=>G.tot[b]-G.tot[a]);
+  return [topbar(G),sheet(),el('div',{},el('h2',{},!G.caught?L.free(f):G.right?L.right(f):L.caught(f)),el('p',{style:'margin-top:6px'},L.theword(wordOf(S))+(G.caught&&!G.right?'. '+(G.guess===null?L.noguess(f):L.wrong(f,wordOf(S,G.guess))):''))),
+    el('table',{},el('tbody',{},rank.map(id=>el('tr',{},el('td',{},dot(G.ink(id)),G.nm(id)),el('td',{},G.got[id]?`${G.got[id]} ${lang==='en'&&G.got[id]===1?'vote':L.votes}`:''),el('td',{},G.add[id]?'+'+G.add[id]:''),el('td',{},G.tot[id]))))),
+    ps.length<3?el('p',{class:'say'},L.need(3-ps.length)):boss.id===me?btn(L.next,begin,'go'):el('p',{class:'say'},L.wait(boss.n))];
+}
+function render(){
+  let parts,key,G=null;
+  if(kicked){ key='kicked'+lang; parts=()=>[el('div',{class:'mid'},el('h2',{},L.moved),btn(L.here,()=>enter(net.room),'go'))]; }
+  else if(!net){ key='home'+lang+location.hash; parts=home; }
+  else if(ask){ key='ask'; parts=()=>[el('div',{class:'mid'},el('h2',{},L.sure),btn(L.stay,()=>{ ask=false; render(); },'go'),btn(L.leave,()=>{ ask=false; leave(); }))]; }
+  else { G=look(); if(ghost&&(G.on!==me||ghost.t!==G.t)) ghost=null; const ps=roster().map(d=>d.id+d.n).join();
+    const step=G.ph+(G.t||'')+(G.S?G.S.rd+G.S.by:''); if(step!==stepKey){ stepKey=step; stepAt=Date.now(); if(G.on===me){ beep(660,880); try{ navigator.vibrate(60); }catch(e){} } else if(G.ph==='end') beep(...(G.caught&&!G.right?[523,659,784]:[523,440,349])); else if(G.ph==='vote') beep(440,554); }
+    const late=G.ids?[G.on,...(G.wait||[])].filter(Boolean).map(id=>id!==me&&(!net.here(id)||Date.now()-stepAt>60000)).join():'';
+    key=[step,ps,net.up,lang,late,G.ph==='draw'?!!(ghost&&ghost.done):'',G.ph==='vote'?G.R(me).vote+'/'+G.wait.length:''].join('|'); parts=()=>G.ph==='lobby'?lobby():screen(G); }
+  if(key!==drawn){ const y=scrollY,same=drawn.split('|')[0]===key.split('|')[0]; drawn=key; document.documentElement.lang=lang; const a=$('app'); a.className=G&&G.ph!=='draw'&&G.ph!=='lobby'?'small':''; a.replaceChildren(...parts().flat().filter(Boolean)); scrollTo(0,same?y:0); hook(); }
+  paint(G);
+}
+/* ---- Drawing ---- */
+function strokeOn(x,l,c,k){ if(!l||l.length<2) return; x.strokeStyle=x.fillStyle=c; x.lineWidth=15*k; x.lineCap=x.lineJoin='round'; x.beginPath(); if(l.length<6){ x.arc(l[0]*k,l[1]*k,8*k,0,7); x.fill(); return; } x.moveTo(l[0]*k,l[1]*k); let i=2; for(;i<l.length-2;i+=2) x.quadraticCurveTo(l[i]*k,l[i+1]*k,(l[i]+l[i+2])/2*k,(l[i+1]+l[i+3])/2*k); x.lineTo(l[i]*k,l[i+1]*k); x.stroke(); }
+function paint(G){
+  const box=$('sheet'); if(!box||!net) return; G=G||look(); if(!G.S) return; const c=box.firstChild,w=Math.round(box.clientWidth*Math.min(3,devicePixelRatio||1)); if(c.width!==w) c.width=c.height=w; const x=c.getContext('2d'),k=w/1000; x.clearRect(0,0,w,w);
+  for(const [l,col] of G.lines) strokeOn(x,l,col,k);
+  if(G.ph==='draw') strokeOn(x,G.on===me?ghost&&ghost.p:live[G.on]&&live[G.on].p,G.ink(G.on),k);
+}
+function hook(){
+  const box=$('sheet'); if(!box) return; const c=box.firstChild; let pid=null,sent=0;
+  const at=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top].map(v=>Math.max(8,Math.min(992,Math.round(v/r.width*1000)))); };
+  c.onpointerdown=e=>{ if(pid!==null||e.button) return; const G=look(); if(G.ph!=='draw'||G.on!==me||ghost&&ghost.done) return; e.preventDefault(); pid=e.pointerId; try{ c.setPointerCapture(pid); }catch(_){} ghost={p:at(e),t:G.t}; paint(); };
+  c.onpointermove=e=>{ if(e.pointerId!==pid||!ghost) return; for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){ const [x,y]=at(q),p=ghost.p,n=p.length; if(n<900&&Math.hypot(x-p[n-2],y-p[n-1])>=9) p.push(x,y); } paint(); if(Date.now()-sent>220){ sent=Date.now(); net.say({p:ghost.p,k:sent}); } };
+  const up=e=>{ if(e.pointerId!==pid) return; pid=null; if(!ghost) return; if(e.type==='pointercancel'&&ghost.p.length<6){ ghost=null; paint(); return; } ghost.done=true; net.say({p:ghost.p,k:Date.now()}); render(); };
+  c.onpointerup=up; c.onpointercancel=up;
+}
+addEventListener('resize',()=>paint()); setInterval(()=>{ if(net&&!kicked) render(); },2000);
+addEventListener('hashchange',()=>{ const r=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1]; if(r&&(!net||net.room!==r)){ if(net){ net.close(); net=null; } start(); } });
+function start(){ const r=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1], old=store.get('room'); if(r&&old&&old.room===r&&store.get('name')) enter(r); else render(); }
+start();
+</script>
+</body>
+</html>

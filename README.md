@@ -1,9 +1,10 @@
 # Bitesize
 
-Small free games that run in the browser. No build step, no dependencies: each game is one HTML file.
+Small free games that run in the browser. No build step, no dependencies: each game is one HTML file. Online games share `shared/room.js`.
 
 - `index.html`: the home page
 - `crown-and-rubble/`: build a castle, then knock down the other one
+- `sketchy/`: online drawing game with one faker, 3 to 8 players
 - `gap-rush/`: one-thumb driving through crossing traffic
 
 ## Add a game
@@ -12,4 +13,4 @@ Small free games that run in the browser. No build step, no dependencies: each g
 2. Add a 1200 x 750 picture to `img/`.
 3. Copy one of the cards in the home page's `<main>` and change the link, picture and text.
 
-The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`).
+The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`). Sketchy uses Grandstander, under the same license (`fonts/OFL-grandstander.txt`).
