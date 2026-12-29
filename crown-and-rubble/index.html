@@ -945,11 +945,12 @@ addEventListener('hashchange',openLink);
 /* ---- Online: two phones, one battle ----
    Each player keeps one document in a shared room: their castle, their latest shot, and the battlefield after it.
    Whoever fires works out the result; the other phone plays the same shot and then takes over that result.
-   Rooms live on two free public message servers at once, so one of them may fail. Nothing personal is sent. */
-const NET={coins:300,servers:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],away:12000};
+   Rooms live on three free public message servers at once, so some may fail or be blocked (the last one uses the ordinary web port).
+   Most of them don't store messages, so a phone that joins or missed something asks the other one with "hi". Nothing personal is sent. */
+const NET={coins:300,servers:[['wss://broker.emqx.io:8084/mqtt'],['wss://broker.hivemq.com:8884/mqtt'],['wss://public.cloud.shiftr.io','public']],away:12000};
 const token=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghijkmnpqrstuvwxyz23456789'[v&31]).join('');
 // Just enough of the MQTT 3.1.1 protocol to publish and listen
-function wire(url,topic,onMessage,onOpen){
+function wire([url,user],topic,onMessage,onOpen){
   const enc=new TextEncoder(),dec=new TextDecoder(), text=t=>{ const b=enc.encode(t); return [b.length>>8,b.length&255,...b]; };
   const frame=(head,body)=>{ const len=[]; let n=body.length; do{ let d=n&127; n>>=7; if(n) d|=128; len.push(d); }while(n); return Uint8Array.from([head,...len,...body]); };
   let ws=null,up=false,closed=false,tries=0,again=0,beat=0,buf=new Uint8Array(0);
@@ -958,7 +959,7 @@ function wire(url,topic,onMessage,onOpen){
     clearTimeout(again); clearInterval(beat); up=false; buf=new Uint8Array(0); const old=ws; ws=null; if(old) try{ old.close(); }catch(e){}
     if(closed) return; let me; try{ me=ws=new WebSocket(url,'mqtt'); }catch(e){ return; } me.binaryType='arraybuffer';
     let alive=Date.now(); beat=setInterval(()=>{ if(me!==ws) return; if(Date.now()-alive>(up?45000:12000)) open(); else if(up) put(0xC0,[]); },15000);
-    me.onopen=()=>{ if(me===ws) put(0x10,[...text('MQTT'),4,2,0,60,...text('cr'+token(16))]); };
+    me.onopen=()=>{ if(me===ws) put(0x10,[...text('MQTT'),4,user?0xC2:2,0,60,...text('cr'+token(16)),...(user?[...text(user),...text(user)]:[])]); };
     me.onmessage=e=>{ if(me!==ws) return; alive=Date.now(); const got=new Uint8Array(e.data),all=new Uint8Array(buf.length+got.length); all.set(buf); all.set(got,buf.length); buf=all;
       for(;;){ let i=1,n=0,m=1,b; do{ if(i>=buf.length) return; b=buf[i++]; n+=(b&127)*m; m*=128; }while(b&128); if(buf.length<i+n) return;
         const head=buf[0],body=buf.subarray(i,i+n); buf=buf.slice(i+n); const type=head>>4;
@@ -984,7 +985,7 @@ function friendScreen(){
 }
 function netOpen(room,me,doc,q){
   if(net) netClose(); setHash('#play='+room); setLayout(false);
-  net={room,me,id:token(8),doc:doc||blankDoc(),q:[netPurse(),netPurse()],peer:null,mine:null,seen:0,joined:false,n:0,boss:0,idle:false,late:0,look:null,sent:0,said:'',live:false,over:false,wires:[]}; if(q) net.q[me]=fill(q);
+  net={room,me,id:token(8),doc:doc||blankDoc(),q:[netPurse(),netPurse()],peer:null,mine:null,seen:0,joined:false,n:0,boss:0,idle:false,late:0,look:null,sent:0,asked:0,said:'',live:false,over:false,wires:[]}; if(q) net.q[me]=fill(q);
   net.wires=NET.servers.map(u=>wire(u,'bitesize/cr1/'+room,netHear,netUp));
 }
 function netClose(){ if(!net) return; for(const w of net.wires) w.close(); clearTimeout(net.wait); net=null; $('peer').className=''; setHash(''); }
@@ -994,7 +995,9 @@ function netJoin(room){
   modal('Joining your friend…','This takes a few seconds.',[['Main menu',toMenu]]); state='pass';
   const me=net; net.wait=setTimeout(()=>{ if(net===me&&!net.joined) modal('Can’t connect','Check your internet connection.',[['Try again',()=>netJoin(room)],['Main menu',toMenu]]); },15000);
 }
+function netAsk(){ net.asked=Date.now(); for(const w of net.wires) w.send(net.me+'/hi',{hi:1}); }
 function netUp(){ // connected, or connected again
+  netAsk();
   if(net.joined){ netPush(); return; }
   if(net.soon) return; net.soon=true; const me=net; setTimeout(()=>{ // what the room already holds arrives first
     if(net!==me) return; const o=net.mine; if(o&&o.s>=net.doc.s){ const c=o.load&&decodeCastle(o.load.c); net.doc=o; if(c){ const q=net.q[net.me]=netPurse(); q.castle=c; q.coins-=spent(c); } }
@@ -1003,6 +1006,8 @@ function netUp(){ // connected, or connected again
 }
 function netHear(sub,o,kept){
   if(!net) return; const [side,extra]=sub.split('/'), own=+side===net.me; if(!own&&!kept) net.seen=Date.now();
+  if(extra==='hi'){ if(!own&&net.joined&&!kept) for(const w of net.wires) w.send(net.me,net.doc,true); return; }
+  if(extra&&!own&&!kept&&net.joined&&(!net.peer||o.s>net.peer.s)&&Date.now()-net.asked>1500) netAsk();
   if(extra){ if(!own&&!kept&&Number.isFinite(o.g)) net.look=o; return; }
   if(!own){ if(+side===1-net.me&&(!net.peer||o.id!==net.peer.id?(o.c||0)>=(net.peer?net.peer.c||0:0):o.s>net.peer.s)){ if(!net.peer||net.peer.id!==o.id){ net.sent=0; net.seen=Date.now(); } if(!net.peer&&!o.left){ toast('Your friend is here!',1.8); sfx.glue(); } net.peer=o; net.late=0; } return; }
   if(o.id===net.id) return;
@@ -1043,7 +1048,7 @@ function netShot(o){ net.boss=turn; if(turn===net.me&&!net.replay){ net.doc.shot
 function netTick(dt){
   if(!net.joined) return; const d=net.doc,P=net.peer,now=Date.now(),me=net.me;
   // a sign of life, and where the cannon points
-  const g=[gunOf(me),aimA[me]].map(v=>+v.toFixed(2)),said=g.join(); if(now-net.sent>(said!==net.said&&net.live?160:3000)){ net.sent=now; net.said=said; for(const w of net.wires) w.send(me+'/l',{g:g[0],a:g[1]}); }
+  const g=[gunOf(me),aimA[me]].map(v=>+v.toFixed(2)),said=g.join(); if(now-net.sent>(said!==net.said&&net.live?160:3000)){ net.sent=now; net.said=said; for(const w of net.wires) w.send(me+'/l',{g:g[0],a:g[1],s:d.s}); }
   const up=net.wires.some(w=>w.up), here=now-net.seen<NET.away, same=P&&P.rd===d.rd;
   const say=state==='shop'?'':!up?'Connecting…':!P?'Send the link to a friend':P.left?'Your friend left':!here?'Your friend is away':net.over?(P.rd>d.rd?'Your friend wants a rematch':'Your friend is here'):!net.live?(same&&P.ready?'Your friend is ready':'Your friend is building'):state==='aim'&&turn!==me?'Your friend is aiming':'';
   const e=$('peer'),cls=(say?'on':'')+((net.live?me===0:me===1)?' right':'')+(!P&&up?' ask':''); if(e.textContent!==say) e.textContent=say; if(e.className!==cls) e.className=cls;
