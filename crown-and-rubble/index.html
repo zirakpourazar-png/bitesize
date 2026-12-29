@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Crown and Rubble</title>
-<meta name="description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castle codes to send to friends.">
+<meta name="description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castles you can send to friends.">
 <meta property="og:title" content="Crown and Rubble">
-<meta property="og:description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castle codes to send to friends.">
+<meta property="og:description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castles you can send to friends.">
 <meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/crown-and-rubble.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -109,7 +109,7 @@ button[disabled]{opacity:.4;pointer-events:none}
       <button data-go="two"><canvas></canvas><b>Two players</b><small>Take turns on one phone</small></button>
       <button data-go="wave"><canvas></canvas><b>Waves</b><small id="waveNote"></small></button>
       <button data-go="daily"><canvas></canvas><b>Daily castle</b><small id="dayNote"></small></button>
-      <button data-go="code"><canvas></canvas><b>Castle codes</b><small>Attack a friend’s castle</small></button>
+      <button data-go="code"><canvas></canvas><b>Play a friend</b><small>Send a castle by link</small></button>
     </div>
     <div class="cards" id="m2">
       <button data-lv="0"><b>Easy</b><small></small></button><button data-lv="1"><b>Medium</b><small></small></button><button data-lv="2"><b>Hard</b><small></small></button>
@@ -598,15 +598,15 @@ const profiles={cpu:[freshProfile()],two:[freshProfile(),freshProfile()]};
 const wins=[0,0,0]; let match=null, saveAt=0, refund=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
 let slot=0, slots=[null,null,null]; // three separate games
-const cup={stage:0,won:0}, wave={best:0,run:null}, daily={day:'',first:0,best:0,paid:false}; let game='normal', special=null, siege=null;
+const cup={stage:0,won:0}, wave={best:0,run:null}, daily={day:'',first:0,best:0,paid:false}; let game='normal', special=null, siege=null, dare=null; // dare: the castle you built for friends, with its own purse
  let foe=null, mapId=0, shields=[0,0], shieldUp=[false,false];
 const upOf=(s,k)=>cpu[s]?(foe?foe[k]||0:k==='king'?Math.min(3,wins[lv]/5|0):0):prof(s).up[k];
 const windOn=s=>wind*(1-.25*upOf(s,'fins'));
 const kingMax=s=>CFG.kingHp+15*upOf(s,'king');
-const current=()=>({profiles,wins,cup,wave,daily,match});
+const current=()=>({profiles,wins,cup,wave,daily,dare,match});
 function loadSlot(o){
   o=o||{profiles:{cpu:[freshProfile()],two:[freshProfile(),freshProfile()]},wins:[0,0,0],cup:{stage:0,won:0},match:null};
-  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); (o.wins||[0,0,0]).forEach((n,i)=>wins[i]=+n||0); match=o.match||null;
+  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); (o.wins||[0,0,0]).forEach((n,i)=>wins[i]=+n||0); match=o.match||null; dare=o.dare?fill(o.dare):null;
   Object.assign(wave,{best:0,run:null},o.wave); if(wave.run) fill(wave.run.q); Object.assign(daily,{day:'',first:0,best:0,paid:false},o.daily);
 }
 function adopt(d){ if(d.slots){ slots=d.slots; slot=d.slot||0; } else { slots=[{profiles:d.profiles,wins:d.wins,cup:d.cup,match:d.match},null,null]; slot=0; } loadSlot(slots[slot]); saveAt=d.at; }
@@ -637,6 +637,7 @@ async function cloudInit(){
 }
 // Remember where the match stands, so closing or reloading the page loses nothing
 function keepMatch(phase){
+  if(game==='dare') return;
   if(game==='siege') return; // a siege is short, and must not replace an unfinished battle
   match={phase,game,mode,lv,first,builder,mapId,foe:CUP.indexOf(foe)}; if(game==='wave') match.foeX=foe;
   if(phase==='aim') Object.assign(match,{turn,foeGuns,gunSel,shields,shieldUp,shotsLeft,ammoLeft,wind,aiErr,aimA,trails:trails.map(q=>q&&{a:q.a,p:q.p,wind:q.wind,lines:q.lines.map(l=>l.map(p=>p.map(v=>+v.toFixed(2))))}),prof:game==='normal'?profiles[mode]:[special],
@@ -752,7 +753,7 @@ function startMatch(){
   modal(game==='wave'?'Wave '+wave.run.n:'Coin toss',`${f==='You'?'You shoot':f+' shoots'} first.\n${game==='wave'?'Stone balls never run out.':`${o==='You'?'You get':o+' gets'} ${CFG.secondBalls} extra stone balls to make up for it.`}\nBattlefield: ${MAPS[mapId].name}.${help}`,[[plans[0].items.length?'Repair my castle':'Build my castle',()=>{ toast(plans[0].items.length?'Replace what you lost':'Everything costs coins. Save some for ammo.',2.6); }]]);
 }
 function startBuild(p){ builder=p; view.z=1; view.x=view.y=0; sel=ghost=null; world(); bodies=[]; placeGuns(); camSnap=true; backToBuild(); }
-function backToBuild(){ state='build'; show('build'); buildUi(); keepMatch('build'); }
+function backToBuild(){ state='build'; $('bDone').textContent=game==='dare'?'Get my link':'Next: shop'; show('build'); buildUi(); keepMatch('build'); }
 function openShop(){ shopTab='ammo'; toastT=0; $('toast').classList.remove('on'); $('sGo').textContent=mode==='two'&&builder===0?'Pass to Red':'Start battle'; state='shop'; sel=ghost=null; show('shop'); shopUi(); keepMatch('shop'); }
 function finishBuild(){
   if(builder===0&&mode==='two'){
@@ -881,8 +882,8 @@ function endSiege(w){
     if(w===0&&!daily.paid){ daily.paid=true; profiles.cpu[0].coins+=60; line='+60 coins for your main treasury.\n'; }
     line+=`First try: ${daily.first===99?'not broken':daily.first+' shot'+(daily.first===1?'':'s')}. Best today: ${daily.best||'none yet'}.`; saveAll();
   }
-  const t=o.daily?`Crown and Rubble, ${o.title}: ${w===0?`broken in ${used} shot${s}`:'it beat me'}. Your turn.`:w===0?`I broke your castle in ${used} shot${s}. Crown and Rubble`:'Your castle beat me. Crown and Rubble'; const shareText=t+LINK;
-  const box=()=>modal(w===0?`Down in ${used} shot${s}!`:'The castle still stands',line,[['Try again',()=>startSiege(o)],['Share',()=>copyText(shareText,box)],['Main menu',toMenu]]); box();
+  const t=o.daily?`Crown and Rubble, ${o.title}: ${w===0?`broken in ${used} shot${s}`:'it beat me'}. Your turn.`:w===0?`I broke your castle in ${used} shot${s}. Crown and Rubble`:'Your castle beat me. Crown and Rubble'; const shareText=o.daily?t+LINK:t;
+  const box=()=>modal(w===0?`Down in ${used} shot${s}!`:'The castle still stands',line,[['Try again',()=>startSiege(o)],...(o.daily?[['Share',()=>copyText(shareText,box)]]:[['Tell my friend',()=>copyText(shareText,box)],['Send one back',()=>{ toMenu(); hasDare()?friendScreen():buildDare(); }]]),['Main menu',toMenu]]); box();
 }
 // The same castle, wind and ammo for everyone on the same date
 function dailyCastle(){
@@ -918,12 +919,44 @@ function mirrored(pl){ // turns a castle to face the other way, glue included
   const o={king:{x:10-pl.king.x,y:pl.king.y},items:pl.items.map(i=>({m:i.m,s:FLIP[i.s]||i.s,x:11-i.x-SHAPE[i.s][0],y:i.y}))}, on=new Set(pl.glue), ids=new Set(seams(pl).filter(m=>on.has(m.key)).map(m=>[pl.items.indexOf(m.A),pl.items.indexOf(m.B)].sort((a,b)=>a-b).join()));
   o.glue=seams(o).filter(m=>ids.has([o.items.indexOf(m.A),o.items.indexOf(m.B)].sort((a,b)=>a-b).join())).map(m=>m.key); return o;
 }
-function codeScreen(note){
-  const mine=profiles.cpu[0].castle, ready=mine.items.length>0, box=document.createElement('input'); box.placeholder='Paste a friend’s code'; box.setAttribute('aria-label','Castle code'); box.autocomplete='off'; box.spellcheck=false;
-  modal('Castle codes',note||(ready?'Send your castle to a friend, or paste theirs and attack it. Attacks are practice: nobody loses coins or pieces.':'Build a castle in a match first, then you can share it here.'),[
-    ['Attack',()=>{ const pl=decodeCastle(box.value); if(!pl){ codeScreen('That code doesn’t work. Copy the whole code, from CR1 to the end.'); return; } const h=random(hashOf(encodeCastle(pl))),map=h()*MAPS.length|0; startSiege({title:'Friend’s castle',plan:mirrored(pl),ammo:{ball:6,fire:1,bomb:1,drill:1,sticky:1},map,winds:Array.from({length:12},()=>Math.round((h()*2-1)*MAPS[map].wind))}); }],
-    ...(ready?[['Copy my code',()=>copyText('Can you break my castle in Crown and Rubble?'+LINK+' '+encodeCastle(mine),()=>codeScreen())]]:[]),['Main menu',()=>{}]],false,box);
+const SITE='https://zirakpourazar-png.github.io/bitesize/crown-and-rubble/';
+// The ending keeps chat apps from cutting a last - or _ off the link
+const castleLink=pl=>SITE+'#castle='+encodeCastle(pl)+'&v1';
+const hasDare=()=>!!dare&&dare.castle.items.length>0;
+function friendScreen(){
+  modal('Play a friend',hasDare()?'Send your castle by link. Your friend taps it and attacks. Then they can send one back.':'1. Build a castle here.\n2. Send the link to a friend.\n3. They tap it and attack your castle.',[
+    ...(hasDare()?[['Send my castle',sendDare],['Change it',buildDare]]:[['Build my castle',buildDare]]),['I got a link',()=>codeScreen()],['Main menu',toMenu]]);
 }
+// Everyone builds with the same 200 coins and metal limit, apart from the main treasury
+function buildDare(){
+  if(!dare){ dare=freshProfile(); dare.up.forge=1; }
+  game='dare'; special=dare; mode='cpu'; cpu=[false,true]; foe=null; mapId=0; first=0; setLayout(false); plans=[dare.castle,{items:[],king:{x:5,y:0}}];
+  startBuild(0); toast('Build a castle for your friend to attack',2.4);
+}
+function dareReady(){ saveAll(); toMenu(); modal('Your castle is ready','Send the link. Your friend taps it and attacks.',[['Send link',sendDare],['Keep building',buildDare],['Main menu',()=>{}]]); }
+function sendDare(){ sendText('Can you break my castle?',castleLink(dare.castle),friendScreen); }
+// The phone's own share sheet when there is one, otherwise the clipboard
+function sendText(t,url,then){
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){ then(); navigator.share({text:t+' '+url}).catch(e=>{ if(e.name!=='AbortError') copyText(t+' '+url,then); }); }
+  else copyText(t+' '+url,then);
+}
+function attackCastle(pl){
+  const h=random(hashOf(encodeCastle(pl))),map=h()*MAPS.length|0;
+  startSiege({title:'Friend’s castle',plan:mirrored(pl),ammo:{ball:6,fire:1,bomb:1,drill:1,sticky:1},map,winds:Array.from({length:12},()=>Math.round((h()*2-1)*MAPS[map].wind))});
+}
+function codeScreen(note){
+  const box=document.createElement('input'); box.placeholder='Paste the link here'; box.setAttribute('aria-label','Castle link'); box.autocomplete='off'; box.spellcheck=false;
+  modal('I got a link',note||'Tapping the link opens the castle by itself. If it didn’t, paste the link here.',[
+    ['Attack',()=>{ const pl=decodeCastle(box.value); if(pl) attackCastle(pl); else codeScreen('That link doesn’t work. Copy the whole message and paste it again.'); }],['Back',friendScreen]],false,box);
+}
+// Opened from a friend's link
+function openLink(){
+  if(!/CR1/.test(location.hash)) return; const pl=decodeCastle(location.hash); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  if(state!=='menu'){ if(state==='build'||state==='shop'||state==='over') toMenu(); else { if(siege) toMenu(); else leaveToMenu(); if(state!=='menu') toMenu(); } }
+  if(!pl) modal('This link is broken','Part of it is missing. Ask your friend to send it again.',[['Main menu',()=>{}]]);
+  else modal('A friend challenges you!','Break their castle and bring down the king. You have 10 shots, and the castle doesn’t shoot back.',[['Attack',()=>attackCastle(pl)],['Main menu',()=>{}]]);
+}
+addEventListener('hashchange',openLink);
 function copyText(t,then){
   const fail=()=>{ const a=document.createElement('textarea'); a.value=t; a.readOnly=true; a.rows=3; modal('Copy this','Press and hold the text to copy it.',[['Done',then]],false,a); };
   then(); try{ navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it to a friend.',1.8),fail); }catch(e){ fail(); }
@@ -984,7 +1017,7 @@ function fits(pl,it,skip){
 function whyNot(pl,it){
   if(pl.items.length>=maxPieces()) return `${maxPieces()} pieces is the limit`;
   if(costOf(it)>prof(builder).coins) return 'Not enough coins';
-  const cap=CFG.maxMetal[prof(builder).up.forge]; if(it.m==='metal'&&metalOf(pl)+squares(it.s)>cap) return `Metal limit is ${cap} squares. Upgrade the Forge in the shop.`;
+  const cap=CFG.maxMetal[prof(builder).up.forge]; if(it.m==='metal'&&metalOf(pl)+squares(it.s)>cap) return `Metal limit is ${cap} squares.${game==='dare'?'':' Upgrade the Forge in the shop.'}`;
   return '';
 }
 function itemAt(pl,wx,wy){
@@ -1148,7 +1181,7 @@ $('bReady').onclick=()=>{ const q=prof(builder),rich=q.coins+spent(q.castle), al
   const pickd=ok.filter(o=>o.i<CASTLES.length&&spent(o.pl)<=rich*.8), from=pickd.length?pickd:ok; if(!from.length){ toast('Not enough coins for a ready-made castle'); return; }
   const o=from[R()*from.length|0]; lastReady=o.i; swapCastle(o.pl); sel=null; sfx.place('stone'); buildUi(); };
 $('bTest').onclick=()=>{ sfx.click(); runTest(); };
-$('bDone').onclick=()=>{ sfx.click(); if(!plans[builder].items.length){ toast('Your king needs some walls'); return; } openShop(); };
+$('bDone').onclick=()=>{ sfx.click(); if(!plans[builder].items.length){ toast('Your king needs some walls'); return; } if(game==='dare') dareReady(); else openShop(); };
 $('sBack').onclick=()=>{ sfx.click(); backToBuild(); };
 $('sGo').onclick=()=>{ sfx.click(); finishBuild(); };
 $('menu').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; audio(); sfx.click();
@@ -1160,9 +1193,9 @@ $('menu').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!
   else if(go==='cup') leaveOld(cupScreen);
   else if(go==='wave'){ if(match&&match.game==='wave') resume(); else leaveOld(startWave); }
   else if(go==='daily') dailyScreen();
-  else if(go==='code') codeScreen();
+  else if(go==='code') friendScreen();
   else if(go==='two') leaveOld(()=>{ foe=null; mode='two'; startMatch(); });
-  else if(go==='reset') modal('Erase save '+(slot+1)+'?','Its coins, castle, upgrades and tournament are gone for good. The other saves stay.',[['Keep it',()=>{}],['Erase',()=>{ profiles.cpu=[freshProfile()]; profiles.two=[freshProfile(),freshProfile()]; wins.fill(0); cup.stage=cup.won=0; wave.best=0; wave.run=null; match=null; saveAll(); menuUi(false); toast('Fresh start: '+CFG.startCoins+' coins'); }]]);
+  else if(go==='reset') modal('Erase save '+(slot+1)+'?','Its coins, castle, upgrades and tournament are gone for good. The other saves stay.',[['Keep it',()=>{}],['Erase',()=>{ profiles.cpu=[freshProfile()]; profiles.two=[freshProfile(),freshProfile()]; wins.fill(0); cup.stage=cup.won=0; wave.best=0; wave.run=null; match=dare=null; saveAll(); menuUi(false); toast('Fresh start: '+CFG.startCoins+' coins'); }]]);
   else menuUi(go==='cpu'); });
 for(const id of ['bHome','sHome']) $(id).onclick=()=>{ sfx.click(); if(state!=='test') toMenu(); };
 // Leaving is always possible. A shot in flight is played out at once first, so the saved battle is up to date
@@ -1474,7 +1507,7 @@ addEventListener('resize',()=>{ resize(); camera(1); if(state==='build') buildUi
   x=ctx(e,1,132); x.scale(1,-1); x.translate(-66,-132); x.lineWidth=6; x.strokeStyle='#2b2438'; x.fillStyle='#fff'; x.fillRect(16,24,100,92); x.fillStyle='#d8434f'; x.fillRect(16,24,100,26); x.strokeRect(16,24,100,92); x.fillStyle='#2b2438'; x.fillRect(38,12,9,22); x.fillRect(85,12,9,22); x.setTransform(38,0,0,-38,66,104); crown(x,0,0,.62);
   x=ctx(f,1,132); x.scale(1,-1); x.translate(-66,-132); x.drawImage(tex('stone','b'),8,46,56,56); x.drawImage(tex('wood','b'),68,46,56,56); x.setTransform(56,0,0,-56,66,74); blob(x,.15,.34);
 }
-resize(); makePalette(); muteIcon(); speedUi(); toMenu(); offerResume(); cloudInit(); requestAnimationFrame(frame);
+resize(); makePalette(); muteIcon(); speedUi(); toMenu(); offerResume(); openLink(); cloudInit(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
