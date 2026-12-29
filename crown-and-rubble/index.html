@@ -441,7 +441,7 @@ function step(dt,harm){
   for(const b of act) if(!b.fixed){
     b.x+=b.vx*dt; b.y+=b.vy*dt; b.a+=b.w*dt; bound(b);
     if(b.stuck){ const h=b.stuck.b; if(h.dead) b.stuck=null; else { b.x=h.x+b.stuck.x*h.c-b.stuck.y*h.s; b.y=h.y+b.stuck.x*h.s+b.stuck.y*h.c; b.vx=h.vx||0; b.vy=h.vy||0; b.w=0; } }
-    if(b.x<-6||b.x>WORLD+6||b.y<-4){ if(b.king) b.hp=0; b.dead=true; }
+    if(b.king?gone(b):b.x<-6||b.x>WORLD+6||b.y<-4){ if(b.king&&b.hp>0&&state!=='over'&&state!=='final'){ b.hp=0; pops.push({x:clamp(b.x,0,WORLD),y:Math.max(b.y,0)+2,t:'Out!',life:1.4,c:'#ffcf3f'}); kingDown(b); } b.dead=true; }
   }
   for(const s of [0,1]) if(awake[s]){
     let mv=0; for(const b of act) if(b.side===s&&!b.shot) mv=Math.max(mv,Math.abs(b.vx),Math.abs(b.vy),Math.abs(b.w)*.8,b.burn>0?9:0);
@@ -810,6 +810,7 @@ function raiseShield(s){
 }
 function nextTurn(){
   if(winner!==null||game==='net'&&netHold()) return;
+  bodies=bodies.filter(b=>!b.king||!gone(b));
   if(!king(0)||!king(1)){ endMatch(king(0)?0:1); return; }
   if(siege){ if(shotsOf(0)<=0){ endMatch(1); return; } }
   else if(shotsOf(0)<=0&&shotsOf(1)<=0){
@@ -843,6 +844,8 @@ function fire(ang,pow){
   for(let i=0;i<12;i++) part({k:'dust',x:GUN[s]+Math.cos(ang)*dir*1.6,y:GUNY+Math.sin(ang)*1.6,vx:Math.cos(ang)*dir*rnd(1,7),vy:Math.sin(ang)*rnd(1,7),life:rnd(.5,1),r:.35,grow:1.2,c:'#efe9e0'});
   if(!cpu[s]&&BLAST[kind]) toast('Tap to blow it up',1.1); sfx.boom(.45); recoil[s]=1; state='fly'; timer=wait=0; hud(); ammoUi();
 }
+// A king who leaves the visible battlefield has lost; otherwise he would live on where nobody can hit him
+const gone=k=>k.x<-2.4||k.x>WORLD+2.4||k.y<-4;
 function kingDown(b){
   if(state==='menu'||state==='test') return;
   winner=winner===null?1-b.side:winner; slow=calm?1:.22; timer=0; state='final'; sfx.win(); part({k:'crown',x:b.x,y:b.y+1.2,vx:rnd(-3,3),vy:11,life:4,r:.6});
