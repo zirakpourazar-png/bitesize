@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Crown and Rubble</title>
-<meta name="description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castles you can send to friends.">
+<meta name="description" content="Build a castle around your king, then knock down theirs. Play a friend online, or the tournament, waves and daily castle.">
 <meta property="og:title" content="Crown and Rubble">
-<meta property="og:description" content="Build a castle around your king, then knock down theirs. Tournament, waves, a daily castle and castles you can send to friends.">
+<meta property="og:description" content="Build a castle around your king, then knock down theirs. Play a friend online, or the tournament, waves and daily castle.">
 <meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/crown-and-rubble.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -82,7 +82,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 #battle .foot.off{visibility:hidden}
 .sq{width:44px;padding:0;display:grid;place-items:center}
 .sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#moves{position:absolute;top:calc(var(--t) + 62px);left:calc(var(--l) + 14px);display:none;gap:5px;align-items:center}#moves.on{display:flex}#moves.right{left:auto;right:calc(var(--r) + 14px)}#moves #mvN,#moves #mvX{font-size:14px;padding:0 10px}#ammo.tight .pick{min-width:50px;font-size:13px}
+#moves{position:absolute;top:calc(var(--t) + 62px);left:calc(var(--l) + 14px);display:none;gap:5px;align-items:center}#moves.on{display:flex}#moves.right{left:auto;right:calc(var(--r) + 14px)}#moves #mvX{font-size:14px;padding:0 10px}#ammo.tight .pick{min-width:50px;font-size:13px}
 #toast{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%);background:#2b2438ec;color:#fff;font-weight:800;font-size:20px;padding:10px 20px;border-radius:14px;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;width:max-content;max-width:80%}
 #toast.on{opacity:1}
 #modal{align-items:center;justify-content:center;background:#2b243899;pointer-events:auto}
@@ -92,6 +92,8 @@ button[disabled]{opacity:.4;pointer-events:none}
 #card p{font-size:16px;line-height:1.4;font-weight:600;white-space:pre-line}
 #mx{width:100%}#mx:empty{display:none}#mx input,#mx textarea{width:100%;font:600 16px/1.3 ui-monospace,Menlo,monospace;padding:10px 12px;border:2px solid #2b2438;border-radius:10px;background:#fff;color:#2b2438;-webkit-user-select:text;user-select:text;resize:none}
 #toast{z-index:5}
+#peer{position:absolute;top:calc(var(--t) + 66px);left:calc(var(--l) + 14px);display:none;min-height:36px;padding:0 12px;font-size:14px;background:#2b2438d9;color:#fff;box-shadow:none;border-radius:12px}#peer.on{display:block}#peer.right{left:auto;right:calc(var(--r) + 14px)}#peer.ask{background:#ffcf3f;color:#2b2438}
+#mx a{display:block;font-weight:800;font-size:17px;color:#2f6fc4;padding:8px}
 #card .row{flex-wrap:wrap;justify-content:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -109,7 +111,7 @@ button[disabled]{opacity:.4;pointer-events:none}
       <button data-go="two"><canvas></canvas><b>Two players</b><small>Take turns on one phone</small></button>
       <button data-go="wave"><canvas></canvas><b>Waves</b><small id="waveNote"></small></button>
       <button data-go="daily"><canvas></canvas><b>Daily castle</b><small id="dayNote"></small></button>
-      <button data-go="code"><canvas></canvas><b>Play a friend</b><small>Send a castle by link</small></button>
+      <button data-go="code"><canvas></canvas><b>Play a friend</b><small>Online, two phones</small></button>
     </div>
     <div class="cards" id="m2">
       <button data-lv="0"><b>Easy</b><small></small></button><button data-lv="1"><b>Medium</b><small></small></button><button data-lv="2"><b>Hard</b><small></small></button>
@@ -129,6 +131,7 @@ button[disabled]{opacity:.4;pointer-events:none}
     <div id="edit"><button id="eRot">Rotate</button><button id="eDel">Delete</button></div>
   </div>
 
+  <button id="peer"></button>
   <div id="shop" class="layer">
     <div class="bar">
       <div class="row"><button class="sq" id="sHome" aria-label="Main menu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><div class="pill" id="swho"></div><div class="pill" id="scoins"></div></div>
@@ -145,7 +148,7 @@ button[disabled]{opacity:.4;pointer-events:none}
       <div class="row"><div class="pill" id="wind"></div><button class="sq" id="bSpeed"></button><button class="sq" id="bMute" aria-label="Mute sound"></button><button class="sq" id="bQuit" aria-label="Pause and main menu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button></div>
       <div class="pill who" id="h1"><span><em style="font-style:normal"></em><small></small></span><div class="hp"><b></b></div></div>
     </div>
-    <div id="moves"><button class="sq" id="mvL" aria-label="Roll the cannon left">◀</button><button class="sq" id="mvR" aria-label="Roll the cannon right">▶</button><button id="mvN" aria-label="Use the other cannon">Other cannon</button><button id="mvX"></button></div>
+    <div id="moves"><button class="sq" id="mvL" aria-label="Roll the cannon left">◀</button><button class="sq" id="mvR" aria-label="Roll the cannon right">▶</button><button id="mvX"></button></div>
     <div class="foot" id="ammo"></div>
   </div>
 
@@ -185,8 +188,8 @@ const AMMO={
 const LEVELS=[{ang:6,pow:.07,wit:.3},{ang:2.9,pow:.034,wit:.7},{ang:1,pow:.012,wit:1}];
 // Bombs: reach, damage at the centre, push, seconds after landing, and the most one can take from a king
 const BLAST={bomb:{reach:3.7,dmg:100,push:13,fuse:2.5,cap:60},sticky:{reach:3.7,dmg:118,push:13,fuse:1.5,cap:60},nuke:{reach:9,dmg:330,push:24,fuse:.9,cap:85}};
-// Two cannons a side share one rail that runs from behind the castle to its front. They stop only at its two ends
-const RAIL={back:[-1.6,1.4],front:[15.5,18.6],space:2.75,step:.3,creep:2.2,cross:9}; // step: one tap. creep: speed while a button is held. cross: speed past the castle
+// Each side has one cannon on a rail that runs from behind the castle to its front. It stops only at the two ends
+const RAIL={back:[-1.6,1.4],front:[15.5,18.6],step:.3,creep:2.2,cross:9}; // step: one tap. creep: speed while a button is held. cross: speed past the castle
 // Permanent upgrades: cost of each level
 const UPS={
   cannon:{name:'Cannon',cost:[90,170,280],text:'+10% damage per level'},
@@ -522,34 +525,23 @@ function mushroom(x,y){
   for(const d of [-1,1]) for(let i=0;i<14;i++) part({k:'dust',x:x+d*i*.2,y:Math.max(.3,y-.5),vx:d*rnd(8,20),vy:rnd(0,1.5),life:rnd(.7,1.3),r:rnd(.4,.8),grow:1,c:'#d8cdbb'});
 }
 // Cannons. Places on the rail are counted from the player's own edge of the world; the wide area of the waves stretches the middle
-let foeGuns=[17,1], gunSel=[0,0], roll=0, rollT=0, glide=0;
-const gunsOf=s=>s&&mode!=='two'?foeGuns:prof(s).guns;
+let foeGun=17, roll=0, rollT=0, glide=0;
+const gunOf=s=>s&&mode!=='two'?foeGun:prof(s).gun;
+const setGun=(s,u)=>{ if(s&&mode!=='two') foeGun=u; else prof(s).gun=u; placeGuns(); };
 const railX=(s,u)=>{ const k=!s&&SH?u<=RAIL.back[1]?0:u>=RAIL.front[0]?SH:SH*(u-RAIL.back[1])/(RAIL.front[0]-RAIL.back[1]):0; return s?WORLD-u:u+k; };
 const passing=u=>u>RAIL.back[1]+.001&&u<RAIL.front[0]-.001;
-function placeGuns(){ for(const s of [0,1]) GUN[s]=railX(s,gunsOf(s)[gunSel[s]]); }
-// Rolls cannon i of side s by d; it pushes the other one along, and both stop at the ends
-function rollGun(s,i,d){
-  const g=gunsOf(s),o=1-i,ahead=g[o]>g[i]; g[i]+=d;
-  if(ahead&&d>0&&g[o]<g[i]+RAIL.space){ g[o]=Math.min(RAIL.front[1],g[i]+RAIL.space); g[i]=g[o]-RAIL.space; }
-  if(!ahead&&d<0&&g[o]>g[i]-RAIL.space){ g[o]=Math.max(RAIL.back[0],g[i]-RAIL.space); g[i]=g[o]+RAIL.space; }
-  g[i]=clamp(g[i],RAIL.back[0],RAIL.front[1]); placeGuns();
-}
+function placeGuns(){ for(const s of [0,1]) GUN[s]=railX(s,gunOf(s)); }
 // A small move that never leaves the end of the rail the cannon is on
-function slide(d){
-  const g=gunsOf(turn),i=gunSel[turn],o=1-i,z=g[i]<RAIL.front[0]-1?RAIL.back:RAIL.front, was=g[i]; if(turn) d=-d; let u=clamp(g[i]+d,...z);
-  if(g[o]>=z[0]-.01&&g[o]<=z[1]+.01&&Math.abs(g[o]-u)<RAIL.space){ const side=Math.sign(g[o]-g[i])||1; g[o]=clamp(u+side*RAIL.space,...z); u=clamp(g[o]-side*RAIL.space,...z); }
-  g[i]=u; placeGuns(); return Math.abs(u-was)>1e-4;
-}
-const rolling=s=>glide!==0||gunsOf(s).some(passing), atBack=s=>gunsOf(s)[gunSel[s]]<RAIL.front[0]-1;
+function slide(d){ const was=gunOf(turn),u=clamp(was+(turn?-d:d),...(atBack(turn)?RAIL.back:RAIL.front)); setGun(turn,u); return Math.abs(u-was)>1e-4; }
+const rolling=s=>glide!==0||passing(gunOf(s)), atBack=s=>gunOf(s)<RAIL.front[0]-1;
 function crossGun(){ if(state!=='aim'||cpu[turn]||rolling(turn)||drag) return; const go=atBack(turn)?1:-1; glide=turn?-go:go; trails[turn]=null; sfx.place('metal'); ammoUi(); }
 function railTick(dt){
   if(state!=='aim'||cpu[turn]||held){ roll=0; return; }
   if(glide){ // runs past the castle to the other end of the rail
-    const go=turn?-glide:glide; rollGun(turn,gunSel[turn],go*RAIL.cross*dt); if(R()<dt*14) part({k:'spark',x:GUN[turn],y:.15,vx:-glide*5,vy:rnd(1,3),life:.2});
-    const u=gunsOf(turn)[gunSel[turn]]; if(!gunsOf(turn).some(passing)&&(go>0?u>=RAIL.front[0]-.01:u<=RAIL.back[1]+.01)){ glide=0; ammoUi(); }
+    const go=turn?-glide:glide; setGun(turn,clamp(gunOf(turn)+go*RAIL.cross*dt,RAIL.back[0],RAIL.front[1])); if(R()<dt*14) part({k:'spark',x:GUN[turn],y:.15,vx:-glide*5,vy:rnd(1,3),life:.2});
+    const u=gunOf(turn); if(go>0?u>=RAIL.front[0]:u<=RAIL.back[1]){ glide=0; ammoUi(); }
   } else if(roll&&(rollT+=dt)>.3) slide(roll*RAIL.creep*dt);
 }
-function pickGun(i){ if(state!=='aim'||cpu[turn]||rolling(turn)) return; gunSel[turn]=i; placeGuns(); trails[turn]=null; sfx.click(); ammoUi(); }
 function explode(x,y,kind){
   const Z=BLAST[kind]||BLAST.bomb, Q=Z.reach; sfx.boom(1); shake=calm?0:.8; if(kind==='nuke') mushroom(x,y);
   for(let i=0;i<22;i++){ const a=R()*TAU,v=rnd(2,11); part({k:'fire',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.25,.6),r:rnd(.4,.9)}); }
@@ -588,25 +580,26 @@ function burning(dt){
 let outOf=-1, state='menu', mode='cpu', lv=1, turn=0, first=0, builder=0, shotsLeft=[12,12], ammoLeft=[{},{}], kind='ball';
 let plans=[null,null], cpu=[false,true], aim=null, aimA=[.7,.7], aimP=.7, timer=0, wait=0, ai=null, aiErr=1, turnHit=false, slow=1, winner=null, clock=0, shake=0;
 let parts=[], pops=[], sel=null, ghost=null, mat='wood', shp='b', testStart=null, tutor=false;
-const names=()=>mode==='cpu'?['You',foe?foe.n:'Computer']:['Blue','Red'];
+const names=()=>game==='net'?(net.me?['Friend','You']:['You','Friend']):mode==='cpu'?['You',foe?foe.n:'Computer']:['Blue','Red'];
 // Each player keeps coins, bought ammo and a castle between matches, saved on this device
-const freshProfile=()=>({coins:CFG.startCoins,shield:0,guns:[17,1],up:{cannon:0,king:0,mason:0,forge:0,fins:0},stock:Object.fromEntries(Object.keys(AMMO).map(k=>[k,0])),castle:{items:[],king:{x:5,y:0}}});
-const fill=q=>{ const f=freshProfile(); q.stock=Object.assign(f.stock,q.stock); q.up=Object.assign(f.up,q.up); q.shield=q.shield||0; if(!Array.isArray(q.guns)||q.guns.some(u=>!(u>=RAIL.back[0]&&u<=RAIL.front[1])||passing(u))) q.guns=[17,1]; delete q.gun; return q; }; // older saves lack the newer fields
+const freshProfile=()=>({coins:CFG.startCoins,shield:0,gun:17,up:{cannon:0,king:0,mason:0,forge:0,fins:0},stock:Object.fromEntries(Object.keys(AMMO).map(k=>[k,0])),castle:{items:[],king:{x:5,y:0}}});
+const fill=q=>{ const f=freshProfile(); q.stock=Object.assign(f.stock,q.stock); q.up=Object.assign(f.up,q.up); q.shield=q.shield||0; if(Array.isArray(q.guns)) q.gun=q.guns[0]; delete q.guns; if(!(q.gun>=RAIL.back[0]&&q.gun<=RAIL.front[1])||passing(q.gun)) q.gun=17; return q; }; // older saves lack the newer fields
 const profiles={cpu:[freshProfile()],two:[freshProfile(),freshProfile()]};
 // One save holds the coins, castles, ammo, wins and the match in progress.
 // It lives in this browser and, when the page runs as an artifact, in the player's private cloud data too.
 const wins=[0,0,0]; let match=null, saveAt=0, refund=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
 let slot=0, slots=[null,null,null]; // three separate games
-const cup={stage:0,won:0}, wave={best:0,run:null}, daily={day:'',first:0,best:0,paid:false}; let game='normal', special=null, siege=null, dare=null; // dare: the castle you built for friends, with its own purse
+const cup={stage:0,won:0}, wave={best:0,run:null}, daily={day:'',first:0,best:0,paid:false}; let game='normal', special=null, siege=null, net=null; // net: the online battle, if there is one
  let foe=null, mapId=0, shields=[0,0], shieldUp=[false,false];
-const upOf=(s,k)=>cpu[s]?(foe?foe[k]||0:k==='king'?Math.min(3,wins[lv]/5|0):0):prof(s).up[k];
+const turnText=()=>names()[turn]==='You'?'Your turn':names()[turn]+'’s turn';
+const upOf=(s,k)=>cpu[s]&&game!=='net'?(foe?foe[k]||0:k==='king'?Math.min(3,wins[lv]/5|0):0):prof(s).up[k];
 const windOn=s=>wind*(1-.25*upOf(s,'fins'));
 const kingMax=s=>CFG.kingHp+15*upOf(s,'king');
-const current=()=>({profiles,wins,cup,wave,daily,dare,match});
+const current=()=>({profiles,wins,cup,wave,daily,match});
 function loadSlot(o){
   o=o||{profiles:{cpu:[freshProfile()],two:[freshProfile(),freshProfile()]},wins:[0,0,0],cup:{stage:0,won:0},match:null};
-  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); (o.wins||[0,0,0]).forEach((n,i)=>wins[i]=+n||0); match=o.match||null; dare=o.dare?fill(o.dare):null;
+  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); (o.wins||[0,0,0]).forEach((n,i)=>wins[i]=+n||0); match=o.match||null;
   Object.assign(wave,{best:0,run:null},o.wave); if(wave.run) fill(wave.run.q); Object.assign(daily,{day:'',first:0,best:0,paid:false},o.daily);
 }
 function adopt(d){ if(d.slots){ slots=d.slots; slot=d.slot||0; } else { slots=[{profiles:d.profiles,wins:d.wins,cup:d.cup,match:d.match},null,null]; slot=0; } loadSlot(slots[slot]); saveAt=d.at; }
@@ -618,7 +611,7 @@ try{
     if(o&&o.cpu&&o.two){ refund=200; o.cpu[0].coins+=refund; adopt({profiles:o,wins:[0,1,2].map(l=>store.get('wins'+l,0)),match:null,at:1}); } }
 }catch(e){}
 const loadedAt=saveAt, pack=()=>{ slots[slot]=copy(current()); return JSON.stringify({at:saveAt,slot,slots}); };
-function saveAll(){ saveAt=Date.now(); store.set('save',pack()); cloudSave(); }
+function saveAll(){ if(game==='net') netStore(); saveAt=Date.now(); store.set('save',pack()); cloudSave(); }
 let cloudDoc=null, cloudT=0, cloudBusy=false;
 function cloudSave(wait=1200){ if(!cloudDoc) return; clearTimeout(cloudT); cloudT=setTimeout(async()=>{ if(cloudBusy){ cloudSave(); return; } cloudBusy=true; try{ await cloudDoc.set({json:pack()}); }catch(e){} cloudBusy=false; },wait); }
 async function cloudInit(){
@@ -637,28 +630,33 @@ async function cloudInit(){
 }
 // Remember where the match stands, so closing or reloading the page loses nothing
 function keepMatch(phase){
-  if(game==='dare') return;
+  if(game==='net'){ if(phase==='aim'){ net.n++; net.doc.snap=copy(Object.assign({n:net.n},field())); net.doc.shot=null; netPush(); } return; }
   if(game==='siege') return; // a siege is short, and must not replace an unfinished battle
   match={phase,game,mode,lv,first,builder,mapId,foe:CUP.indexOf(foe)}; if(game==='wave') match.foeX=foe;
-  if(phase==='aim') Object.assign(match,{turn,foeGuns,gunSel,shields,shieldUp,shotsLeft,ammoLeft,wind,aiErr,aimA,trails:trails.map(q=>q&&{a:q.a,p:q.p,wind:q.wind,lines:q.lines.map(l=>l.map(p=>p.map(v=>+v.toFixed(2))))}),prof:game==='normal'?profiles[mode]:[special],
-    bodies:bodies.filter(b=>!b.fixed&&!b.shot).map(b=>({x:b.x,y:b.y,a:b.a,hw:b.hw,hh:b.hh,dens:b.dens,mat:b.mat,shape:b.shape,tri:b.tri,side:b.side,fric:b.fric,rest:b.rest,hp:b.hp,max:b.max,king:b.king,gold:b.gold,ice:b.ice,seed:b.seed,i:b.side===0||mode==='two'?plans[b.side].items.indexOf(b.item):-1})),
-    joints:(l=>joints.map(j=>({a:l.indexOf(j.A),b:l.indexOf(j.B),key:j.key,pins:j.pins.map(c=>[c.lax,c.lay,c.lbx,c.lby])})))(bodies.filter(b=>!b.fixed&&!b.shot))});
+  if(phase==='aim') Object.assign(match,field(),{trails:trails.map(q=>q&&{a:q.a,p:q.p,wind:q.wind,lines:q.lines.map(l=>l.map(p=>p.map(v=>+v.toFixed(2))))}),prof:game==='normal'?profiles[mode]:[special]});
   match=copy(match); saveAll();
 }
+// The whole battlefield at the start of a turn
+const field=()=>({turn,foeGun,shields,shieldUp,shotsLeft,ammoLeft,wind,aiErr,aimA,
+    bodies:bodies.filter(b=>!b.fixed&&!b.shot).map(b=>({x:b.x,y:b.y,a:b.a,hw:b.hw,hh:b.hh,dens:b.dens,mat:b.mat,shape:b.shape,tri:b.tri,side:b.side,fric:b.fric,rest:b.rest,hp:b.hp,max:b.max,king:b.king,gold:b.gold,ice:b.ice,seed:b.seed,i:b.side===0||mode==='two'?plans[b.side].items.indexOf(b.item):-1})),
+    joints:(l=>joints.map(j=>({a:l.indexOf(j.A),b:l.indexOf(j.B),key:j.key,pins:j.pins.map(c=>[c.lax,c.lay,c.lbx,c.lby])})))(bodies.filter(b=>!b.fixed&&!b.shot))});
 function resume(){
   const m=copy(match); mode=m.mode; lv=m.lv; first=m.first; builder=m.builder; cpu=[false,mode==='cpu']; mapId=m.mapId||0; foe=m.foeX||CUP[m.foe]||null; game=m.game||'normal'; setLayout(game==='wave'); if(game==='wave') special=wave.run.q; winner=null; slow=1; parts=[]; pops=[]; ai=null; aim=null;
   if(m.phase==='aim'){ if(game==='wave') special=wave.run.q=fill(m.prof[0]); else profiles[mode]=m.prof.map(fill); shields=m.shields||[0,0]; shieldUp=m.shieldUp||[false,false]; }
   plans=[prof(0).castle,mode==='two'?prof(1).castle:{items:[],king:{x:5,y:0}}];
   if(m.phase!=='aim'){ startBuild(builder); if(m.phase==='shop') openShop(); return; }
-  foeGuns=m.foeGuns||[17,1]; gunSel=m.gunSel||[0,0]; roll=glide=0; world(); placeGuns(); const made=m.bodies.map(({i,...o})=>body(Object.assign(o,{item:i>=0?plans[o.side].items[i]:null})));
+  camSnap=true; restore(m);
+}
+function restore(m){
+  ai=null; aim=null; foeGun=m.foeGun||(m.foeGuns&&m.foeGuns[0])||17; roll=glide=0; world(); placeGuns(); const made=m.bodies.map(({i,...o})=>body(Object.assign(o,{item:i>=0?plans[o.side].items[i]:null})));
   joints=(m.joints||[]).map(j=>({A:made[j.a],B:made[j.b],key:j.key,pins:j.pins.map(([lax,lay,lbx,lby])=>({lax,lay,lbx,lby,ix:0,iy:0}))}));
   turn=m.turn; shotsLeft=m.shotsLeft; ammoLeft=m.ammoLeft; wind=m.wind; aiErr=m.aiErr; timerStarted=true; aimA=m.aimA; trails=m.trails; turnHit=false; timer=0; outOf=-1;
-  kind=ammoLeft[turn].ball>0?'ball':Object.keys(AMMO).find(k=>ammoLeft[turn][k]>0); state='aim'; camSnap=true; show('battle'); hud(); ammoUi(); if(!cpu[turn]) toast(mode==='cpu'?'Your turn':names()[turn]+'’s turn',1.1);
+  kind=ammoLeft[turn].ball>0?'ball':Object.keys(AMMO).find(k=>ammoLeft[turn][k]>0); state='aim'; show('battle'); hud(); ammoUi(); if(!cpu[turn]) toast(turnText(),1.1);
 }
 function offerResume(){
   if(refund){ modal('Coins returned',`An unfinished match used to swallow your coins. Here are ${refund} back.`,[['Thanks',()=>{}]]); refund=0; saveAll(); }
 }
-const prof=p=>game==='normal'?profiles[mode][p]:special; // waves and sieges have a purse of their own
+const prof=p=>game==='normal'?profiles[mode][p]:game==='net'?net.q[p]:special; // waves and sieges have a purse of their own
 const stockWorth=q=>Object.keys(AMMO).reduce((a,k)=>a+AMMO[k].cost*q.stock[k],0);
 const ammoSum=s=>Object.values(ammoLeft[s]).reduce((a,n)=>a+Math.max(0,n),0);
 const shotsOf=s=>Math.min(shotsLeft[s],ammoSum(s));
@@ -719,8 +717,9 @@ function modal(t,p,btns,solid,extra){
 const randomCastle=mirror=>parseCastle(CASTLES[R()*CASTLES.length|0],mirror);
 
 function toMenu(){
+  netClose(); $('modal').classList.remove('on');
   state='menu'; show('menu'); mode='cpu'; cpu=[false,true]; game='normal'; siege=null; setLayout(false); toastT=0; $('toast').classList.remove('on'); first=0; foe=null; mapId=0; shieldUp=[false,false]; held=false; menuUi(false); winner=null; slow=1; parts=[]; pops=[];
-  plans=[parseCastle(CASTLES[0],true),parseCastle(CASTLES[7],false)]; wind=2; foeGuns=[17,1]; gunSel=[0,0]; world(); placeGuns(); spawn(0); spawn(1); camSnap=true; plans=[null,null];
+  plans=[parseCastle(CASTLES[0],true),parseCastle(CASTLES[7],false)]; wind=2; foeGun=17; world(); placeGuns(); spawn(0); spawn(1); camSnap=true; plans=[null,null];
 }
 // Tournament: ten rivals in a row, using the same treasury as normal matches
 function cupScreen(){
@@ -753,9 +752,10 @@ function startMatch(){
   modal(game==='wave'?'Wave '+wave.run.n:'Coin toss',`${f==='You'?'You shoot':f+' shoots'} first.\n${game==='wave'?'Stone balls never run out.':`${o==='You'?'You get':o+' gets'} ${CFG.secondBalls} extra stone balls to make up for it.`}\nBattlefield: ${MAPS[mapId].name}.${help}`,[[plans[0].items.length?'Repair my castle':'Build my castle',()=>{ toast(plans[0].items.length?'Replace what you lost':'Everything costs coins. Save some for ammo.',2.6); }]]);
 }
 function startBuild(p){ builder=p; view.z=1; view.x=view.y=0; sel=ghost=null; world(); bodies=[]; placeGuns(); camSnap=true; backToBuild(); }
-function backToBuild(){ state='build'; $('bDone').textContent=game==='dare'?'Get my link':'Next: shop'; show('build'); buildUi(); keepMatch('build'); }
-function openShop(){ shopTab='ammo'; toastT=0; $('toast').classList.remove('on'); $('sGo').textContent=mode==='two'&&builder===0?'Pass to Red':'Start battle'; state='shop'; sel=ghost=null; show('shop'); shopUi(); keepMatch('shop'); }
+function backToBuild(){ state='build'; show('build'); buildUi(); keepMatch('build'); }
+function openShop(){ shopTab='ammo'; toastT=0; $('toast').classList.remove('on'); $('tabs').style.display=game==='net'?'none':''; $('sGo').textContent=game==='net'?'I’m ready':mode==='two'&&builder===0?'Pass to Red':'Start battle'; state='shop'; sel=ghost=null; show('shop'); shopUi(); keepMatch('shop'); }
 function finishBuild(){
+  if(game==='net'){ netReady(); return; }
   if(builder===0&&mode==='two'){
     state='pass'; show(); modal('Pass the phone to Red','Blue’s castle is hidden until the battle starts.',[['I’m Red, let me build',()=>startBuild(1)]],true); return;
   }
@@ -795,9 +795,9 @@ function settleUp(win){
   match=null; saveAll(); return lines.join('\n');
 }
 function startBattle(){
-  foeGuns=[rnd(...RAIL.front),rnd(...RAIL.back)]; gunSel=[0,0]; roll=glide=0; trails=[null,null]; world(); placeGuns(); spawn(0,!siege); spawn(1,!siege); if(game==='wave'){ const k=king(0); k.hp=k.max*wave.run.hp; } wake(0); wake(1); parts=[]; pops=[]; shotsLeft=[CFG.shots,CFG.shots]; aiErr=1; aimA=[.7,.7]; kind='ball';
+  foeGun=rnd(...RAIL.front); roll=glide=0; trails=[null,null]; world(); placeGuns(); { const gold=!siege&&game!=='net'; spawn(0,gold); spawn(1,gold); } if(game==='wave'){ const k=king(0); k.hp=k.max*wave.run.hp; } wake(0); wake(1); parts=[]; pops=[]; shotsLeft=[CFG.shots,CFG.shots]; aiErr=1; aimA=[.7,.7]; kind='ball';
   ammoLeft=[loadAmmo(0),loadAmmo(1)]; shieldUp=[false,false];
-  shields=[0,1].map(p=>cpu[p]?(foe?foe.shield:R()<.35*lv?1:0):Math.min(1,prof(p).shield));
+  shields=[0,1].map(p=>cpu[p]&&game!=='net'?(foe?foe.shield:R()<.35*lv?1:0):Math.min(1,prof(p).shield));
   if(game==='wave'){ for(const a of ammoLeft) a.ball=99; shotsLeft=[40,40]; } // no running dry: a wave ends when a king falls
   if(siege){ const none=Object.fromEntries(Object.keys(AMMO).map(k=>[k,0])); ammoLeft=[Object.assign({},none,siege.ammo),none]; shotsLeft=[ammoSum(0),0]; shields=[0,0]; }
   state='settle'; timer=0; timerStarted=false; turn=1-first; show('battle'); camSnap=true; wind=0; toast('Will they stand?',1.6); hud();
@@ -805,11 +805,11 @@ function startBattle(){
 let timerStarted=false; // a shield lasts until the enemy has fired
 let fired=true; // false when a turn was spent on a shield
 function raiseShield(s){
-  if(shields[s]<1||shieldUp[s]||state!=='aim') return; shields[s]=0; shieldUp[s]=true; if(!cpu[s]){ prof(s).shield--; saveAll(); }
-  sfx.shield(); toast((s===0&&mode==='cpu'?'Your':names()[s]+'’s')+' shield is up',1.2); fired=false; aim=null; state='fly'; timer=0; wait=-.6; hud(); ammoUi();
+  if(shields[s]<1||shieldUp[s]||state!=='aim') return; if(game==='net') netShot({k:'shield'}); shields[s]=0; shieldUp[s]=true; if(!cpu[s]){ prof(s).shield--; saveAll(); }
+  sfx.shield(); toast((names()[s]==='You'?'Your':names()[s]+'’s')+' shield is up',1.2); fired=false; aim=null; state='fly'; timer=0; wait=-.6; hud(); ammoUi();
 }
 function nextTurn(){
-  if(winner!==null) return;
+  if(winner!==null||game==='net'&&netHold()) return;
   if(!king(0)||!king(1)){ endMatch(king(0)?0:1); return; }
   if(siege){ if(shotsOf(0)<=0){ endMatch(1); return; } }
   else if(shotsOf(0)<=0&&shotsOf(1)<=0){
@@ -823,13 +823,14 @@ function nextTurn(){
   if(cpu[outOf]===false&&cpu[turn]) toast('You are out of ammo',1.2);
   state='aim'; aim=null; turnHit=false; timer=0; hud(); ammoUi();
   if(cpu[turn]){ ai=null; kind=basic; } else {
-    kind=basic; toast(outOf>=0?(mode==='cpu'?'Computer':names()[outOf])+' is out of ammo':siege?shotsOf(0)+' shots left':mode==='cpu'?'Your turn':names()[turn]+'’s turn',1.1);
+    kind=basic; toast(outOf>=0?(mode==='cpu'?'Computer':names()[outOf])+' is out of ammo':siege?shotsOf(0)+' shots left':turnText(),1.1);
     if(!tutor){ tutor=true; toast('Drag back anywhere, then let go to fire',2.8); }
   }
   if(storm) toast(`Storm! Wind ${wind<0?'←':'→'} ${Math.abs(wind)}`,1.6);
   outOf=-1; ammoUi(); keepMatch('aim');
 }
 function fire(ang,pow){
+  if(game==='net'){ if(!net.replay){ ang=+ang.toFixed(4); pow=+pow.toFixed(4); setGun(turn,+gunOf(turn).toFixed(4)); } netShot({k:kind,a:ang,p:pow,g:gunOf(turn)}); }
   const s=turn,dir=s?-1:1,A=AMMO[kind],v=CFG.maxSpeed*pow; for(const b of bodies) b.took=0; shotsLeft[s]--; ammoLeft[s][kind]--;
   if(!cpu[s]){ const q=prof(s).stock; q[kind]=Math.min(q[kind],ammoLeft[s][kind]); saveAll(); } // free balls go first
   aimA[s]=ang;
@@ -883,7 +884,7 @@ function endSiege(w){
     line+=`First try: ${daily.first===99?'not broken':daily.first+' shot'+(daily.first===1?'':'s')}. Best today: ${daily.best||'none yet'}.`; saveAll();
   }
   const t=o.daily?`Crown and Rubble, ${o.title}: ${w===0?`broken in ${used} shot${s}`:'it beat me'}. Your turn.`:w===0?`I broke your castle in ${used} shot${s}. Crown and Rubble`:'Your castle beat me. Crown and Rubble'; const shareText=o.daily?t+LINK:t;
-  const box=()=>modal(w===0?`Down in ${used} shot${s}!`:'The castle still stands',line,[['Try again',()=>startSiege(o)],...(o.daily?[['Share',()=>copyText(shareText,box)]]:[['Tell my friend',()=>copyText(shareText,box)],['Send one back',()=>{ toMenu(); hasDare()?friendScreen():buildDare(); }]]),['Main menu',toMenu]]); box();
+  const box=()=>modal(w===0?`Down in ${used} shot${s}!`:'The castle still stands',line,[['Try again',()=>startSiege(o)],...(o.daily?[['Share',()=>copyText(shareText,box)]]:[['Tell my friend',()=>copyText(shareText,box)]]),['Main menu',toMenu]]); box();
 }
 // The same castle, wind and ammo for everyone on the same date
 function dailyCastle(){
@@ -920,21 +921,6 @@ function mirrored(pl){ // turns a castle to face the other way, glue included
   o.glue=seams(o).filter(m=>ids.has([o.items.indexOf(m.A),o.items.indexOf(m.B)].sort((a,b)=>a-b).join())).map(m=>m.key); return o;
 }
 const SITE='https://zirakpourazar-png.github.io/bitesize/crown-and-rubble/';
-// The ending keeps chat apps from cutting a last - or _ off the link
-const castleLink=pl=>SITE+'#castle='+encodeCastle(pl)+'&v1';
-const hasDare=()=>!!dare&&dare.castle.items.length>0;
-function friendScreen(){
-  modal('Play a friend',hasDare()?'Send your castle by link. Your friend taps it and attacks. Then they can send one back.':'1. Build a castle here.\n2. Send the link to a friend.\n3. They tap it and attack your castle.',[
-    ...(hasDare()?[['Send my castle',sendDare],['Change it',buildDare]]:[['Build my castle',buildDare]]),['I got a link',()=>codeScreen()],['Main menu',toMenu]]);
-}
-// Everyone builds with the same 200 coins and metal limit, apart from the main treasury
-function buildDare(){
-  if(!dare){ dare=freshProfile(); dare.up.forge=1; }
-  game='dare'; special=dare; mode='cpu'; cpu=[false,true]; foe=null; mapId=0; first=0; setLayout(false); plans=[dare.castle,{items:[],king:{x:5,y:0}}];
-  startBuild(0); toast('Build a castle for your friend to attack',2.4);
-}
-function dareReady(){ saveAll(); toMenu(); modal('Your castle is ready','Send the link. Your friend taps it and attacks.',[['Send link',sendDare],['Keep building',buildDare],['Main menu',()=>{}]]); }
-function sendDare(){ sendText('Can you break my castle?',castleLink(dare.castle),friendScreen); }
 // The phone's own share sheet when there is one, otherwise the clipboard
 function sendText(t,url,then){
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){ then(); navigator.share({text:t+' '+url}).catch(e=>{ if(e.name!=='AbortError') copyText(t+' '+url,then); }); }
@@ -944,19 +930,138 @@ function attackCastle(pl){
   const h=random(hashOf(encodeCastle(pl))),map=h()*MAPS.length|0;
   startSiege({title:'Friend’s castle',plan:mirrored(pl),ammo:{ball:6,fire:1,bomb:1,drill:1,sticky:1},map,winds:Array.from({length:12},()=>Math.round((h()*2-1)*MAPS[map].wind))});
 }
-function codeScreen(note){
-  const box=document.createElement('input'); box.placeholder='Paste the link here'; box.setAttribute('aria-label','Castle link'); box.autocomplete='off'; box.spellcheck=false;
-  modal('I got a link',note||'Tapping the link opens the castle by itself. If it didn’t, paste the link here.',[
-    ['Attack',()=>{ const pl=decodeCastle(box.value); if(pl) attackCastle(pl); else codeScreen('That link doesn’t work. Copy the whole message and paste it again.'); }],['Back',friendScreen]],false,box);
-}
-// Opened from a friend's link
+const setHash=h=>{ try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){} };
+// Opened from a friend's link: #play=room joins an online battle, #castle=code is a castle to attack
 function openLink(){
-  if(!/CR1/.test(location.hash)) return; const pl=decodeCastle(location.hash); try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
-  if(state!=='menu'){ if(state==='build'||state==='shop'||state==='over') toMenu(); else { if(siege) toMenu(); else leaveToMenu(); if(state!=='menu') toMenu(); } }
+  const room=/play=([a-z0-9]{8,16})/.exec(location.hash), code=/CR1/.test(location.hash)&&location.hash; if(!room&&!code||net&&room&&net.room===room[1]) return;
+  if(state!=='menu'){ if(net||siege||state==='build'||state==='shop'||state==='over') toMenu(); else leaveToMenu(); if(state!=='menu') toMenu(); }
+  if(room){ netJoin(room[1]); return; }
+  setHash(''); const pl=decodeCastle(code);
   if(!pl) modal('This link is broken','Part of it is missing. Ask your friend to send it again.',[['Main menu',()=>{}]]);
-  else modal('A friend challenges you!','Break their castle and bring down the king. You have 10 shots, and the castle doesn’t shoot back.',[['Attack',()=>attackCastle(pl)],['Main menu',()=>{}]]);
+  else modal('A friend’s castle','Break it and bring down the king. You have 10 shots, and the castle doesn’t shoot back.',[['Attack',()=>attackCastle(pl)],['Main menu',()=>{}]]);
 }
 addEventListener('hashchange',openLink);
+
+/* ---- Online: two phones, one battle ----
+   Each player keeps one document in a shared room: their castle, their latest shot, and the battlefield after it.
+   Whoever fires works out the result; the other phone plays the same shot and then takes over that result.
+   Rooms live on two free public message servers at once, so one of them may fail. Nothing personal is sent. */
+const NET={coins:300,servers:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],away:12000};
+const token=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghijkmnpqrstuvwxyz23456789'[v&31]).join('');
+// Just enough of the MQTT 3.1.1 protocol to publish and listen
+function wire(url,topic,onMessage,onOpen){
+  const enc=new TextEncoder(),dec=new TextDecoder(), text=t=>{ const b=enc.encode(t); return [b.length>>8,b.length&255,...b]; };
+  const frame=(head,body)=>{ const len=[]; let n=body.length; do{ let d=n&127; n>>=7; if(n) d|=128; len.push(d); }while(n); return Uint8Array.from([head,...len,...body]); };
+  let ws=null,up=false,closed=false,tries=0,again=0,beat=0,buf=new Uint8Array(0);
+  const put=(head,body)=>{ try{ ws.send(frame(head,body)); }catch(e){} };
+  function open(){
+    clearTimeout(again); clearInterval(beat); up=false; buf=new Uint8Array(0); const old=ws; ws=null; if(old) try{ old.close(); }catch(e){}
+    if(closed) return; let me; try{ me=ws=new WebSocket(url,'mqtt'); }catch(e){ return; } me.binaryType='arraybuffer';
+    let alive=Date.now(); beat=setInterval(()=>{ if(me!==ws) return; if(Date.now()-alive>(up?45000:12000)) open(); else if(up) put(0xC0,[]); },15000);
+    me.onopen=()=>{ if(me===ws) put(0x10,[...text('MQTT'),4,2,0,60,...text('cr'+token(16))]); };
+    me.onmessage=e=>{ if(me!==ws) return; alive=Date.now(); const got=new Uint8Array(e.data),all=new Uint8Array(buf.length+got.length); all.set(buf); all.set(got,buf.length); buf=all;
+      for(;;){ let i=1,n=0,m=1,b; do{ if(i>=buf.length) return; b=buf[i++]; n+=(b&127)*m; m*=128; }while(b&128); if(buf.length<i+n) return;
+        const head=buf[0],body=buf.subarray(i,i+n); buf=buf.slice(i+n); const type=head>>4;
+        if(type===2){ if(body[1]) me.close(); else put(0x82,[0,1,...text(topic+'/#'),0]); }
+        else if(type===9){ up=true; tries=0; onOpen(); }
+        else if(type===3){ const t=(body[0]<<8)+body[1],skip=2+t+(head&6?2:0); let o=null; try{ o=JSON.parse(dec.decode(body.subarray(skip))); }catch(e){} if(o) onMessage(dec.decode(body.subarray(2,2+t)).slice(topic.length+1),o,!!(head&1)); } } };
+    me.onclose=()=>{ if(me!==ws) return; up=false; clearInterval(beat); if(!closed) again=setTimeout(open,Math.min(8000,700*2**tries++)); };
+  }
+  open();
+  return {get up(){ return up; },send:(sub,o,keep)=>{ if(up) put(keep?0x31:0x30,[...text(topic+'/'+sub),...enc.encode(JSON.stringify(o,(k,v)=>typeof v==='number'?+v.toFixed(4):v))]); },retry:open,close(){ closed=true; open(); }};
+}
+const blankDoc=()=>({s:0,c:0,rd:1,ready:false,load:null,snap:null,shot:null,prev:null,win:[0,0]});
+const netPurse=()=>{ const q=freshProfile(); q.coins=NET.coins; q.up.forge=1; return q; };
+const savedNet=()=>{ try{ const o=JSON.parse(store.get('net','null')); return o&&o.room&&o.doc?o:null; }catch(e){ return null; } };
+const netStore=()=>{ if(net&&net.joined) store.set('net',JSON.stringify({room:net.room,me:net.me,doc:net.doc,q:net.q[net.me]})); };
+function netPush(){ if(!net||!net.joined) return; net.doc.s++; net.doc.id=net.id; netStore(); for(const w of net.wires) w.send(net.me,net.doc,true); }
+const netLink=()=>SITE+'#play='+net.room;
+function invite(then){ sendText('Play Crown and Rubble with me!',netLink(),then||(()=>{})); }
+function friendScreen(){
+  if(window.claude){ const a=document.createElement('a'); a.href=SITE; a.target='_blank'; a.rel='noopener'; a.textContent='Open the website'; modal('Play a friend','Online battles only work on the website.',[['Main menu',()=>{}]],false,a); return; }
+  const old=savedNet();
+  modal('Play a friend','Send a link. When your friend opens it, you both build a castle and battle each other live.',[...(old?[['Back to our battle',()=>netJoin(old.room)]]:[]),['Invite a friend',netHost],['Main menu',()=>{}]]);
+}
+function netOpen(room,me,doc,q){
+  if(net) netClose(); setHash('#play='+room); setLayout(false);
+  net={room,me,id:token(8),doc:doc||blankDoc(),q:[netPurse(),netPurse()],peer:null,mine:null,seen:0,joined:false,n:0,boss:0,idle:false,late:0,look:null,sent:0,said:'',live:false,over:false,wires:[]}; if(q) net.q[me]=fill(q);
+  net.wires=NET.servers.map(u=>wire(u,'bitesize/cr1/'+room,netHear,netUp));
+}
+function netClose(){ if(!net) return; for(const w of net.wires) w.close(); clearTimeout(net.wait); net=null; $('peer').className=''; setHash(''); }
+function netHost(){ netOpen(token(12),0); net.joined=true; net.doc.c=1; netPush(); netEnter(true); invite(); }
+function netJoin(room){
+  const old=savedNet(), mine=old&&old.room===room?old:null; netOpen(room,mine?mine.me:1,mine&&mine.doc,mine&&mine.q);
+  modal('Joining your friend…','This takes a few seconds.',[['Main menu',toMenu]]); state='pass';
+  const me=net; net.wait=setTimeout(()=>{ if(net===me&&!net.joined) modal('Can’t connect','Check your internet connection.',[['Try again',()=>netJoin(room)],['Main menu',toMenu]]); },15000);
+}
+function netUp(){ // connected, or connected again
+  if(net.joined){ netPush(); return; }
+  if(net.soon) return; net.soon=true; const me=net; setTimeout(()=>{ // what the room already holds arrives first
+    if(net!==me) return; const o=net.mine; if(o&&o.s>=net.doc.s){ const c=o.load&&decodeCastle(o.load.c); net.doc=o; if(c){ const q=net.q[net.me]=netPurse(); q.castle=c; q.coins-=spent(c); } }
+    net.doc.c=Math.max(net.doc.c||0,o?o.c||0:0)+1; delete net.doc.left; net.joined=true; clearTimeout(net.wait); $('modal').classList.remove('on'); netPush(); netEnter();
+  },900);
+}
+function netHear(sub,o,kept){
+  if(!net) return; const [side,extra]=sub.split('/'), own=+side===net.me; if(!own&&!kept) net.seen=Date.now();
+  if(extra){ if(!own&&!kept&&Number.isFinite(o.g)) net.look=o; return; }
+  if(!own){ if(+side===1-net.me&&(!net.peer||o.id!==net.peer.id?(o.c||0)>=(net.peer?net.peer.c||0:0):o.s>net.peer.s)){ if(!net.peer||net.peer.id!==o.id){ net.sent=0; net.seen=Date.now(); } if(!net.peer&&!o.left){ toast('Your friend is here!',1.8); sfx.glue(); } net.peer=o; net.late=0; } return; }
+  if(o.id===net.id) return;
+  if(!net.joined){ if(!net.mine||o.s>net.mine.s) net.mine=o; return; }
+  if((o.c||0)>=net.doc.c){ if(kept){ net.doc.c=o.c+1; netPush(); } else { toMenu(); modal('Opened somewhere else','This battle is now open in another tab or browser.',[['Main menu',()=>{}]]); } }
+}
+// Map and first shooter follow from the room and the round, so both phones agree
+function netEnter(fresh){
+  game='net'; mode='two'; foe=null; siege=null; const me=net.me,h=hashOf(net.room+net.doc.rd); cpu=[me===1,me===0]; mapId=(h>>>3)%MAPS.length; first=(hashOf(net.room)+net.doc.rd)&1; winner=null; slow=1; held=false; net.live=net.over=net.idle=false; net.n=0; parts=[]; pops=[]; shieldUp=[false,false];
+  plans=[net.q[0].castle,net.q[1].castle]; startBuild(me);
+  if(net.doc.ready) netWaiting();
+  else if(!fresh||net.doc.rd>1) modal(net.doc.rd>1?'Next battle':'You’re in!',`Build a castle and buy ammo with ${NET.coins} coins. The battle starts when you are both ready.\n${first===me?'You shoot':'Your friend shoots'} first.`,[[net.q[me].castle.items.length?'Change my castle':'Build my castle',()=>{}]]);
+}
+function netReady(){
+  const q=net.q[net.me]; Object.assign(net.doc,{ready:true,load:{c:encodeCastle(q.castle),s:q.stock,sh:q.shield,g:q.gun},snap:null,shot:null}); netPush(); netWaiting();
+}
+function netWaiting(){
+  state='pass'; show(); modal('You’re ready','The battle starts as soon as your friend is ready too.',[['Change something',()=>{ net.doc.ready=false; netPush(); backToBuild(); }],['Send the link again',()=>invite(netWaiting)],['Main menu',toMenu]]);
+}
+function netGo(){
+  const D=[net.doc,net.peer]; if(net.me) D.reverse(); const c=D.map(d=>d.load&&decodeCastle(d.load.c)); if(!c[0]||!c[1]) return;
+  D.forEach((d,p)=>{ const q=net.q[p]=fill(Object.assign(netPurse(),{gun:d.load.g,shield:clamp(d.load.sh|0,0,1),castle:c[p]})); for(const k in AMMO) q.stock[k]=clamp(d.load.s[k]|0,0,AMMO[k].max||12); q.coins=NET.coins-spent(c[p]); });
+  plans=c; net.live=true; net.boss=0; net.idle=false; net.n=0; winner=null; $('modal').classList.remove('on');
+  const last=D.map(d=>d.snap).filter(Boolean).sort((a,b)=>b.n-a.n)[0]; startBattle(); camera(1); if(last) netTake(last);
+}
+function netTake(m){ net.n=m.n; net.idle=false; net.late=0; if('w' in m) netOver(m.w,m.p); else { shields=m.shields; shieldUp=m.shieldUp; winner=null; slow=1; m=copy(m); m.trails=trails; restore(m); } }
+// After a turn: only the phone that fired decides what happened
+function netHold(){ if(net.boss===net.me) return false; net.idle=true; return true; }
+function netEnd(w,points){ if(netHold()) return; net.n++; net.doc.snap={n:net.n,w,p:!!points}; net.doc.shot=null; netOver(w,points); }
+function netOver(w,points){
+  state='over'; winner=w; slow=1; hud(); ammoUi(); net.over=true; const d=net.doc; if(!d.prev||d.prev.rd!==d.rd){ d.prev={rd:d.rd,w}; d.win[w]++; } netPush();
+  modal(w===net.me?'You win!':'Your friend wins!',`${points?'Out of shots. The healthier king wins.\n':''}You ${d.win[net.me]}, friend ${d.win[1-net.me]}`,[['Play again',netAgain],['Main menu',toMenu]]);
+}
+function netAgain(){
+  const d=net.doc,q=netPurse(); q.castle=net.q[net.me].castle; q.coins-=spent(q.castle); q.gun=net.q[net.me].gun; net.q[net.me]=q; Object.assign(d,{rd:d.rd+1,ready:false,load:null,snap:null,shot:null}); netPush(); netEnter();
+}
+function netShot(o){ net.boss=turn; if(turn===net.me&&!net.replay){ net.doc.shot=Object.assign({n:net.n},o); netPush(); } }
+function netTick(dt){
+  if(!net.joined) return; const d=net.doc,P=net.peer,now=Date.now(),me=net.me;
+  // a sign of life, and where the cannon points
+  const g=[gunOf(me),aimA[me]].map(v=>+v.toFixed(2)),said=g.join(); if(now-net.sent>(said!==net.said&&net.live?160:3000)){ net.sent=now; net.said=said; for(const w of net.wires) w.send(me+'/l',{g:g[0],a:g[1]}); }
+  const up=net.wires.some(w=>w.up), here=now-net.seen<NET.away, same=P&&P.rd===d.rd;
+  const say=state==='shop'?'':!up?'Connecting…':!P?'Send the link to a friend':P.left?'Your friend left':!here?'Your friend is away':net.over?(P.rd>d.rd?'Your friend wants a rematch':'Your friend is here'):!net.live?(same&&P.ready?'Your friend is ready':'Your friend is building'):state==='aim'&&turn!==me?'Your friend is aiming':'';
+  const e=$('peer'),cls=(say?'on':'')+((net.live?me===0:me===1)?' right':'')+(!P&&up?' ask':''); if(e.textContent!==say) e.textContent=say; if(e.className!==cls) e.className=cls;
+  if(!P||P.left) return;
+  if(!net.live){ if(d.ready&&same&&P.ready) netGo(); return; }
+  if(net.over) return;
+  if(P.prev&&P.prev.rd===d.rd&&P.rd>d.rd){ netOver(P.prev.w); return; }
+  if(!same) return;
+  if(P.snap&&P.snap.n>net.n){ net.late+=dt; if(net.idle||state==='aim'||net.late>9) netTake(P.snap); return; }
+  const shot=(turn===me?d:P).shot;
+  if(state==='aim'){
+    if(turn!==me&&net.look){ const k=Math.min(1,dt*9); setGun(turn,lerp(gunOf(turn),clamp(net.look.g,...[RAIL.back[0],RAIL.front[1]]),k)); aimA[turn]=lerp(aimA[turn],+net.look.a||0,k); }
+    if(shot&&shot.n===net.n&&!drag&&!glide){ net.replay=true; if(shot.k==='shield') raiseShield(turn); else if(AMMO[shot.k]&&ammoLeft[turn][shot.k]>0){ setGun(turn,clamp(+shot.g,RAIL.back[0],RAIL.front[1])); kind=shot.k; fire(+shot.a,clamp(+shot.p,0,1)); } net.replay=false; }
+  } else if(state==='fly'&&shot&&shot.n===net.n&&shot.boom){ const p=bodies.find(b=>b.shot&&!b.dead&&b.side===turn&&BLAST[b.kind]&&b.age>=shot.boom); if(p) blowUp(p); }
+}
+$('peer').onclick=()=>{ if(net&&!net.peer) invite(); };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&net) for(const w of net.wires) w.retry(); }); // phones drop connections in the background
+addEventListener('online',()=>{ if(net) for(const w of net.wires) w.retry(); });
 function copyText(t,then){
   const fail=()=>{ const a=document.createElement('textarea'); a.value=t; a.readOnly=true; a.rows=3; modal('Copy this','Press and hold the text to copy it.',[['Done',then]],false,a); };
   then(); try{ navigator.clipboard.writeText(t).then(()=>toast('Copied. Paste it to a friend.',1.8),fail); }catch(e){ fail(); }
@@ -964,6 +1069,7 @@ function copyText(t,then){
 // Ends whatever is being played without a reward
 function giveUp(){ if(game==='wave') endRun(); else if(game==='normal') settleUp(null); toMenu(); }
 function endMatch(w,points){
+  if(game==='net'){ netEnd(w,points); return; }
   if(siege){ endSiege(w); return; }
   if(game==='wave'){ endWave(w); return; }
   state='over'; winner=w; slow=1; const you=mode==='cpu'; let line='',champ=false;
@@ -987,13 +1093,11 @@ function trace(s,ang,pow,obs){
 }
 function think(){
   const s=turn,L=foe||LEVELS[lv],k=king(1-s),obs=bodies.filter(b=>!b.shot&&b.y>-1),left=ammoLeft[s]; let best=null;
-  for(const c of [0,1]){ GUN[s]=railX(s,gunsOf(s)[c]);
   for(let a=8;a<=82;a+=2) for(let p=.5;p<=1.001;p+=.025){
     const h=trace(s,a*Math.PI/180,p,obs); let v;
     if(h.b&&h.b.king&&h.b.side!==s) v=70; else { v=40-6*Math.hypot(h.x-k.x,(h.y-k.y)*.8); if(!h.b||h.b.fixed||h.b.side===s) v-=25; else v+=8*(1-h.b.hp/h.b.max)+(h.b.mat==='wood'?3:0); }
-    v+=R()*2; if(!best||v>best.v) best={v,a:a*Math.PI/180,p,h,c};
-  } }
-  gunSel[s]=best.c; placeGuns();
+    v+=R()*2; if(!best||v>best.v) best={v,a:a*Math.PI/180,p,h};
+  }
   let use=left.ball>0?'ball':Object.keys(AMMO).find(q=>left[q]>0); const t=best.h.b, d=Math.hypot(best.h.x-k.x,best.h.y-k.y);
   if(R()<L.wit&&t&&!t.fixed){
     const want=shieldUp[1-s]?['ball']:t.king?['sticky','bomb','drill','triple']:t.mat==='wood'?['fire','sticky','bomb','ice','drill']:t.mat==='stone'?['sticky','bomb','ice','drill']:t.mat==='metal'?['drill','bomb']:['triple','drill'];
@@ -1017,7 +1121,7 @@ function fits(pl,it,skip){
 function whyNot(pl,it){
   if(pl.items.length>=maxPieces()) return `${maxPieces()} pieces is the limit`;
   if(costOf(it)>prof(builder).coins) return 'Not enough coins';
-  const cap=CFG.maxMetal[prof(builder).up.forge]; if(it.m==='metal'&&metalOf(pl)+squares(it.s)>cap) return `Metal limit is ${cap} squares.${game==='dare'?'':' Upgrade the Forge in the shop.'}`;
+  const cap=CFG.maxMetal[prof(builder).up.forge]; if(it.m==='metal'&&metalOf(pl)+squares(it.s)>cap) return `Metal limit is ${cap} squares.${game==='net'?'':' Upgrade the Forge in the shop.'}`;
   return '';
 }
 function itemAt(pl,wx,wy){
@@ -1033,7 +1137,7 @@ function runTest(){
 /* =============== Interface =============== */
 function buildUi(){
   pruneGlue(builder); const pl=plans[builder],left=prof(builder).coins; saveAll();
-  $('bwho').textContent=mode==='cpu'?'Your castle':names()[builder]+'’s castle';
+  $('bwho').textContent=mode==='cpu'||game==='net'?'Your castle':names()[builder]+'’s castle';
   $('coins').textContent=`${left} coins · ${pl.items.length}/${maxPieces()}`;
   for(const b of $('mats').children){ b.classList.toggle('sel',b.dataset.m===mat); b.lastChild.textContent=b.dataset.m==='glue'?GLUE.cost:MATS[b.dataset.m].cost*SHAPE[shape()][2]; }
   for(const b of $('shapes').children) b.classList.toggle('sel',b.dataset.s===shp&&mat!=='glue');
@@ -1061,7 +1165,7 @@ function shopUi(){
     $('snote').textContent=game==='wave'?'In waves, upgrades last until the run ends.':'Upgrades are permanent.';
   }
   for(const b of document.querySelectorAll('#tabs button')) b.classList.toggle('main',b.dataset.tab===shopTab);
-  $('swho').textContent=mode==='cpu'?'Shop':names()[builder]+'’s shop'; $('scoins').textContent=q.coins+' coins';
+  $('swho').textContent=mode==='cpu'||game==='net'?'Shop':names()[builder]+'’s shop'; $('scoins').textContent=q.coins+' coins';
 }
 $('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ shopTab=b.dataset.tab; sfx.click(); shopUi(); } });
 function makePalette(){
@@ -1087,8 +1191,10 @@ function hud(){
 /* Tapping sets off your own bomb, in the air or after it lands */
 function detonate(){
   const p=bodies.find(b=>b.shot&&!b.dead&&b.side===turn&&BLAST[b.kind]&&b.age>.25); if(!p||held||cpu[turn]) return;
-  if(p.fly) p.line.push([p.x,p.y]); p.dead=true; explode(p.x,p.y,p.kind);
+  if(game==='net'){ net.doc.shot.boom=p.age; netPush(); }
+  blowUp(p);
 }
+function blowUp(p){ if(p.fly) p.line.push([p.x,p.y]); p.dead=true; explode(p.x,p.y,p.kind); }
 /* pointer input */
 let fam=0, facing=[0,1]; // each builder's last used direction; at first slopes face the enemy
 const shape=()=>shp==='t'?FAMS[fam].c[facing[builder]]:shp;
@@ -1097,19 +1203,18 @@ const inv=(x,y)=>[(x-cam.ox)/cam.s,(cam.oy-y)/cam.s], scr=(x,y)=>[cam.ox+x*cam.s
 function down(e){
   if(drag||e.button) return; audio(); toastT=0; $('toast').classList.remove('on'); const [x,y]=pt(e), w=inv(x,y);
   if(state==='build'){
-    { const i=[0,1].find(i=>Math.abs(w[0]-railX(builder,gunsOf(builder)[i]))<1.5&&w[1]<2.4&&w[1]>-1.2); if(i!==undefined&&!itemAt(plans[builder],...w)){ drag={id:e.pointerId,t:'c',x,y,i}; sel=null; toast('Slide the cannons along the rail',1.8); buildUi(); return; } }
+    if(Math.abs(w[0]-GUN[builder])<1.5&&w[1]<2.4&&w[1]>-1.2&&!itemAt(plans[builder],...w)){ drag={id:e.pointerId,t:'c',x,y}; sel=null; toast('Slide the cannon along the rail',1.8); buildUi(); return; }
     if(mat==='glue'){ drag={id:e.pointerId,t:'g',x,y}; sel=null; if(!glueAt(...w,.8,true)) toast('Tap where two pieces touch'); buildUi(); return; }
     const pl=plans[builder],hit=itemAt(pl,...w); drag={id:e.pointerId,t:'b',x,y,moved:false,hit};
     if(hit){ drag.src=hit.king?hit:hit; ghost=null; sel=hit; }
     else { sel=null; if(w[0]>X0[builder]-1&&w[0]<X0[builder]+GW+1&&w[1]>-1.2&&w[1]<GH+1){ ghost={m:mat,s:shape()}; snap(ghost,...w); } }
     buildUi();
   } else if(state==='fly') detonate();
-  else if(state==='aim'&&!cpu[turn]&&kind!=='shield'&&!rolling(turn)){ drag={id:e.pointerId,t:'a',x,y,other:Math.abs(w[0]-railX(turn,gunsOf(turn)[1-gunSel[turn]]))<1.6&&w[1]<2.6&&w[1]>-1.2}; aim=null; }
+  else if(state==='aim'&&!cpu[turn]&&kind!=='shield'&&!rolling(turn)){ drag={id:e.pointerId,t:'a',x,y}; aim=null; }
 }
 function move(e){
   if(!drag||e.pointerId!==drag.id) return; const [x,y]=pt(e), w=inv(x,y);
-  if(drag.t==='c'){ if(state==='build'){ const u=builder?WORLD-w[0]:w[0],front=u>3+wideOf(builder)/2,z=front?RAIL.front:RAIL.back,v=clamp(u-(front&&!builder?SH:0),...z),g=gunsOf(builder),i=drag.i,o=1-i;
-    if(Math.abs(g[o]-v)<RAIL.space){ const free=[v-RAIL.space,v+RAIL.space].filter(q=>q>=z[0]-.01&&q<=z[1]+.01); if(free.length) g[o]=clamp(free[0],...z); else return; } g[i]=v; placeGuns(); } return; }
+  if(drag.t==='c'){ if(state==='build'){ const u=builder?WORLD-w[0]:w[0],front=u>3+wideOf(builder)/2; setGun(builder,clamp(u-(front&&!builder?SH:0),...(front?RAIL.front:RAIL.back))); } return; }
   if(drag.t==='g'){ if(state==='build'&&Math.hypot(x-drag.x,y-drag.y)>12){ glueAt(...w,.42,false); buildUi(); } return; }
   if(drag.t==='b'&&state==='build'){
     if(Math.hypot(x-drag.x,y-drag.y)>9) drag.moved=true;
@@ -1140,7 +1245,7 @@ function up(e){
       ghost=null;
     }
     buildUi();
-  } else if(d.t==='a'&&state==='aim'){ if(!aim&&d.other&&e.type==='pointerup'){ pickGun(1-gunSel[turn]); return; }
+  } else if(d.t==='a'&&state==='aim'){ 
     if(aim&&e.type==='pointerup'){ // a finger slips a little as it lifts, so use where it was just before
     const old=(d.log||[]).filter(q=>e.timeStamp-q.t>=70).pop(), last=d.log&&d.log[d.log.length-1], a=old&&last&&Math.abs(last.a-old.a)<.09&&Math.abs(last.p-old.p)<.08?old:aim; aim=null; fire(a.a,a.p); } aim=null; }
 }
@@ -1181,7 +1286,7 @@ $('bReady').onclick=()=>{ const q=prof(builder),rich=q.coins+spent(q.castle), al
   const pickd=ok.filter(o=>o.i<CASTLES.length&&spent(o.pl)<=rich*.8), from=pickd.length?pickd:ok; if(!from.length){ toast('Not enough coins for a ready-made castle'); return; }
   const o=from[R()*from.length|0]; lastReady=o.i; swapCastle(o.pl); sel=null; sfx.place('stone'); buildUi(); };
 $('bTest').onclick=()=>{ sfx.click(); runTest(); };
-$('bDone').onclick=()=>{ sfx.click(); if(!plans[builder].items.length){ toast('Your king needs some walls'); return; } if(game==='dare') dareReady(); else openShop(); };
+$('bDone').onclick=()=>{ sfx.click(); if(!plans[builder].items.length){ toast('Your king needs some walls'); return; } openShop(); };
 $('sBack').onclick=()=>{ sfx.click(); backToBuild(); };
 $('sGo').onclick=()=>{ sfx.click(); finishBuild(); };
 $('menu').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; audio(); sfx.click();
@@ -1195,7 +1300,7 @@ $('menu').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!
   else if(go==='daily') dailyScreen();
   else if(go==='code') friendScreen();
   else if(go==='two') leaveOld(()=>{ foe=null; mode='two'; startMatch(); });
-  else if(go==='reset') modal('Erase save '+(slot+1)+'?','Its coins, castle, upgrades and tournament are gone for good. The other saves stay.',[['Keep it',()=>{}],['Erase',()=>{ profiles.cpu=[freshProfile()]; profiles.two=[freshProfile(),freshProfile()]; wins.fill(0); cup.stage=cup.won=0; wave.best=0; wave.run=null; match=dare=null; saveAll(); menuUi(false); toast('Fresh start: '+CFG.startCoins+' coins'); }]]);
+  else if(go==='reset') modal('Erase save '+(slot+1)+'?','Its coins, castle, upgrades and tournament are gone for good. The other saves stay.',[['Keep it',()=>{}],['Erase',()=>{ profiles.cpu=[freshProfile()]; profiles.two=[freshProfile(),freshProfile()]; wins.fill(0); cup.stage=cup.won=0; wave.best=0; wave.run=null; match=null; saveAll(); menuUi(false); toast('Fresh start: '+CFG.startCoins+' coins'); }]]);
   else menuUi(go==='cpu'); });
 for(const id of ['bHome','sHome']) $(id).onclick=()=>{ sfx.click(); if(state!=='test') toMenu(); };
 // Leaving is always possible. A shot in flight is played out at once first, so the saved battle is up to date
@@ -1205,7 +1310,9 @@ function leaveToMenu(){
   if(state!=='over') toMenu();
 }
 $('bQuit').onclick=()=>{
-  if(state==='over') return; held=true;
+  if(state==='over') return;
+  if(game==='net'){ modal('Leave the battle?','You can come back from the menu while your friend is still there.',[['Keep playing',()=>{}],['Main menu',toMenu],['Give up',()=>{ net.doc.left=true; netPush(); store.set('net','null'); toMenu(); }]]); return; }
+  held=true;
   modal('Pause',siege?'This castle will be waiting if you want to try again.':'Your battle is saved if you go to the menu. Giving up pays no coins'+(game==='wave'?' and ends the run.':', and broken pieces stay broken.'),
     [['Keep playing',()=>{ held=false; }],['Main menu',siege?()=>{ held=false; toMenu(); }:leaveToMenu],...(siege?[]:[['Give up',()=>{ held=false; giveUp(); }]])]);
 };
@@ -1215,7 +1322,6 @@ for(const [id,d] of [['mvL',-1],['mvR',1]]){
 }
 $('mvX').onclick=crossGun;
 for(const n of ['pointerup','pointercancel','blur']) addEventListener(n,()=>{ roll=0; });
-$('mvN').onclick=()=>pickGun(1-gunSel[turn]);
 let speed=clamp(+store.get('speed',1)||1,1,3);
 function speedUi(){ $('bSpeed').textContent=speed+'×'; $('bSpeed').style.background=speed>1?'#ffcf3f':''; $('bSpeed').setAttribute('aria-label','Speed '+speed+' times'); }
 $('bSpeed').onclick=()=>{ speed=speed%3+1; store.set('speed',speed); sfx.click(); speedUi(); };
@@ -1327,12 +1433,12 @@ function rail(s){ // sleepers and a steel line, from behind the castle to its fr
   g.fillStyle='#6b4a2e'; for(let x=x0+.1;x<x1-.3;x+=.75) g.fillRect(x,-.06,.4,.15); g.fillStyle='#55607a'; g.fillRect(x0,.07,x1-x0,.12); g.fillStyle='#aebad0'; g.fillRect(x0,.15,x1-x0,.05); g.fillStyle='#3a3347'; for(const x of [x0,x1-.18]) g.fillRect(x,0,.18,.5);
 }
 function cannon(s){
-  rail(s); const u=gunsOf(s),mine=state==='aim'&&!cpu[turn]&&s===turn;
-  for(const i of [1-gunSel[s],gunSel[s]]){ const x=railX(s,u[i]); oneCannon(s,x,i===gunSel[s]); if(mine&&i===gunSel[s]&&!aim){ const y=3+Math.sin(clock*4)*.12; g.fillStyle='#ffcf3f'; g.strokeStyle='#2b2438'; g.lineWidth=.08; g.beginPath(); g.moveTo(x,y); g.lineTo(x-.38,y+.5); g.lineTo(x+.38,y+.5); g.closePath(); g.fill(); g.stroke(); } }
+  rail(s); const x=GUN[s]; oneCannon(s,x);
+  if(state==='aim'&&!cpu[turn]&&s===turn&&!aim){ const y=3+Math.sin(clock*4)*.12; g.fillStyle='#ffcf3f'; g.strokeStyle='#2b2438'; g.lineWidth=.08; g.beginPath(); g.moveTo(x,y); g.lineTo(x-.38,y+.5); g.lineTo(x+.38,y+.5); g.closePath(); g.fill(); g.stroke(); }
 }
-function oneCannon(s,at,active){
+function oneCannon(s,at){
   const d=s?-1:1,[c,k]=TEAM[s]; g.save(); g.translate(at,.12); g.scale(d,1); g.lineWidth=.12; g.strokeStyle='#2b2438'; g.lineJoin='round';
-  g.save(); g.translate(0,GUNY); g.rotate(active?aimA[s]:.6); g.translate(active?-recoil[s]*.5:0,0); g.fillStyle='#4b4459'; g.beginPath(); g.moveTo(-.75,-.5); g.lineTo(1.35,-.4); g.lineTo(1.35,.4); g.lineTo(-.75,.5); g.arc(-.75,0,.5,Math.PI/2,Math.PI*1.5); g.closePath(); g.fill(); g.stroke();
+  g.save(); g.translate(0,GUNY); g.rotate(aimA[s]); g.translate(-recoil[s]*.5,0); g.fillStyle='#4b4459'; g.beginPath(); g.moveTo(-.75,-.5); g.lineTo(1.35,-.4); g.lineTo(1.35,.4); g.lineTo(-.75,.5); g.arc(-.75,0,.5,Math.PI/2,Math.PI*1.5); g.closePath(); g.fill(); g.stroke();
   g.fillStyle=c; g.fillRect(1.05,-.52,.38,1.04); g.strokeRect(1.05,-.52,.38,1.04); g.fillStyle='#ffffff2e'; g.fillRect(-.7,.12,1.7,.16); g.restore();
   g.fillStyle='#a56c36'; g.beginPath(); g.moveTo(-1.35,.2); g.lineTo(-.3,1.15); g.lineTo(.35,1.15); g.lineTo(.75,.2); g.closePath(); g.fill(); g.stroke();
   g.fillStyle=c; g.beginPath(); g.arc(0,.55,.55,0,TAU); g.fill(); g.stroke(); g.fillStyle='#fff8e6'; g.beginPath(); g.arc(0,.55,.17,0,TAU); g.fill(); g.stroke(); g.lineWidth=.07; g.beginPath(); for(let q=0;q<4;q++){ const t=-at*d/.55+q*Math.PI/2; g.moveTo(Math.cos(t)*.17,.55+Math.sin(t)*.17); g.lineTo(Math.cos(t)*.48,.55+Math.sin(t)*.48); } g.stroke(); g.restore();
@@ -1484,7 +1590,7 @@ function update(real){
     if((quiet&&timer>.7)||timer>5){ const bad=testStart.filter(([b,x,y])=>b.dead||Math.hypot(b.x-x,b.y-y)>.45||Math.abs(b.a)>.35).length;
       state='build'; bodies=[]; toast(bad?`${bad} piece${bad>1?'s':''} moved or fell. Try more support.`:'It stands. Good to go.',2.2); buildUi(); }
   } else if(state==='settle'){ if((quiet&&timer>1)||timer>7) nextTurn(); }
-  else if(state==='aim'&&cpu[turn]){
+  else if(state==='aim'&&cpu[turn]&&game!=='net'){
     if(!ai&&timer>.7){ if(shields[turn]>0&&shotsOf(1-turn)>0&&king(turn).hp<king(turn).max*.6) raiseShield(turn); else think(); }
     if(ai){ ai.t+=real; aimA[turn]=lerp(ai.from,ai.a,clamp(ai.t/.7,0,1)); if(ai.t>1){ const q=ai; ai=null; fire(q.a,q.p); } }
   } else if(state==='fly'){
@@ -1497,7 +1603,7 @@ function update(real){
 let last=0;
 function frame(n){ requestAnimationFrame(frame); const d=clamp((n-last)/1000,0,.05); last=n; 
   // fast forward skips the waiting, never your own aiming or the last hit
-  const quick=state==='fly'||state==='settle'||state==='aim'&&cpu[turn]; for(let i=quick?speed:1;i>0;i--) update(d); draw(); }
+  const quick=state==='fly'||state==='settle'||state==='aim'&&cpu[turn]&&game!=='net'; if(game==='net') netTick(d); for(let i=quick?speed:1;i>0;i--) update(d); draw(); }
 addEventListener('resize',()=>{ resize(); camera(1); if(state==='build') buildUi(); });
 { // pictures on the menu cards
   const [a,b,c,d,e,f]=document.querySelectorAll('#m1 canvas'), ctx=(e,z,y)=>{ e.width=e.height=132; const x=e.getContext('2d'); x.translate(66,y); x.scale(z,-z); return x; };
