@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bitesize: small games you can finish on a break</title>
+<meta name="description" content="Small free games for your phone and computer. No sign-up, no download.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5d47">
+<meta property="og:title" content="Bitesize">
+<meta property="og:description" content="Small free games. No sign-up, no download.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/crown-and-rubble.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}
+:root{--tomato:#ff5d47;--plum:#3a1431;--milk:#fff;--lime:#d6f25b}
+*{box-sizing:border-box;margin:0}
+html{background:var(--tomato);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:var(--plum);font:500 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:0 calc(env(safe-area-inset-right) + 20px) 0 calc(env(safe-area-inset-left) + 20px)}
+.in{width:100%;max-width:1120px;margin:0 auto}
+header{padding:calc(env(safe-area-inset-top) + 34px) 0 30px}
+h1{font:400 clamp(72px,19vw,190px)/1.1 "Bagel Fat One",system-ui,sans-serif;letter-spacing:-.03em;color:var(--milk);width:max-content;max-width:100%;margin-top:-.12em;padding-right:.04em;
+  /* the bite out of the last letter */
+  -webkit-mask:radial-gradient(circle .15em at calc(100% - .05em) .36em,#0000 98%,#000) ,radial-gradient(circle .13em at calc(100% - .2em) .24em,#0000 98%,#000),radial-gradient(circle .12em at calc(100% - .03em) .54em,#0000 98%,#000);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle .15em at calc(100% - .05em) .36em,#0000 98%,#000),radial-gradient(circle .13em at calc(100% - .2em) .24em,#0000 98%,#000),radial-gradient(circle .12em at calc(100% - .03em) .54em,#0000 98%,#000);mask-composite:intersect}
+header p{margin-top:8px;font-size:clamp(20px,2.6vw,27px);line-height:1.3;font-weight:650;max-width:24em}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+/* each game is a tile with a bite missing from its corner */
+.game{--r:30px;display:flex;flex-direction:column;background:var(--milk);border-radius:26px;overflow:hidden;color:inherit;text-decoration:none;
+  -webkit-mask:radial-gradient(circle var(--r) at calc(100% - 14px) 46px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*.92) at calc(100% - 56px) 12px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*1.15) at calc(100% - 16px) 6px,#0000 98%,#000);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--r) at calc(100% - 14px) 46px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*.92) at calc(100% - 56px) 12px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*1.15) at calc(100% - 16px) 6px,#0000 98%,#000);mask-composite:intersect}
+.game img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.txt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:20px 22px 24px}
+h2{font:400 clamp(28px,3.4vw,36px)/1.05 "Bagel Fat One",system-ui,sans-serif;letter-spacing:-.01em}
+.txt p{grid-column:1;line-height:1.4}
+.txt small{grid-column:1;font-size:15px;font-weight:650;color:#7a4a6c;margin-top:4px}
+.go{grid-column:2;grid-row:1/4;background:var(--lime);border-radius:16px;padding:14px 24px;font-weight:800;font-size:20px;transition:transform .15s}
+.game:hover .go{transform:scale(1.07)}
+.game:focus-visible{outline:none}.game:focus-visible .go{outline:4px solid var(--plum);outline-offset:3px}
+footer{margin-top:auto;padding:34px 0 calc(env(safe-area-inset-bottom) + 30px);font-weight:600;font-size:16px}
+@media (max-width:460px){.txt{padding:16px 18px 20px}.go{padding:12px 18px;font-size:18px}}
+@media (prefers-reduced-motion:reduce){.go{transition:none}}
+</style>
+</head>
+<body>
+<header class="in">
+  <h1>bitesize</h1>
+  <p>Small games for a short break. Free, no sign-up, nothing to download.</p>
+</header>
+<main class="in">
+  <a class="game" href="crown-and-rubble/">
+    <img src="img/crown-and-rubble.jpg" width="1200" height="750" alt="A bomb goes off on a stone castle with a king inside">
+    <div class="txt"><h2>Crown and Rubble</h2><p>Build a castle around your king, then knock down theirs.</p><small>1 or 2 players, about 3 minutes</small><span class="go">Play</span></div>
+  </a>
+  <a class="game" href="gap-rush/">
+    <img src="img/gap-rush.jpg" width="1200" height="750" alt="A yellow car waits for a gap in night traffic, seen from above">
+    <div class="txt"><h2>Gap Rush</h2><p>Hold to speed up, let go to brake. Slip through the traffic.</p><small>1 player, about 1 minute</small><span class="go">Play</span></div>
+  </a>
+</main>
+<footer class="in">Your progress is saved on this device only.</footer>
+</body>
+</html>
