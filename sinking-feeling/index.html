@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sinking Feeling</title>
+<meta name="description" content="Your orders are for somebody else’s controls. Shout them before the ship goes down. An online co-op party game for 2 to 8 friends.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c2f5c">
+<meta property="og:title" content="Sinking Feeling: shout or sink">
+<meta property="og:description" content="Your orders are for somebody else’s controls. Shout them before the ship goes down.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/sinking-feeling.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c2f5c'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23fff3d6' stroke-width='6'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23ff6b3d' stroke-width='6' stroke-dasharray='6.7 6.7'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Bungee;src:url(../fonts/bungee-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Bungee;src:url(../fonts/bungee-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#1c2f5c;--ink:#fff3d6;--onink:#1c2f5c;--paper:#34508f;--soft:#4a68ab;--alarm:#ff6b3d;--focus:#ffd23f;--display:Bungee,system-ui,sans-serif;--body:Rubik,system-ui,sans-serif}
+h1{font-size:clamp(42px,12.6vw,72px)}h2{font-size:clamp(25px,7.2vw,36px);line-height:1.1}h3{font-size:19px;line-height:1.25}
+input::placeholder{color:#c9d3ea;opacity:1}
+#sea{position:fixed;left:0;right:0;bottom:0;height:0;background:#1f7f9e;transition:height .6s;z-index:-1}#sea:before{content:"";position:absolute;left:0;right:0;top:-13px;height:14px;background:radial-gradient(circle at 18px -5px,#0000 17px,#1f7f9e 18px) 0 0/36px 14px repeat-x}
+body.play #app{gap:10px;padding-top:calc(env(safe-area-inset-top) + 6px)}
+.trip{position:relative;height:52px;border-bottom:4px dotted #fff3d680;margin:0 6px}.trip svg{position:absolute;bottom:-9px;width:62px;left:0;transform-origin:50% 90%;transition:left .5s,transform .5s}.trip b{position:absolute;right:-4px;bottom:2px;font:400 15px var(--display)}.trip .link{position:absolute;right:-8px;top:-12px;min-height:40px;font-size:15px;padding:6px 4px}
+#order{position:relative;overflow:hidden;background:var(--ink);color:var(--onink);border-radius:18px;padding:12px 16px 20px;min-height:112px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:2px}
+#order b{font:400 clamp(23px,6.6vw,31px)/1.1 var(--display);text-wrap:balance}#order span{font:400 clamp(23px,6.6vw,31px)/1.1 var(--display);color:#c2360b}#order i{position:absolute;left:0;bottom:0;height:9px;width:100%;background:var(--alarm);transform-origin:0 0}
+#order.ok{background:#8be0a4}#order.bad{background:var(--alarm)}#order.bad span{color:inherit}
+#panel{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:center}
+.ctl{position:relative;background:var(--paper);border-radius:18px;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-width:0;text-align:center;font-size:17px;line-height:1.15}.ctl.w{grid-column:1/-1}
+.ctl .push{width:62px;height:62px;min-height:0;border-radius:50%;padding:0;background:var(--alarm);box-shadow:inset 0 0 0 6px #ffffff40}.ctl .push:active{transform:scale(.86)}
+.ctl .sw{width:104px;height:54px;min-height:0;border-radius:27px;background:#1c2f5c;padding:0;position:relative}.ctl .sw:before{content:"";position:absolute;left:6px;top:6px;width:42px;height:42px;border-radius:50%;background:#93a5cf;transition:left .12s}.ctl .sw[aria-checked=true]{background:#2f9d5b}.ctl .sw[aria-checked=true]:before{left:56px;background:#fff}
+.seg{display:flex;width:100%;gap:5px}.seg button{flex:1;min-width:0;min-height:50px;padding:2px;border-radius:12px;background:#1c2f5c;font-size:17px;overflow-wrap:anywhere;line-height:1.05}.seg.num button{font:400 21px var(--display)}.seg button[aria-pressed=true]{background:#ffd23f;color:#1c2f5c}
+.crate{position:absolute;inset:-3px;background:#a56a35;border:5px solid #6f431c;border-radius:12px;font:400 22px var(--display);color:#fff3d6;z-index:2;min-height:0;padding:0;background-image:linear-gradient(115deg,#0000 46%,#6f431c 46% 54%,#0000 54%)}
+#wave{position:fixed;inset:0;z-index:6;background:#1f7f9e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}#wave button{width:min(66vw,250px);height:min(66vw,250px);border-radius:50%;background:var(--ink);color:var(--onink);font:400 24px/1.1 var(--display);touch-action:none;padding:20px}
+#wave .bar,.stat{width:min(100%,320px);height:16px;border-radius:8px;background:#1c2f5c;overflow:hidden}#wave .bar i{display:block;height:100%;width:0;background:#ffd23f}
+.art svg{width:min(62vw,230px)}.art{animation:bob 3s infinite ease-in-out}@keyframes bob{50%{transform:rotate(-5deg) translateY(5px)}}
+body.lost .art{animation:none}body.lost .art svg{transform:rotate(38deg) translateY(16px)}
+/* the font draws small letters as capitals, so let the page do it: Turkish i needs its dot */
+h1,h2,h3,#order b,#order span,.trip b,#wave button{text-transform:uppercase}
+@media (max-height:760px){.mid .art svg{width:130px}}
+@media (max-height:640px){.ctl{padding:6px 8px 8px;gap:5px;font-size:16px}.ctl .push{width:46px;height:46px}.ctl .sw{height:46px;width:88px;border-radius:23px}.ctl .sw:before{width:34px;height:34px}.ctl .sw[aria-checked=true]:before{left:48px}.seg button{min-height:44px}#order{min-height:86px;padding:8px 14px 16px}#panel{gap:6px}body.play #app{gap:7px;padding-bottom:8px}}
+</style>
+</head>
+<body>
+<div id="sea"></div><div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* Everybody has a panel of controls and one order at a time, nearly always for somebody else's panel.
+   start: {lvl, pan:{id:[control,...]}, need orders to reach the harbour, max missed orders before the ship sinks, best, sum}
+   r: {c:{control:value}, o:{k control,v value,b count before}, done, miss, w:{wave:1}}   Each phone counts its own orders. */
+const small=[['b','Fog horn|Sis düdüğü'],['b','Panic button|Panik düğmesi'],['b','Seagull scarer|Martı kovucu'],['b','Ship’s bell|Gemi çanı'],['b','Tea machine|Çay makinesi'],['b','Soup cannon|Çorba topu'],['b','Flare gun|İşaret fişeği'],['b','Captain’s nose|Kaptanın burnu'],['b','Parrot feeder|Papağan yemi'],['b','Emergency kebab|Acil durum kebabı'],['b','Shark whistle|Köpekbalığı düdüğü'],['b','Fish slapper|Balık tokadı'],['b','Mop launcher|Paspas fırlatıcı'],['b','Confetti|Konfeti'],['b','Lucky octopus|Uğurlu ahtapot'],['b','Doorbell|Kapı zili'],
+ ['s','Bilge pump|Su pompası'],['s','Disco lights|Disko ışıkları'],['s','Searchlight|Projektör'],['s','Autopilot|Otomatik pilot'],['s','Wipers|Silecekler'],['s','Hair dryer|Saç kurutma'],['s','Mermaid alarm|Deniz kızı alarmı'],['s','Left engine|Sol motor'],['s','Right engine|Sağ motor'],['s','Seat heating|Koltuk ısıtma'],['s','Popcorn machine|Mısır patlatıcı'],['s','Wi-Fi|Wi-Fi'],['s','Bubble bath|Köpüklü banyo'],['s','Night light|Gece lambası'],['s','Karaoke|Karaoke'],['s','Fridge door|Buzdolabı kapağı']].map(([t,n])=>({t,n:n.split('|').reverse()}));
+const wide=[['d','Rudder|Dümen'],['d','Throttle|Gaz kolu'],['d','Anchor depth|Çapa derinliği'],['d','Sail height|Yelken boyu'],['d','Boiler pressure|Kazan basıncı'],['d','Compass|Pusula'],['d','Periscope|Periskop'],['d','Panic level|Panik seviyesi'],['d','Tea strength|Çay demi'],['d','Music volume|Müzik sesi'],['d','Ballast|Safra'],['d','Wobble|Sallantı'],
+ ['c','Flag|Bayrak','Red,White,Pirate|Kırmızı,Beyaz,Korsan'],['c','Course|Rota','North,South,Home|Kuzey,Güney,Ev'],['c','Fuel|Yakıt','Coal,Diesel,Cola|Kömür,Mazot,Kola'],['c','Lunch|Öğle yemeği','Fish,Pasta,Nothing|Balık,Makarna,Hiç'],['c','Captain’s mood|Kaptanın keyfi','Calm,Angry,Asleep|Sakin,Kızgın,Uyuyor'],['c','Cargo|Yük','Bananas,Pianos,Cats|Muz,Piyano,Kedi'],['c','Deck music|Güverte müziği','Jazz,Techno,Folk|Caz,Tekno,Türkü'],['c','Radio|Telsiz','Hello,Help,Hush|Selam,İmdat,Sus'],['c','Hat|Şapka','Small,Big,Huge|Küçük,Büyük,Dev'],['c','Lifeboat|Filika','Up,Down,Lost|Yukarı,Aşağı,Kayıp'],['c','Smoke|Duman','Black,White,Pink|Siyah,Beyaz,Pembe'],['c','Fishing net|Balık ağı','In,Out,Torn|İçeri,Dışarı,Yırtık']].map(([t,n,o])=>({t,n:n.split('|').reverse(),o:o&&o.split('|').reverse().map(x=>x.split(','))}));
+const CTL=[...small,...wide], NUMS=5, li=()=>lang==='tr'?0:1, nameOf=k=>CTL[k].n[li()];
+const SHIP='<svg viewBox="0 0 200 150" aria-hidden="true"><rect x="84" y="8" width="26" height="44" rx="3" fill="#ff6b3d"/><rect x="84" y="20" width="26" height="9" fill="#fff3d6"/><rect x="52" y="46" width="96" height="36" rx="5" fill="#fff3d6"/><g fill="#1c2f5c"><circle cx="74" cy="64" r="8"/><circle cx="100" cy="64" r="8"/><circle cx="126" cy="64" r="8"/></g><path d="M12 80h176q-8 46-34 58H46Q20 126 12 80z" fill="#ff6b3d"/><path d="M12 80h176l-3 14H15z" fill="#c2360b"/></svg>';
+const startValue=(S,k)=>CTL[k].t==='b'?0:seeded(S.by+S.rd+'c'+k)(CTL[k].t==='s'?2:CTL[k].t==='d'?NUMS:3);
+const value=(G,k)=>{ const id=G.ids.find(i=>G.S.pan[i].includes(k)),v=(G.R(id).c||{})[k]; return v===undefined?startValue(G.S,k):v; };
+const command=o=>{ const C=CTL[o.k]; return C.t==='b'?L.push:C.t==='s'?(o.v?L.on:L.off):C.t==='d'?o.v+1:C.o[li()][o.v]; };
+const orderTime=S=>Math.max(6500,14500-1100*(S.lvl-1));
+let since=0, paused=0, crateAt=0, shownWave=0;
+const GAME={game:'sink',title:'Sinking Feeling',min:2,max:8,every:100,inks:['#5aa9ff','#ff6b3d','#ffd23f','#62d68a','#d58bff','#ff9ec4','#6fe3e1','#d9b38c'],
+ text:{en:{pitch:'Shout or sink.',how:['Call each other first. This game needs voices.','You get an order, but its control is on a friend’s phone. Shout it!','Meanwhile, listen: someone is shouting for your controls.'],push:'Push it!',on:'Switch on',off:'Switch off',lvl:n=>`Voyage ${n}`,ready:'Get ready…',shout:'Shout your orders!',wave:'Big wave!',hold:'Hold on tight',win:'You made it to the harbour!',nextv:'Setting off again…',lost:'Glub glub.',lostp:n=>`You sank on voyage ${n}`,did:n=>n===1?'1 order carried out':`${n} orders carried out`,best:n=>`Best: voyage ${n}`,again:'Build a new ship'},
+  tr:{pitch:'Bağır, yoksa batarız.',how:['Önce birbirinizi arayın. Bu oyun sesle oynanır.','Sana bir emir gelir ama düğmesi bir arkadaşının telefonunda. Bağır!','Bir yandan da dinle: biri senin düğmen için bağırıyor.'],push:'Bas!',on:'Aç',off:'Kapat',lvl:n=>`${n}. sefer`,ready:'Hazır olun…',shout:'Emirlerini bağır!',wave:'Dev dalga!',hold:'Sıkı tutun',win:'Limana vardınız!',nextv:'Yeniden yola çıkıyoruz…',lost:'Glu glu glu.',lostp:n=>`${n}. seferde battınız`,did:n=>`${n} emir yerine geldi`,best:n=>`En iyi: ${n}. sefer`,again:'Yeni gemi yap'}},
+ art:()=>el('div',{class:'art',html:SHIP}),
+ fresh:()=>({c:{},o:null,done:0,miss:0,w:{}}),
+ deal(ps,S,G){
+  const lvl=G.ph==='win'?S.lvl+1:1, n=ps.length, few=lvl<5?2:4, many=lvl<3?2:lvl<5?3:2, a=mix(small.map((_,i)=>i),rand), b=mix(wide.map((_,i)=>i+small.length),rand), pan={}; for(const p of ps) pan[p[0]]=[...a.splice(0,few),...b.splice(0,many)];
+  return {lvl,pan,need:n*(6+Math.min(lvl,6)),max:4+n,best:Math.max(S?S.best:0,lvl),sum:G.ph==='win'?S.sum+G.done:0};
+ },
+ look(S,c){ let done=0,miss=0; for(const i of c.ids){ done+=c.R(i).done||0; miss+=c.R(i).miss||0; } return {done,miss,ph:done>=S.need?'win':miss>=S.max?'lost':'play'}; },
+ step:G=>G.ph, key:G=>G.ph==='play'?'':[roster().map(d=>d.id),lang,net.up].join(),
+ onStep(G){
+  waveOff(); if(G.ph==='play'){ since=0; paused=Date.now()+3200; crateAt=Date.now()+16000; beep(392,523,659); } else if(G.ph==='win'){ beep(523,659,784,1047); buzz(80); } else { tone(300,0,1.4,.35,'sawtooth',40); buzz([200,80,400]); }
+  $('sea').style.height=G.ph==='win'?'12%':G.ph==='lost'?'86%':sea(G);
+ },
+ loop(G){
+  if(G.ph==='win'){ if(boss().id===me&&Date.now()-stepAt>5200) begin(); return; } if(G.ph!=='play') return;
+  $('sea').style.height=sea(G); const boat=document.querySelector('.trip svg'); if(boat){ boat.style.left=`calc(${Math.min(1,G.done/G.S.need)} * (100% - 150px))`; boat.style.transform=`rotate(${G.miss/G.S.max*24+Math.sin(Date.now()/500)*4}deg)`; }
+  if(!G.ids.includes(me)||asking) return; const r=mine.r, now=Date.now(), card=$('order'); if(!card) return;
+  const half=Math.floor(G.done/Math.ceil(G.S.need/2.6)); if(half>shownWave&&!r.w[half]&&G.S.lvl>1){ shownWave=half; waveOn(half); }
+  if($('wave')) return;
+  if(now<paused) return;
+  if(!r.o){ const o=pick(G); if(!o) return; r.o=o; since=now; push(); showOrder(o); return; }
+  if(!since){ since=now; showOrder(r.o); }
+  const owner=G.ids.find(i=>G.S.pan[i].includes(r.o.k)), v=value(G,r.o.k), left=1-(now-since)/orderTime(G.S);
+  if(CTL[r.o.k].t==='b'?v>r.o.b:v===r.o.v){ r.o=null; r.done++; card.className='ok'; beep(784,988); paused=now+520; push(); }
+  else if(!net.here(owner)){ r.o=null; push(); }
+  else if(left<=0){ r.o=null; r.miss++; card.className='bad'; tone(120,0,.4,.35,'sawtooth',70); buzz(160); paused=now+700; push(); }
+  else { card.querySelector('i').style.transform=`scaleX(${left})`; if(left<.3&&now-lastTick>330){ lastTick=now; tone(900,0,.04,.08,'square'); } }
+  if(G.S.lvl>2&&now>crateAt){ crateAt=now+11000+rand(7000); const free=[...document.querySelectorAll('.ctl')].filter(c=>!c.querySelector('.crate')); if(free.length) crate(free[rand(free.length)]); }
+ },
+ screen(G){
+  if(G.ph==='win') return [topbar(L.lvl(G.S.lvl),true),el('div',{class:'mid',style:'align-items:center;text-align:center'},el('div',{class:'art',html:SHIP}),el('h2',{},L.win),el('p',{class:'say'},L.did(G.S.sum+G.done)),el('p',{class:'say'},L.nextv))];
+  if(G.ph==='lost') return [topbar(L.lvl(G.S.lvl)),el('div',{class:'mid',style:'align-items:center;text-align:center'},el('div',{class:'art',html:SHIP}),el('h2',{},L.lost),el('p',{class:'say'},L.lostp(G.S.lvl)),el('p',{class:'say'},L.did(G.S.sum+G.done)+'. '+L.best(G.S.best)),el('div',{style:'align-self:stretch;display:grid'},startOr(L.again)))];
+  const trip=el('div',{class:'trip',html:SHIP}); trip.append(el('b',{},L.lvl(G.S.lvl)),el('button',{class:'link',onclick:()=>{ asking=true; render(); }},L.leave));
+  if(!G.ids.includes(me)) return [topbar(L.lvl(G.S.lvl)),trip,el('div',{class:'mid'},el('h2',{},L.watch))];
+  return [trip,el('div',{id:'order','aria-live':'polite'},el('b',{},L.ready),el('span',{},L.shout),el('i')),el('div',{id:'panel'},G.S.pan[me].map(k=>control(G,k)))];
+ }};
+let lastTick=0;
+const sea=G=>Math.min(1,G.miss/G.S.max)*78+'%';
+function pick(G){ // an order for a control nobody else is asking for, seldom one of your own
+  const busy=new Set(G.ids.map(i=>G.R(i).o).filter(Boolean).map(o=>o.k)), there=G.ids.filter(i=>net.here(i)), other=there.filter(i=>i!==me), from=other.length&&rand(100)>=14?other:there; const list=from.flatMap(i=>G.S.pan[i]).filter(k=>!busy.has(k)&&k!==lastK); if(!list.length) return null;
+  const k=lastK=list[rand(list.length)], v=value(G,k), t=CTL[k].t; if(t==='b') return {k,b:v}; const n=t==='s'?2:t==='d'?NUMS:3; return {k,v:(v+1+rand(n-1))%n};
+}
+let lastK=-1;
+function showOrder(o){ const c=$('order'); c.className=''; c.children[0].textContent=nameOf(o.k); c.children[1].textContent=command(o); c.children[2].style.transform=''; }
+function control(G,k){
+  const C=CTL[k], set=v=>{ mine.r.c[k]=v; push(); buzz(15); }; let v=value(G,k), box;
+  if(C.t==='b') box=el('button',{class:'push','aria-label':nameOf(k),onpointerdown:e=>{ e.preventDefault(); set(++v); tone(220,0,.12,.25,'square',130); }});
+  else if(C.t==='s') box=el('button',{class:'sw',role:'switch','aria-label':nameOf(k),'aria-checked':String(!!v),onclick:()=>{ v=v?0:1; box.setAttribute('aria-checked',String(!!v)); set(v); tone(v?660:330,0,.07,.18); }});
+  else { box=el('div',{class:'seg'+(C.t==='d'?' num':'')},(C.t==='d'?[1,2,3,4,5]:C.o[li()]).map((t,i)=>el('button',{'aria-pressed':String(i===v),onclick:()=>{ if(i===v) return; v=i; [...box.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i))); set(i); tone(360+i*70,0,.07,.18); }},t))); }
+  return el('div',{class:'ctl'+(C.t==='d'||C.t==='c'?' w':'')},el('span',{},nameOf(k)),box);
+}
+function crate(c){ let n=4; const b=el('button',{class:'crate',onpointerdown:e=>{ e.preventDefault(); e.stopPropagation(); tone(170,0,.08,.3,'square',90); if(--n) b.textContent='×'+n; else b.remove(); }},'×4'); c.append(b); tone(110,0,.2,.35,'square',60); }
+let waveT=0; function waveOff(){ clearInterval(waveT); const w=$('wave'); if(w) w.remove(); shownWave=0; }
+function waveOn(id){ // everybody has to hold on; letting go starts it over
+  let t0=0, sum=0; const born=Date.now(), r=mine.r, fill=el('i'), b=el('button',{},L.hold), w=el('div',{id:'wave'},el('h2',{},L.wave),b,el('div',{class:'bar'},fill)); b.onpointerdown=e=>{ e.preventDefault(); t0=Date.now(); try{ b.setPointerCapture(e.pointerId); }catch(_){} }; b.onpointerup=b.onpointercancel=()=>{ t0=0; sum=0; }; b.oncontextmenu=e=>e.preventDefault(); document.body.append(w); tone(90,0,1,.4,'sawtooth',180); buzz([100,50,100,50,200]);
+  waveT=setInterval(()=>{ if(mine.r!==r||!net){ waveOff(); return; } sum=t0?Date.now()-t0:0; fill.style.width=Math.min(100,sum/16)+'%'; const lose=Date.now()-born>7000; if(sum<1600&&!lose) return; clearInterval(waveT); w.remove(); r.w[id]=1; if(lose){ r.miss++; tone(120,0,.4,.35,'sawtooth',70); } else beep(660,880); if(since) since+=Date.now()-born; push(); },50);
+}
+Party(GAME);
+</script>
+</body>
+</html>
