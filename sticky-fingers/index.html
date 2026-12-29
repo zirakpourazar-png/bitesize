@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sticky Fingers</title>
+<meta name="description" content="Four thieves, one museum, no honour. Everyone moves at once and in secret. An online party game for 2 to 6 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4a3c">
+<meta property="og:title" content="Sticky Fingers: rob the museum, then each other">
+<meta property="og:description" content="Four thieves, one museum, no honour. Everyone moves at once and in secret.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/sticky-fingers.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4a3c'/%3E%3Cpath d='M9 12h14l4 5-11 11L5 17z' fill='%23f4c542'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Lime;src:url(../fonts/limelight-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Lime;src:url(../fonts/limelight-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#0f4a3c;--ink:#fbf1dc;--onink:#0f3a30;--paper:#1d6854;--soft:#2a7d67;--gold:#f4c542;--focus:#ffd86b;--display:Lime,system-ui,serif;--body:Rubik,system-ui,sans-serif;--rows:2;--h:clamp(50px,calc((100dvh - 272px - var(--rows)*37px)/4),106px)}
+h1{font-size:clamp(50px,15.2vw,88px)}h1,h2{color:var(--gold)}input::placeholder{color:#bfe0d5;opacity:1}
+body.play #app{gap:8px;padding-top:calc(env(safe-area-inset-top) + 4px);padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:5px}.pl div{display:flex;align-items:center;gap:7px;background:var(--paper);border-radius:11px;padding:4px 9px;font-size:15px;min-width:0;border:2px solid #0000}.pl div.rdy{border-color:var(--gold)}.pl .dot{width:15px;height:15px}.pl em{margin-left:auto;font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}.pl em b{font-weight:600;color:var(--gold)}
+#board{position:relative;height:calc(4*(var(--h) + 6px) + 58px);touch-action:manipulation}
+.room{position:absolute;width:calc((100% - 12px)/3);height:var(--h);border-radius:8px;background:#fbf1dc;color:#0f3a30;min-height:0;padding:0;border:3px solid #0000;display:block}
+.room:active{transform:none}.room.van{width:100%;height:52px;background:#17212b;color:#fbf1dc;font-size:16px;text-align:left;padding-left:14px}.room:disabled{opacity:1}
+.room.can{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.room.dim{background:#c9c3ae}.room.van.dim{background:#0c1319}.room.sel{background:var(--gold)}.room.van.sel{color:#0f3a30}
+.loot{position:absolute;left:0;right:0;top:4px;display:flex;align-items:center;justify-content:center;gap:4px;font:400 20px/1 var(--display)}.loot svg{width:30px;height:30px}.loot i{width:6px;height:6px;border-radius:50%;background:#0f3a3088}
+.next{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#d6362b;color:#fff;font:400 14px/20px var(--display);display:none}.warn .next{display:block}
+.chain{position:absolute;inset:-3px;border-radius:8px;display:none;background:repeating-linear-gradient(45deg,#3a4550 0 7px,#8694a0 7px 12px,#0000 12px 30px);opacity:.85;pointer-events:none}.shut .chain{display:block}
+.tok{position:absolute;width:28px;height:28px;border-radius:50%;border:3px solid #0f3a30;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.4,.1,.3,1),top .55s cubic-bezier(.4,.1,.3,1);display:grid;place-items:center;font-size:14px;line-height:1;color:#0f3a30;pointer-events:none;z-index:2}.tok.me{box-shadow:0 0 0 3px #fff}.tok.cop{width:32px;height:32px;background:#1b3f8f;border-color:#fff;z-index:3}.tok.cop svg{width:20px}
+.pop{position:absolute;transform:translate(-50%,-50%);z-index:4;background:#0f3a30;color:#fbf1dc;border-radius:9px;padding:4px 9px;font-size:15px;white-space:nowrap;pointer-events:none;animation:pp 2s forwards}@keyframes pp{0%{opacity:0;margin-top:12px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-16px}}.pop.good{background:var(--gold);color:#0f3a30}.pop.bad{background:#d6362b;color:#fff}
+#say{min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;line-height:1.25;text-wrap:balance}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px}.acts button{padding:4px 6px;font-size:16px;min-height:54px;line-height:1.15}.acts button[aria-pressed=true]{background:var(--gold);color:#0f3a30}.acts .go{font-size:19px;min-height:54px}
+#clock{height:7px;border-radius:4px;background:#0a3329;overflow:hidden}#clock i{display:block;height:100%;background:var(--gold);transform-origin:0 0}
+body.siren{animation:srn 1.1s infinite}@keyframes srn{0%,100%{background:#7a1717}50%{background:#1b2f86}}
+.rows{display:grid;gap:8px}.rows div{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:14px;padding:9px 14px;font-size:18px}.rows em{margin-left:auto;font-style:normal;text-align:right}.rows em b{color:var(--gold);font:400 24px/1 var(--display)}.rows small{font-size:14px;display:block;opacity:.85}
+.art svg{width:120px}
+@media (max-height:760px){.art svg{width:76px}}
+@media (max-height:640px){.loot{top:2px;font-size:16px;justify-content:flex-start;padding-left:7px}.loot svg{width:22px;height:22px}.tok{width:23px;height:23px;font-size:12px}.tok.cop{width:25px;height:25px}.next{right:2px;top:2px}#say{min-height:40px;font-size:16px}.acts button,.acts .go{min-height:48px}.mid .art{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* Everyone picks one move in secret, then all moves happen at once. Every phone replays the whole robbery from the picks.
+   Rooms are 0 to 11, three across, top row first; VAN is the way out below the bottom row.
+   start: {items:{room:[values]}, police turn, guard room, won}     r.m[turn]: {go:room} | {lock:room} | {rob:1} */
+const VAN=12, FIRST=10, SPAN=5, TIME=20000;
+const near=r=>r===VAN?[9,10,11]:[r%3>0?r-1:-1,r%3<2?r+1:-1,r>2?r-3:-1,r<9?r+3:-1,r>8?VAN:-1].filter(x=>x>=0);
+const icon=v=>v>=9?'<svg viewBox="0 0 40 40"><path d="M4 32V12l9 8 7-13 7 13 9-8v20z" fill="#e0a800" stroke="#0f3a30" stroke-width="2.5" stroke-linejoin="round"/><circle cx="20" cy="26" r="3" fill="#d6362b"/></svg>':v>=6?'<svg viewBox="0 0 40 40"><path d="M10 8h20l7 9-17 18L3 17z" fill="#46b8d8" stroke="#0f3a30" stroke-width="2.5" stroke-linejoin="round"/><path d="M3 17h34M14 17l6 17 6-17-6-9z" fill="none" stroke="#0f3a30" stroke-width="2"/></svg>':v>=4?'<svg viewBox="0 0 40 40"><rect x="4" y="6" width="32" height="28" fill="#c98a2b" stroke="#0f3a30" stroke-width="2.5"/><rect x="9" y="11" width="22" height="18" fill="#8fd0e8"/><path d="M9 29l8-10 6 6 4-3 4 7z" fill="#3e8a4f"/></svg>':v>=2?'<svg viewBox="0 0 40 40"><path d="M14 4h12v5q-3 4 4 10t-3 17H13q-10-10-3-17t4-10z" fill="#e2794a" stroke="#0f3a30" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 22h22" stroke="#fbf1dc" stroke-width="3"/></svg>':'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#f4c542" stroke="#0f3a30" stroke-width="2.5"/><path d="M20 12v16" stroke="#0f3a30" stroke-width="3" stroke-linecap="round"/></svg>';
+const COP='<svg viewBox="0 0 24 24"><path d="M2 9q10-8 20 0l-3 4H5z" fill="#fff"/><circle cx="12" cy="8.5" r="2" fill="#f4c542"/><path d="M6 14h12q0 7-6 7t-6-7z" fill="#ffd9b8"/></svg>';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+// One turn. Everything that happens also goes to a list, for the pop-ups
+function turn(s,t,S,ids,pick){
+  const n={pos:{},bag:{},safe:Object.assign({},s.safe),lock:Object.assign({},s.lock),rob:Object.assign({},s.rob),items:{},stuck:{},shut:[],ev:[],cop:s.next}, act={}; for(const i of ids) n.bag[i]=s.bag[i].slice(); for(const k in s.items) n.items[k]=s.items[k].slice();
+  for(const i of ids){ let a=pick(i)||{}; if(a.lock!==undefined&&(s.lock[i]<1||a.lock===VAN||a.lock!==s.pos[i]&&!near(s.pos[i]).includes(a.lock))||a.rob&&(s.rob[i]<1||s.pos[i]===VAN)) a={}; act[i]=a; n.pos[i]=a.go!==undefined&&!s.stuck[i]&&near(s.pos[i]).includes(a.go)?a.go:s.pos[i]; if(a.go!==undefined&&s.stuck[i]) n.ev.push([s.pos[i],'stuck','bad',i]); if(a.lock!==undefined) n.lock[i]--; if(a.rob) n.rob[i]--; }
+  const out=new Set(); for(const i of ids) if(n.pos[i]===n.cop){ const b=n.bag[i]; n.items[n.cop]=[...n.items[n.cop],...b].sort((x,y)=>x-y); n.ev.push([n.cop,'caught','bad',i]); n.bag[i]=[]; n.pos[i]=VAN; out.add(i); }
+  for(let r=0;r<VAN;r++){ const here=ids.filter(i=>n.pos[i]===r); if(!here.length) continue; const thieves=here.filter(i=>act[i].rob);
+    if(thieves.length===1&&here.length>1){ let got=0; for(const i of here) if(i!==thieves[0]&&n.bag[i].length){ n.bag[i].sort((x,y)=>x-y); const v=n.bag[i].pop(); n.bag[thieves[0]].push(v); got+=v; } n.ev.push([r,got?'robbed':'poor',got?'bad':'',thieves[0],got]); }
+    else if(here.length>1) n.ev.push([r,'crowd','']); else if(act[here[0]].lock===undefined&&n.items[r].length){ const v=n.items[r].pop(); n.bag[here[0]].push(v); n.ev.push([r,'loot','good',here[0],v]); } }
+  for(const i of ids) if(act[i].lock!==undefined&&!out.has(i)){ const r=act[i].lock; if(!n.shut.includes(r)) n.shut.push(r); n.ev.push([r,'shut','']); for(const j of ids) if(j!==i&&n.pos[j]===r) n.stuck[j]=true; }
+  for(const i of ids) if(n.pos[i]===VAN&&n.bag[i].length&&!out.has(i)){ const v=sum(n.bag[i]); n.safe[i]+=v; n.bag[i]=[]; n.ev.push([VAN,'bank','good',i,v]); }
+  const rnd=seeded(S.by+S.rd+'g'+t), ways=near(n.cop).filter(x=>x!==VAN), fresh=ways.filter(x=>x!==s.cop); n.next=(fresh.length?fresh:ways)[rnd((fresh.length?fresh:ways).length)]; return n;
+}
+const GAME={game:'heist',title:'Sticky Fingers',min:2,max:6,every:100,inks:['#5aa9ff','#ff7a59','#ffd23f','#c58bff','#7be08a','#ff9ec4'],
+ text:{en:{pitch:'Rob the museum. Then each other.',how:['Everyone picks a room in secret, then all move at once.','Alone in a room? The loot is yours. Two or more? Nobody gets it.','Carry it to the van. When the police come, only what’s in the van counts.'],
+   pick:'Tap a room next to you',pickv:'Tap a room to break in',lockt:'Tap the room to lock. Whoever is in it can’t leave next turn.',robt:'You stay and wait. Whoever walks in loses their best piece to you.',locked:'You’re locked in! You can’t move this turn.',warn:'The guard is coming to your room!',lock:n=>`Lock (${n})`,rob:n=>`Ambush (${n})`,ok:'Go',done:'Waiting for the others…',turn:n=>`Turn ${n}`,cops:n=>`Police any time after turn ${n}`,sirens:'Sirens! Get to the van!',van:'Getaway van',
+   ev:{stuck:()=>'Locked in!',caught:n=>`${n} got caught`,robbed:(n,v)=>`${n} stole ${v}`,poor:n=>`${n} found nothing`,crowd:()=>'Too crowded!',loot:(n,v)=>`+${v}`,shut:()=>'Locked',bank:(n,v)=>`${n} saved ${v}`},
+   end:'The police are here!',win:n=>`${n} gets away with the most`,winme:'You got away with the most!',none:'Nobody saved a thing',tie:'It’s a tie!',lost:v=>`lost ${v} to the police`,wins:n=>n===1?'1 win':`${n} wins`,again:'Next museum',guard:'Guard'},
+  tr:{pitch:'Müzeyi soy. Sonra birbirinizi.',how:['Herkes gizlice bir oda seçer, sonra hepiniz aynı anda hareket edersiniz.','Odada yalnızsan ganimet senin. İki kişiyseniz kimse alamaz.','Ganimeti minibüse taşı. Polis gelince sadece minibüstekiler sayılır.'],
+   pick:'Yanındaki bir odaya dokun',pickv:'Girmek için bir odaya dokun',lockt:'Kilitlenecek odaya dokun. İçindeki sonraki tur çıkamaz.',robt:'Yerinde beklersin. Odana giren en değerli parçasını sana kaptırır.',locked:'Kilitli kaldın! Bu tur hareket edemezsin.',warn:'Bekçi senin odana geliyor!',lock:n=>`Kilitle (${n})`,rob:n=>`Pusu (${n})`,ok:'Tamam',done:'Diğerleri bekleniyor…',turn:n=>`${n}. tur`,cops:n=>`Polis ${n}. turdan sonra her an gelebilir`,sirens:'Sirenler! Minibüse koş!',van:'Kaçış minibüsü',
+   ev:{stuck:()=>'Kilitli kaldı!',caught:n=>`${n} yakalandı`,robbed:(n,v)=>`${n} ${v} çaldı`,poor:n=>`${n} bir şey bulamadı`,crowd:()=>'Kalabalık!',loot:(n,v)=>`+${v}`,shut:()=>'Kilitlendi',bank:(n,v)=>`${n} ${v} kurtardı`},
+   end:'Polis geldi!',win:n=>`En çok ${n} kaçırdı`,winme:'En çok sen kaçırdın!',none:'Kimse bir şey kurtaramadı',tie:'Berabere!',lost:v=>`${v} polise gitti`,wins:n=>`${n} galibiyet`,again:'Sıradaki müze',guard:'Bekçi'}},
+ art:()=>el('div',{class:'art',html:icon(9)}),
+ fresh:()=>({m:{}}),
+ deal(ps,S,G){
+  const rows=[[7,8,9,10,12],[4,5,6,7],[2,3,4,5],[1,2,2,3]], items={}; for(let r=0;r<VAN;r++){ const L=rows[r/3|0], v=()=>L[rand(L.length)]; items[r]=[v(),v()].sort((a,b)=>a-b); if(ps.length>4) items[r].unshift(Math.max(1,items[r][0]-1)); } const c=rand(3); items[c]=[items[c][0],15];
+  return {items,police:FIRST+rand(SPAN),cop:3+rand(3),won:G.ph==='end'?G.won:{}};
+ },
+ look(S,c){
+  const z=()=>Object.fromEntries(c.ids.map(i=>[i,0])), g0=seeded(S.by+S.rd+'g'), w=near(S.cop).filter(x=>x!==VAN); let s={pos:Object.fromEntries(c.ids.map(i=>[i,VAN])),bag:Object.fromEntries(c.ids.map(i=>[i,[]])),safe:z(),lock:Object.fromEntries(c.ids.map(i=>[i,2])),rob:Object.fromEntries(c.ids.map(i=>[i,2])),items:S.items,stuck:{},shut:[],ev:[],cop:S.cop,next:w[g0(w.length)]};
+  const hist=[s]; let t=0, wait=[]; for(;t<S.police;t++){ const off=i=>c.skip.has('m'+t+i); wait=c.ids.filter(i=>!off(i)&&!(c.R(i).m||{})[t]); if(wait.length) break; s=turn(s,t,S,c.ids,i=>off(i)?null:c.R(i).m[t]); hist.push(s); }
+  if(t<S.police) return {ph:'play',t,s,hist,wait}; const top=Math.max(...c.ids.map(i=>s.safe[i])), best=top>0?c.ids.filter(i=>s.safe[i]===top):[], won=Object.assign({},S.won); for(const i of best) won[i]=(won[i]||0)+1; return {ph:'end',t,s,hist,wait:[],best,won};
+ },
+ step:G=>G.ph, key:G=>G.ph==='play'?net.up+'':[roster().map(d=>d.id),lang,net.up,over(G)].join(),
+ onStep(G){ if(G.ph==='play'&&!G.t){ beep(294,370,440); } if(G.ph==='play'){ shown=G.t; turnAt=Date.now(); calm=0; reset(); } else if(shown<G.t-1){ shown=G.t; calm=0; } },
+ loop(G){
+  if(G.ph==='end'&&over(G)) return; const b=$('board'); if(!b||asking) return;
+  if(shown<G.t&&Date.now()>calm){ play(G,++shown); return; } if(Date.now()<calm||shown<G.t) return;
+  if(drawnT!==shown){ drawnT=shown; turnAt=Date.now(); reset(); state(G); const s=G.s; if(G.ids.includes(me)&&!mine.r.m[G.t]){ beep(587); if(s.next===s.pos[me]||s.stuck[me]) buzz([60,40,60]); } if(G.t>=FIRST-1) tone(620,0,.5,.12,'sine',880); }
+  if(G.ph!=='play') return; const left=1-(Date.now()-turnAt)/TIME, c=$('clock'); if(c) c.firstChild.style.transform=`scaleX(${Math.max(0,left)})`; const w=G.wait.join(); if(w!==waitKey){ waitKey=w; state(G); }
+  if(left<=0&&G.wait.includes(me)&&!mine.r.m[G.t]){ mine.r.m[G.t]=sel||{}; push(); }
+  for(const i of G.wait) if(i!==me&&Date.now()-turnAt>(net.here(i)?TIME+7000:5000)&&!mine.r.skip.includes('m'+G.t+i)){ mine.r.skip.push('m'+G.t+i); push(); }
+ },
+ screen(G){
+  if(G.ph==='end'&&over(G)){ const s=G.s; return [topbar(),el('div',{class:'mid'},el('h2',{},L.end),el('p',{style:'font-size:20px'},!G.best.length?L.none:G.best.length>1?L.tie:G.best[0]===me?L.winme:L.win(G.nm(G.best[0]))),el('div',{class:'rows'},[...G.ids].sort((a,b)=>s.safe[b]-s.safe[a]).map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i),el('small',{},(sum(s.bag[i])?L.lost(sum(s.bag[i]))+' · ':'')+L.wins(G.won[i]||0))),el('em',{},el('b',{},s.safe[i]))))),startOr(L.again))]; }
+  document.documentElement.style.setProperty('--rows',Math.ceil(G.ids.length/2)); const b=el('div',{id:'board'}); for(let r=0;r<=VAN;r++) b.append(el('button',{class:'room'+(r===VAN?' van':''),'data-r':r,style:r===VAN?'left:0;top:calc(4*(var(--h) + 6px))':`left:calc(${r%3}*((100% - 12px)/3 + 6px));top:calc(${r/3|0}*(var(--h) + 6px))`,onclick:()=>tap(r)},r===VAN?L.van:[el('span',{class:'loot'}),el('span',{class:'next','aria-label':L.guard},'!')],el('span',{class:'chain'})));
+  for(const i of G.ids) b.append(el('span',{class:'tok'+(i===me?' me':''),'data-i':i,style:'background:'+G.ink(i)},[...G.nm(i)][0].toLocaleUpperCase(lang))); b.append(el('span',{class:'tok cop',html:COP,'aria-label':L.guard})); drawnT=-1; const at=G.hist[Math.min(shown,G.t)];
+  setTimeout(()=>{ if($('board')===b){ place(at,G); loots(at); } },0);
+  const inn=G.ids.includes(me);
+  return [el('div',{class:'top',style:'min-height:38px'},el('button',{onclick:()=>{ asking=true; render(); }},L.leave),el('span',{id:'turnno'}),el('span',{id:'cops',style:'font-size:14px;text-align:right'})),el('div',{class:'pl'},G.ids.map(i=>el('div',{'data-p':i},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em')))),b,el('div',{id:'clock'},el('i')),el('div',{id:'say'},inn?'':L.watch),
+   inn?el('div',{class:'acts',style:G.ph==='end'?'visibility:hidden':''},el('button',{id:'aL',onclick:()=>mode_('lock')}),el('button',{id:'aR',onclick:()=>mode_('rob')}),btn(L.ok,send,'go')):null];
+ }};
+let shown=0, drawnT=-1, turnAt=0, calm=0, sel=null, mode='go', waitKey='';
+const over=G=>shown>=G.t&&Date.now()>calm; // the last turn has been played out on the board
+const reset=()=>{ sel=null; mode='go'; waitKey=''; };
+const spot=(r,k,n)=>{ const b=$('board'), h=b.querySelector('.room').offsetHeight, w=b.clientWidth; if(r===VAN) return [w*.52+k*31,4*(h+6)+27]; const cw=(w-12)/3, cx=r%3*(cw+6)+cw/2, cy=(r/3|0)*(h+6)+h-(h<76?14:20); return [cx+(k-(n-1)/2)*Math.min(30,(cw-30)/Math.max(1,n-1)),cy]; };
+function place(s,G,pos=s.pos,cop=s.cop){ const b=$('board'); if(!b) return; const all=[...G.ids,'cop']; for(let r=0;r<=VAN;r++){ const h=all.filter(i=>(i==='cop'?cop:pos[i])===r); h.forEach((i,k)=>{ const [x,y]=spot(r,k,h.length), t=b.querySelector(i==='cop'?'.cop':`.tok[data-i="${i}"]`); t.style.left=x+'px'; t.style.top=y+'px'; }); } }
+function loots(s){ const b=$('board'); if(!b) return; for(let r=0;r<VAN;r++){ const a=s.items[r], e=b.querySelector(`[data-r="${r}"] .loot`); e.innerHTML=a.length?icon(a[a.length-1]):''; if(a.length) e.append(String(a[a.length-1]),...a.slice(1).map(()=>el('i'))); } }
+// Shows turn n: the walk first, then what came of it
+function play(G,n){
+  const a=G.hist[n-1],s=G.hist[n], b=$('board'), walk={}; for(const i of G.ids){ const e=s.ev.find(e=>e[1]==='caught'&&e[3]===i); walk[i]=e?e[0]:s.pos[i]; } b.querySelectorAll('.room').forEach(r=>{ r.classList.remove('can','sel','dim','warn','shut'); r.disabled=true; }); place(s,G,walk,s.cop); $('say').textContent=''; document.querySelectorAll('.acts button').forEach(x=>x.disabled=true); tone(200,0,.3,.08,'sine',320); calm=Date.now()+2700; drawnT=-1;
+  setTimeout(()=>{ if($('board')!==b) return; loots(s); place(s,G); const by={}; for(const [r,k,c,i,v] of s.ev){ const o=by[r]=(by[r]||0)+1,[x,y]=spot(r,0,1), p=el('span',{class:'pop '+c,style:`left:${Math.max(62,Math.min(b.clientWidth-62,x))}px;top:${y-26-(o-1)*30}px;animation-delay:${(o-1)*.15}s`},L.ev[k](i?G.nm(i):'',v)); b.append(p); setTimeout(()=>p.remove(),2400);
+     if(i===me||k==='crowd'&&s.pos[me]===r){ if(c==='good') beep(784,1047); else if(c==='bad'){ tone(160,0,.4,.35,'sawtooth',70); buzz(150); } else tone(260,0,.15,.15,'square'); } } if(s.ev.some(e=>e[1]==='robbed'&&e[0]===s.pos[me]&&e[3]!==me)){ tone(160,0,.4,.35,'sawtooth',70); buzz(150); } bags(G,s,[]); },650);
+  if(G.ph==='end'&&n===G.t){ setTimeout(()=>document.body.classList.add('siren'),900); for(let i=0;i<5;i++) tone(i%2?740:520,1+i*.35,.33,.22,'sine'); calm=Date.now()+3300; }
+}
+function bags(G,s,wait){ for(const i of G.ids){ const d=document.querySelector(`[data-p="${i}"]`); if(!d) return; d.classList.toggle('rdy',G.ph==='play'&&!wait.includes(i)&&wait.length>0); const e=d.querySelector('em'); e.replaceChildren(sum(s.bag[i])?`+${sum(s.bag[i])} `:'',el('b',{},s.safe[i])); } }
+function state(G){
+  const b=$('board'); if(!b||G.ph!=='play') return; const s=G.s, inn=G.ids.includes(me), free=inn&&!mine.r.m[G.t], my=s.pos[me]; place(s,G); loots(s); bags(G,s,G.wait); $('turnno').textContent=L.turn(G.t+1); $('cops').textContent=G.t<FIRST-1?L.cops(FIRST-1):L.sirens; document.body.classList.toggle('siren',G.t>=FIRST-1);
+  const can=!free?[]:mode==='lock'?[my,...near(my)].filter(r=>r!==VAN):mode==='rob'?[]:s.stuck[me]?[]:near(my), pickd=mode==='lock'?sel&&sel.lock:mode==='go'&&sel?sel.go:undefined;
+  b.querySelectorAll('.room').forEach(e=>{ const r=+e.dataset.r; e.classList.toggle('can',can.includes(r)); e.classList.toggle('dim',free&&!can.includes(r)&&r!==my); e.classList.toggle('sel',pickd===r); e.classList.toggle('warn',s.next===r); e.classList.toggle('shut',s.shut.includes(r)); e.disabled=!can.includes(r); }); if(!inn) return;
+  $('say').textContent=!free?L.done:mode==='lock'?L.lockt:mode==='rob'?L.robt:s.stuck[me]?L.locked:s.next===my?L.warn:my===VAN?L.pickv:L.pick;
+  const l=$('aL'),r=$('aR'); l.textContent=L.lock(s.lock[me]); r.textContent=L.rob(s.rob[me]); l.disabled=!free||s.lock[me]<1; r.disabled=!free||s.rob[me]<1||my===VAN; l.setAttribute('aria-pressed',String(mode==='lock')); r.setAttribute('aria-pressed',String(mode==='rob')); document.querySelector('.acts .go').disabled=!free||!sel&&!s.stuck[me];
+}
+function tap(r){ const G=look(); if(G.ph!=='play') return; sel=mode==='lock'?{lock:r}:{go:r}; tone(520,0,.06,.12); state(G); }
+function mode_(m){ const G=look(); mode=mode===m?'go':m; sel=mode==='rob'?{rob:1}:null; tone(440,0,.06,.12); state(G); }
+function send(){ const G=look(); if(G.ph!=='play'||mine.r.m[G.t]||shown<G.t) return; mine.r.m[G.t]=sel||{}; push(); state(look()); }
+addEventListener('resize',()=>{ if(net&&$('board')){ const G=look(); if(G.s) place(G.hist[Math.min(shown,G.t)],G); } });
+Party(GAME);
+</script>
+</body>
+</html>
