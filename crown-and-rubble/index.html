@@ -60,7 +60,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 #fams button{display:flex;align-items:center;gap:9px;padding:0 11px;font-size:14px}#fams button.sel{background:#ffcf3f;outline:3px solid #2b2438}#fams canvas{position:static;width:26px;height:26px;pointer-events:none}
 #edit{position:absolute;display:none;gap:6px;transform:translate(-50%,-100%)}
 #edit.on{display:flex}
-#edit button{min-width:44px;padding:0 10px;font-size:14px}
+#edit button{min-width:44px;padding:0 10px;font-size:14px;white-space:nowrap}#edit button.no{opacity:.5}
 #stage.small .bar button:not(.sq){padding:0 9px;font-size:14px}#stage.small .bar .pill:not(.who){padding:0 9px;font-size:14px}#stage.small .bar,#stage.small .bar .row{gap:5px}
 /* ammo shop */
 #shop{flex-direction:column;justify-content:space-between;align-items:stretch;background:#2b243866}
@@ -128,7 +128,7 @@ button[disabled]{opacity:.4;pointer-events:none}
     <div class="foot"><div class="row" id="mats"></div><div class="row" id="shapes"></div></div>
     <button class="sq" id="bZoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.8v5.4M7.8 10.5h5.4"/></svg></button>
     <div id="fams"></div>
-    <div id="edit"><button id="eRot">Rotate</button><button id="eDel">Delete</button></div>
+    <div id="edit"><button id="eUp" class="main"></button><button id="eAll" class="main"></button><button id="eRot">Rotate</button><button id="eDel">Delete</button></div>
   </div>
 
   <button id="peer"></button>
@@ -1132,6 +1132,20 @@ function whyNot(pl,it){
   const cap=CFG.maxMetal[prof(builder).up.forge]; if(it.m==='metal'&&metalOf(pl)+squares(it.s)>cap) return `Metal limit is ${cap} squares.${game==='net'?'':' Upgrade the Forge in the shop.'}`;
   return '';
 }
+// Wood can become stone and stone metal, for the difference in price
+const BETTER={wood:'stone',stone:'metal'}, upgradeCost=i=>(MATS[BETTER[i.m]].cost-MATS[i.m].cost)*SHAPE[i.s][2];
+const metalRoom=pl=>CFG.maxMetal[prof(builder).up.forge]-metalOf(pl);
+// The tapped piece and every other one like it, as far as coins and the metal limit go
+function upgradeable(pl,it){
+  let coins=prof(builder).coins, room=metalRoom(pl); const out=[];
+  for(const i of [it,...pl.items.filter(i=>i!==it&&i.m===it.m)]){ const c=upgradeCost(i),q=BETTER[i.m]==='metal'?squares(i.s):0; if(c<=coins&&q<=room){ coins-=c; room-=q; out.push(i); } }
+  return out;
+}
+function upgrade(all){
+  const pl=plans[builder]; if(state!=='build'||!sel||!BETTER[sel.m]) return; const to=BETTER[sel.m], can=upgradeable(pl,sel), list=all?can:can.filter(i=>i===sel);
+  if(!list.length){ toast(upgradeCost(sel)>prof(builder).coins?'Not enough coins':`Metal limit is ${CFG.maxMetal[prof(builder).up.forge]} squares.${game==='net'?'':' Upgrade the Forge in the shop.'}`,2.2); return; }
+  for(const i of list){ prof(builder).coins-=upgradeCost(i); i.m=to; } sfx.place(to); buildUi();
+}
 function itemAt(pl,wx,wy){
   const x=wx-X0[builder],y=wy, all=[Object.assign({king:true},pl.king),...pl.items];
   return all.find(i=>{ const [a,b,c,d]=cells(i); return x>=a&&x<a+c&&y>=b&&y<b+d; });
@@ -1153,7 +1167,10 @@ function buildUi(){
   { const on=shp==='t'&&mat!=='glue'&&state==='build'; $('fams').classList.toggle('on',on); $('fams').classList.toggle('right',builder===1); if(on) for(const b of $('fams').children) b.classList.toggle('sel',+b.dataset.f===fam); }
   for(const b of ['bTest','bDone','bClear','bReady']) $(b).disabled=state==='test';
   const on=sel&&!sel.king&&state==='build'&&!ghost; $('edit').classList.toggle('on',!!on);
-  if(on){ const [x,y,w,h]=cells(sel),[sx,sy]=scr(X0[builder]+x+w/2,y+h); $('edit').style.left=clamp(sx,90,VW-90)+'px'; $('edit').style.top=Math.max(108,sy-8)+'px'; $('eRot').style.display=sel.s==='b'?'none':''; }
+  if(on){ const [x,y,w,h]=cells(sel),[sx,sy]=scr(X0[builder]+x+w/2,y+h); $('eRot').style.display=sel.s==='b'?'none':'';
+    const to=BETTER[sel.m], can=to?upgradeable(pl,sel):[], one=can.includes(sel); $('eUp').style.display=to?'':'none'; $('eAll').style.display=can.length>1?'':'none';
+    if(to){ $('eUp').textContent=`To ${to}: ${upgradeCost(sel)}`; $('eUp').classList.toggle('no',!one); const n=pl.items.filter(i=>i.m===sel.m).length; $('eAll').textContent=`${can.length<n?can.length+' of '+n:'All '+n}: ${can.reduce((a,i)=>a+upgradeCost(i),0)}`; }
+    const half=$('edit').offsetWidth/2+8; $('edit').style.left=clamp(sx,half,VW-half)+'px'; $('edit').style.top=Math.max(108,sy-8)+'px'; }
 }
 const GOODFOR={ball:'Plain and reliable',fire:'Burns wood',nuke:'Flattens a castle. Tap to blow',bomb:'Tap to blow it up',drill:'Bores through metal',triple:'Tears rubber',sticky:'Sticks. Tap to blow up',ice:'Makes blocks brittle'};
 function icon(k){ const i=document.createElement('canvas'); i.width=i.height=80; const x=i.getContext('2d'),z=30/AMMO[k].r*(k==='triple'?.5:.9); x.translate(40,40); x.scale(z,-z); for(const [u,v] of k==='triple'?[[-.42,-.3],[.42,-.3],[0,.42]]:[[0,0]]){ x.save(); x.translate(u,v); shell(x,k); x.restore(); } return i; }
@@ -1281,6 +1298,7 @@ $('shapes').addEventListener('pointerdown',e=>{ const b=e.target.closest('button
 $('mats').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!e.detail){ mat=b.dataset.m; buildUi(); } });
 $('shapes').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!e.detail){ shp=b.dataset.s; if(mat==='glue') mat=lastMat; buildUi(); } });
 $('eDel').onclick=()=>{ const pl=plans[builder],i=pl.items.indexOf(sel); if(i>=0){ pl.items.splice(i,1); prof(builder).coins+=costOf(sel); } sel=null; sfx.click(); buildUi(); };
+$('eUp').onclick=()=>upgrade(false); $('eAll').onclick=()=>upgrade(true);
 $('eRot').onclick=()=>{
   const pl=plans[builder],i=sel; if(!i) return; if(TURN[i.s]){ i.s=TURN[i.s]; facing[builder]=corner(i.s); sfx.place(i.m); buildUi(); return; } const n={m:i.m,s:i.s==='h'?'v':'h'};
   const cx=i.s==='h'?i.x+1:i.x, tries=i.s==='h'?[[cx,i.y],[i.x,i.y],[i.x+2,i.y],[cx,i.y-1],[cx,i.y-2]]:[[i.x-1,i.y],[i.x,i.y],[i.x-2,i.y],[i.x-1,i.y+1],[i.x-1,i.y+2]];
