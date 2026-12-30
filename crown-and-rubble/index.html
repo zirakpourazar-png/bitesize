@@ -114,7 +114,7 @@ button[disabled]{opacity:.4;pointer-events:none}
       <button data-go="code"><canvas></canvas><b>Play a friend</b><small>Online, two phones</small></button>
     </div>
     <div class="cards" id="m2">
-      <button data-lv="0"><b>Easy</b><small></small></button><button data-lv="1"><b>Medium</b><small></small></button><button data-lv="2"><b>Hard</b><small></small></button>
+      <button data-lv="0"><b>Easy</b><small></small></button><button data-lv="1"><b>Medium</b><small></small></button><button data-lv="2"><b>Hard</b><small></small></button><button data-lv="3"><b>Legend</b><small></small></button>
     </div>
     <div class="cards" id="m3"><button data-slot="0"><b>Save 1</b><small></small></button><button data-slot="1"><b>Save 2</b><small></small></button><button data-slot="2"><b>Save 3</b><small></small></button></div>
     <div class="row"><button class="slim" id="bBack" data-go="back">Back</button><button class="slim" id="bSaves" data-go="saves"></button><button class="slim" id="bReset" data-go="reset"></button><a class="slim" id="more" href="../" hidden>More games</a></div>
@@ -161,11 +161,11 @@ button[disabled]{opacity:.4;pointer-events:none}
 /* =============== Tuning: change these to rebalance the game =============== */
 const CFG={ startCoins:200, freeBalls:5, secondBalls:2, rescue:115, treasure:30, maxBlocks:30, maxMetal:[6,12,20,90], shots:12, gravity:20, maxSpeed:31, kingHp:100, maxKingHit:60, preview:[60,54,36] }; // preview: aim dots on easy, medium, hard
 // Coins earned per match. Computer: easy, medium, hard. Two players share one table.
-const PAY={ cpu:{win:[130,180,240],lose:[70,90,110]}, two:{win:150,lose:110} };
+const PAY={ cpu:{win:[130,180,240,340],lose:[70,90,110,140]}, two:{win:150,lose:110} };
 // A losing player also earns up to this much for hurting the enemy king. Broken pieces always pay back part of their cost.
 const EFFORT=40, SALVAGE=.25;
 // The computer's ammo money, and how much richer it gets each time you beat that level
-const CPU={ ammo:[30,60,90], perWin:7, maxExtra:84 };
+const CPU={ ammo:[30,60,90,150], perWin:7, maxExtra:84 };
 // hp: toughness. mass: density. bounce: 0 to 1.
 const MATS={
   wood:  {name:'Wood',  cost:3,  hp:32,  mass:.6,  bounce:.1, fric:.6},
@@ -185,7 +185,9 @@ const AMMO={
   triple:{name:'Triple',    cost:12,r:.3, mass:2.6,mult:{wood:1,stone:.6,metal:.25,rubber:3,king:1.1}}
 };
 // Computer aim error for easy, medium, hard: degrees, power, chance to pick ammo well
-const LEVELS=[{ang:6,pow:.07,wit:.3},{ang:2.9,pow:.034,wit:.7},{ang:1,pow:.012,wit:1}];
+const LEVELS=[{ang:6,pow:.07,wit:.3},{ang:2.9,pow:.034,wit:.7},{ang:1,pow:.012,wit:1},{ang:.8,pow:.0095,wit:1}], LEVEL_NAMES=['Easy','Medium','Hard','Legend'];
+// Legend grows a little with every win and never stops
+const legend=()=>{ const n=wins[3]; return {ang:Math.max(.3,.8*.97**n),pow:Math.max(.0035,.0095*.97**n),wit:1,king:Math.min(8,2+(n/5|0)),cannon:Math.min(5,1+(n/6|0)),fins:Math.min(4,2+(n/6|0)),shield:n>9?2:1,hard:n>14?3:2}; };
 // Bombs: reach, damage at the centre, push, seconds after landing, and the most one can take from a king
 const BLAST={bomb:{reach:3.7,dmg:100,push:13,fuse:2.5,cap:60},sticky:{reach:3.7,dmg:118,push:13,fuse:1.5,cap:60},nuke:{reach:9,dmg:330,push:24,fuse:.9,cap:85}};
 // Each side has one cannon on a rail that runs from behind the castle to its front. It stops only at the two ends
@@ -587,19 +589,19 @@ const fill=q=>{ const f=freshProfile(); q.stock=Object.assign(f.stock,q.stock); 
 const profiles={cpu:[freshProfile()],two:[freshProfile(),freshProfile()]};
 // One save holds the coins, castles, ammo, wins and the match in progress.
 // It lives in this browser and, when the page runs as an artifact, in the player's private cloud data too.
-const wins=[0,0,0]; let match=null, saveAt=0, refund=0;
+const wins=[0,0,0,0]; let match=null, saveAt=0, refund=0;
 const copy=o=>JSON.parse(JSON.stringify(o));
 let slot=0, slots=[null,null,null]; // three separate games
 const cup={stage:0,won:0}, wave={best:0,run:null}, daily={day:'',first:0,best:0,paid:false}; let game='normal', special=null, siege=null, net=null; // net: the online battle, if there is one
  let foe=null, mapId=0, shields=[0,0], shieldUp=[false,false];
 const turnText=()=>names()[turn]==='You'?'Your turn':names()[turn]+'’s turn';
-const upOf=(s,k)=>cpu[s]&&game!=='net'?(foe?foe[k]||0:k==='king'?Math.min(3,wins[lv]/5|0):0):prof(s).up[k];
+const upOf=(s,k)=>cpu[s]&&game!=='net'?(foe?foe[k]||0:lv===3?legend()[k]||0:k==='king'?Math.min(3,wins[lv]/5|0):0):prof(s).up[k];
 const windOn=s=>wind*(1-.25*upOf(s,'fins'));
 const kingMax=s=>CFG.kingHp+15*upOf(s,'king');
 const current=()=>({profiles,wins,cup,wave,daily,match});
 function loadSlot(o){
-  o=o||{profiles:{cpu:[freshProfile()],two:[freshProfile(),freshProfile()]},wins:[0,0,0],cup:{stage:0,won:0},match:null};
-  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); (o.wins||[0,0,0]).forEach((n,i)=>wins[i]=+n||0); match=o.match||null;
+  o=o||{profiles:{cpu:[freshProfile()],two:[freshProfile(),freshProfile()]},wins:[0,0,0,0],cup:{stage:0,won:0},match:null};
+  profiles.cpu=o.profiles.cpu.map(fill); profiles.two=o.profiles.two.map(fill); Object.assign(cup,{stage:0,won:0},o.cup); [0,0,0,0].map((z,i)=>(o.wins||[])[i]||0).forEach((n,i)=>wins[i]=+n||0); match=o.match||null;
   Object.assign(wave,{best:0,run:null},o.wave); if(wave.run) fill(wave.run.q); Object.assign(daily,{day:'',first:0,best:0,paid:false},o.daily);
 }
 function adopt(d){ if(d.slots){ slots=d.slots; slot=d.slot||0; } else { slots=[{profiles:d.profiles,wins:d.wins,cup:d.cup,match:d.match},null,null]; slot=0; } loadSlot(slots[slot]); saveAt=d.at; }
@@ -632,7 +634,7 @@ async function cloudInit(){
 function keepMatch(phase){
   if(game==='net'){ if(phase==='aim'){ net.n++; net.doc.snap=copy(Object.assign({n:net.n},field())); net.doc.shot=null; netPush(); } return; }
   if(game==='siege') return; // a siege is short, and must not replace an unfinished battle
-  match={phase,game,mode,lv,first,builder,mapId,foe:CUP.indexOf(foe)}; if(game==='wave') match.foeX=foe;
+  match={phase,game,mode,lv,first,builder,mapId,foe:foe?foe.idx??CUP.indexOf(foe):-1}; if(foe) match.foeX=foe;
   if(phase==='aim') Object.assign(match,field(),{trails:trails.map(q=>q&&{a:q.a,p:q.p,wind:q.wind,lines:q.lines.map(l=>l.map(p=>p.map(v=>+v.toFixed(2))))}),prof:game==='normal'?profiles[mode]:[special]});
   match=copy(match); saveAll();
 }
@@ -721,10 +723,16 @@ function toMenu(){
   state='menu'; show('menu'); mode='cpu'; cpu=[false,true]; game='normal'; siege=null; setLayout(false); toastT=0; $('toast').classList.remove('on'); first=0; foe=null; mapId=0; shieldUp=[false,false]; held=false; menuUi(false); winner=null; slow=1; parts=[]; pops=[];
   plans=[parseCastle(CASTLES[0],true),parseCastle(CASTLES[7],false)]; wind=2; foeGun=17; world(); placeGuns(); spawn(0); spawn(1); camSnap=true; plans=[null,null];
 }
-// Tournament: ten rivals in a row, using the same treasury as normal matches
+// Tournament: ten rivals in a row, using the same treasury as normal matches.
+// Winning a cup opens the next league: the same ten aim better, build harder castles and carry more
+const LEAGUES=['Bronze','Silver','Gold','Iron','Royal'], league=t=>t<5?LEAGUES[t]:'Royal '+(t-3);
+function rival(stage,t=cup.won){
+  const f=CUP[stage]; if(!t) return Object.assign({},f,{idx:stage}); const k=.8**t, last=stage===CUP.length-1, a=Object.assign({},f.a); a.bomb=(a.bomb||0)+1; a.drill=(a.drill||0)+(t>1?1:0); a.sticky=(a.sticky||0)+(t>2?1:0);
+  return Object.assign({},f,{idx:stage,ang:Math.max(.35,f.ang*k),pow:Math.max(.004,f.pow*k),wit:Math.min(1,f.wit+.25*t),king:Math.min(7,f.king+Math.ceil(t*.7)),cannon:Math.min(4,f.cannon+(t>>1)),fins:Math.min(4,t),shield:t>2?2:1,hard:t>3?3:Math.min(2,t),glue:99,a,prize:Math.round(f.prize*(1+.3*t)/5)*5,copy:last,q:last?'She has copied your castle.':f.q});
+}
 function cupScreen(){
-  mode='cpu'; const f=CUP[cup.stage];
-  modal(`Round ${cup.stage+1} of 10: ${f.n}`,`${f.q}\n${MAPS[f.map].name}. Prize ${f.prize} coins.${cup.won?`\nCups won: ${cup.won}`:''}\n${'●'.repeat(cup.stage)+'○'.repeat(10-cup.stage)}`,[['Fight',()=>{ foe=f; lv=1; startMatch(); }],['Main menu',toMenu]]);
+  mode='cpu'; const f=rival(cup.stage);
+  modal(`${league(cup.won)} league: ${f.n}`,`${f.q}\n${MAPS[f.map].name}. Prize ${f.prize} coins.\nRound ${cup.stage+1} of 10${cup.won?`. Cups won: ${cup.won}`:''}\n${'●'.repeat(cup.stage)+'○'.repeat(10-cup.stage)}`,[['Fight',()=>{ foe=f; lv=1; startMatch(); }],['Main menu',toMenu]]);
 }
 const again=()=>game==='wave'?startWave():foe?cupScreen():startMatch();
 function menuUi(view){ const levels=!!view, saves=view==='saves';
@@ -733,9 +741,9 @@ function menuUi(view){ const levels=!!view, saves=view==='saves';
   if(saves) for(const b of $('m3').children){ const n=+b.dataset.slot,o=n===slot?current():slots[n]; b.classList.toggle('main',n===slot); b.lastElementChild.textContent=o?`${o.profiles.cpu[0].coins} coins. Tournament round ${((o.cup&&o.cup.stage)||0)+1}. ${o.wins.reduce((a,v)=>a+ +v,0)} wins`:'Empty. Start a new game'; } on('bCont',match&&!levels);
   const t=new Date(),day=[t.getFullYear(),t.getMonth()+1,t.getDate()].join('-');
   $('waveNote').textContent=wave.run?`Go on with wave ${wave.run.n}`:wave.best?`Best: ${wave.best}`:'One castle, endless rivals'; $('dayNote').textContent=daily.day===day&&daily.best?`Today: ${daily.best} shot${daily.best===1?'':'s'}`:'New castle today';
-  $('cupNote').textContent=`Round ${cup.stage+1} of 10: ${CUP[cup.stage].n}`;
-  document.querySelectorAll('#m2 small').forEach((e,i)=>e.textContent=`Win ${PAY.cpu.win[i]} coins. Wins: ${wins[i]}`);
-  if(match){ const f=CUP[match.foe]; $('bCont').textContent='Continue: '+(match.game==='wave'?'wave '+wave.run.n:match.mode==='two'?'Blue against Red':f?`Round ${match.foe+1}, ${f.n}`:['Easy','Medium','Hard'][match.lv]+' match'); }
+  $('cupNote').textContent=`${league(cup.won)} ${cup.stage+1}/10: ${CUP[cup.stage].n}`;
+  document.querySelectorAll('#m2 small').forEach((e,i)=>e.textContent=`${PAY.cpu.win[i]} coins. ${wins[i]} win${wins[i]===1?'':'s'}`);
+  if(match){ const f=CUP[match.foe]; $('bCont').textContent='Continue: '+(match.game==='wave'?'wave '+wave.run.n:match.mode==='two'?'Blue against Red':f?`Round ${match.foe+1}, ${f.n}`:LEVEL_NAMES[match.lv]+' match'); }
 }
 // Starting something new while a battle is unfinished means giving that battle up
 function leaveOld(go){
@@ -765,10 +773,14 @@ function finishBuild(){
 const cpuExtra=()=>Math.min(CPU.maxExtra,CPU.perWin*wins[lv]);
 // As you win, the computer swaps wood for stone, lowest pieces first
 function cpuCastle(){
-  const pl=cpuPlan(), all=seams(pl).map(q=>q.key).sort(()=>R()-.5); pl.glue=all.slice(0,foe?(foe.glue??Math.max(0,CUP.indexOf(foe)-2)):lv*2); return pl;
+  const pl=cpuPlan(), all=seams(pl).map(q=>q.key).sort(()=>R()-.5); pl.glue=all.slice(0,foe?(foe.glue??Math.max(0,foe.idx-2)):lv===3?99:lv*2); return pl;
 }
+// 1: wood becomes stone. 2: stone becomes metal as well. 3: everything but rubber is metal
+function harden(pl,n=0){ for(const i of pl.items) for(let j=0;j<(n>2?2:1)&&n;j++) if(BETTER[i.m]&&(n>1||i.m==='wood')) i.m=BETTER[i.m]; return pl; }
 function cpuPlan(){
-  if(foe) return parseCastle(foe.c<0?CHEAP[-foe.c-1]:CASTLES[foe.c],false);
+  if(foe&&foe.copy&&plans[0].items.length) return mirrored(copy(plans[0]));
+  if(foe) return harden(parseCastle(foe.c<0?CHEAP[-foe.c-1]:CASTLES[foe.c],false),foe.hard);
+  if(lv===3) return harden(randomCastle(false),legend().hard);
   const pl=lv===0&&R()<.6?parseCastle(CHEAP[R()*CHEAP.length|0],false):randomCastle(false); let left=cpuExtra()*.6;
   for(const i of pl.items.slice().sort((a,b)=>a.y-b.y)) if(i.m==='wood'){ const c=(MATS.stone.cost-MATS.wood.cost)*SHAPE[i.s][2]; if(c<=left){ i.m='stone'; left-=c; } }
   return pl;
@@ -797,7 +809,7 @@ function settleUp(win){
 function startBattle(){
   foeGun=rnd(...RAIL.front); roll=glide=0; trails=[null,null]; world(); placeGuns(); { const gold=!siege&&game!=='net'; spawn(0,gold); spawn(1,gold); } if(game==='wave'){ const k=king(0); k.hp=k.max*wave.run.hp; } wake(0); wake(1); parts=[]; pops=[]; shotsLeft=[CFG.shots,CFG.shots]; aiErr=1; aimA=[.7,.7]; kind='ball';
   ammoLeft=[loadAmmo(0),loadAmmo(1)]; shieldUp=[false,false];
-  shields=[0,1].map(p=>cpu[p]&&game!=='net'?(foe?foe.shield:R()<.35*lv?1:0):Math.min(1,prof(p).shield));
+  shields=[0,1].map(p=>cpu[p]&&game!=='net'?(foe?foe.shield:lv===3?legend().shield:R()<.35*lv?1:0):Math.min(1,prof(p).shield));
   if(game==='wave'){ for(const a of ammoLeft) a.ball=99; shotsLeft=[40,40]; } // no running dry: a wave ends when a king falls
   if(siege){ const none=Object.fromEntries(Object.keys(AMMO).map(k=>[k,0])); ammoLeft=[Object.assign({},none,siege.ammo),none]; shotsLeft=[ammoSum(0),0]; shields=[0,0]; }
   state='settle'; timer=0; timerStarted=false; turn=1-first; show('battle'); camSnap=true; wind=0; toast('Will they stand?',1.6); hud();
@@ -805,7 +817,7 @@ function startBattle(){
 let timerStarted=false; // a shield lasts until the enemy has fired
 let fired=true; // false when a turn was spent on a shield
 function raiseShield(s){
-  if(shields[s]<1||shieldUp[s]||state!=='aim') return; if(game==='net') netShot({k:'shield'}); shields[s]=0; shieldUp[s]=true; if(!cpu[s]){ prof(s).shield--; saveAll(); }
+  if(shields[s]<1||shieldUp[s]||state!=='aim') return; if(game==='net') netShot({k:'shield'}); shields[s]--; shieldUp[s]=true; if(!cpu[s]){ prof(s).shield--; saveAll(); }
   sfx.shield(); toast((names()[s]==='You'?'Your':names()[s]+'’s')+' shield is up',1.2); fired=false; aim=null; state='fly'; timer=0; wait=-.6; hud(); ammoUi();
 }
 function nextTurn(){
@@ -1082,8 +1094,8 @@ function endMatch(w,points){
   if(game==='wave'){ endWave(w); return; }
   state='over'; winner=w; slow=1; const you=mode==='cpu'; let line='',champ=false;
   if(points) line='Out of shots. The healthier king wins.\n';
-  if(foe){ if(w===0&&++cup.stage>=CUP.length){ cup.stage=0; cup.won++; champ=true; line+='You beat all ten rivals and won the cup!'; } else line+=w===0?`Next: ${CUP[cup.stage].n}`:'You can try this rival again.'; }
-  else if(you){ if(w===0) wins[lv]++; line+=`Wins on ${['Easy','Medium','Hard'][lv]}: ${wins[lv]}`; }
+  if(foe){ if(w===0&&++cup.stage>=CUP.length){ cup.stage=0; cup.won++; champ=true; line+=`You won the ${league(cup.won-1)} cup! The ${league(cup.won)} league is open. The rivals are tougher there, and it pays more.`; } else line+=w===0?`Next: ${CUP[cup.stage].n}`:'You can try this rival again.'; }
+  else if(you){ if(w===0) wins[lv]++; line+=`Wins on ${LEVEL_NAMES[lv]}: ${wins[lv]}`; }
   else line+=`${names()[1-w]}’s king has fallen.`.replace(/^.*$/,m=>points?'':m);
   line+='\n'+settleUp(w);
   hud(); modal(you?(w===0?champ?'Champion!':'You win!':names()[1]+' wins'):names()[w]+' wins!',line.trim(),[[foe&&w!==0?'Try again':'Next match',again],['Main menu',toMenu]]);
@@ -1100,7 +1112,7 @@ function trace(s,ang,pow,obs){
   return {x,y,b:null};
 }
 function think(){
-  const s=turn,L=foe||LEVELS[lv],k=king(1-s),obs=bodies.filter(b=>!b.shot&&b.y>-1),left=ammoLeft[s]; let best=null;
+  const s=turn,L=foe||(lv===3?legend():LEVELS[lv]),k=king(1-s),obs=bodies.filter(b=>!b.shot&&b.y>-1),left=ammoLeft[s]; let best=null;
   for(let a=8;a<=82;a+=2) for(let p=.5;p<=1.001;p+=.025){
     const h=trace(s,a*Math.PI/180,p,obs); let v;
     if(h.b&&h.b.king&&h.b.side!==s) v=70; else { v=40-6*Math.hypot(h.x-k.x,(h.y-k.y)*.8); if(!h.b||h.b.fixed||h.b.side===s) v-=25; else v+=8*(1-h.b.hp/h.b.max)+(h.b.mat==='wood'?3:0); }
@@ -1619,7 +1631,7 @@ function update(real){
       state='build'; bodies=[]; toast(bad?`${bad} piece${bad>1?'s':''} moved or fell. Try more support.`:'It stands. Good to go.',2.2); buildUi(); }
   } else if(state==='settle'){ if((quiet&&timer>1)||timer>7) nextTurn(); }
   else if(state==='aim'&&cpu[turn]&&game!=='net'){
-    if(!ai&&timer>.7){ if(shields[turn]>0&&shotsOf(1-turn)>0&&king(turn).hp<king(turn).max*.6) raiseShield(turn); else think(); }
+    if(!ai&&timer>.7){ if(shields[turn]>0&&shotsOf(1-turn)>0&&king(turn).hp<king(turn).max*(shields[turn]>1?.75:.5)) raiseShield(turn); else think(); }
     if(ai){ ai.t+=real; aimA[turn]=lerp(ai.from,ai.a,clamp(ai.t/.7,0,1)); if(ai.t>1){ const q=ai; ai=null; fire(q.a,q.p); } }
   } else if(state==='fly'){
     if(quiet) wait+=dt; else wait=Math.min(0,wait);
