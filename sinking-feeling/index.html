@@ -46,6 +46,7 @@ h1,h2,h3,#order b,#order span,.trip b,#wave button{text-transform:uppercase}
 <body>
 <div id="sea"></div><div id="app"></div><div id="toast" role="status"></div>
 <script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
 <script src="../shared/party.js"></script>
 <script>
 'use strict';
@@ -97,7 +98,7 @@ const GAME={game:'sink',title:'Sinking Feeling',min:2,max:8,every:100,inks:['#5a
  screen(G){
   if(G.ph==='win') return [topbar(L.lvl(G.S.lvl),true),el('div',{class:'mid',style:'align-items:center;text-align:center'},el('div',{class:'art',html:SHIP}),el('h2',{},L.win),el('p',{class:'say'},L.did(G.S.sum+G.done)),el('p',{class:'say'},L.nextv))];
   if(G.ph==='lost') return [topbar(L.lvl(G.S.lvl)),el('div',{class:'mid',style:'align-items:center;text-align:center'},el('div',{class:'art',html:SHIP}),el('h2',{},L.lost),el('p',{class:'say'},L.lostp(G.S.lvl)),el('p',{class:'say'},L.did(G.S.sum+G.done)+'. '+L.best(G.S.best)),el('div',{style:'align-self:stretch;display:grid'},startOr(L.again)))];
-  const trip=el('div',{class:'trip',html:SHIP}); trip.append(el('b',{},L.lvl(G.S.lvl)),el('button',{class:'link',onclick:()=>{ asking=true; render(); }},L.leave));
+  const trip=el('div',{class:'trip',html:SHIP}); trip.append(el('b',{},L.lvl(G.S.lvl)),el('button',{class:'link',onclick:()=>{ asking=true; render(); }},L.gMenu));
   if(!G.ids.includes(me)) return [topbar(L.lvl(G.S.lvl)),trip,el('div',{class:'mid'},el('h2',{},L.watch))];
   return [trip,el('div',{id:'order','aria-live':'polite'},el('b',{},L.ready),el('span',{},L.shout),el('i')),el('div',{id:'panel'},G.S.pan[me].map(k=>control(G,k)))];
  }};

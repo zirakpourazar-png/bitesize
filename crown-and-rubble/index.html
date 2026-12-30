@@ -1335,12 +1335,14 @@ function leaveToMenu(){
   held=false; skipping=true; for(let i=0;i<2400&&(state==='fly'||state==='settle'||state==='final');i++) update(1/60); skipping=false; parts=[]; pops=[]; shake=glare=0;
   if(state!=='over') toMenu();
 }
+// Unfinished battles are saved, so the other games are one tap away
+const moreGames=()=>onSite?[['More games',()=>{ held=false; if(net||siege) toMenu(); else leaveToMenu(); location.href='../'; }]]:[];
 $('bQuit').onclick=()=>{
   if(state==='over') return;
-  if(game==='net'){ modal('Leave the battle?','You can come back from the menu while your friend is still there.',[['Keep playing',()=>{}],['Main menu',toMenu],['Give up',()=>{ net.doc.left=true; netPush(); store.set('net','null'); toMenu(); }]]); return; }
+  if(game==='net'){ modal('Leave the battle?','You can come back from the menu while your friend is still there.',[['Keep playing',()=>{}],['Main menu',toMenu],...moreGames(),['Give up',()=>{ net.doc.left=true; netPush(); store.set('net','null'); toMenu(); }]]); return; }
   held=true;
   modal('Pause',siege?'This castle will be waiting if you want to try again.':'Your battle is saved if you go to the menu. Giving up pays no coins'+(game==='wave'?' and ends the run.':', and broken pieces stay broken.'),
-    [['Keep playing',()=>{ held=false; }],['Main menu',siege?()=>{ held=false; toMenu(); }:leaveToMenu],...(siege?[]:[['Give up',()=>{ held=false; giveUp(); }]])]);
+    [['Keep playing',()=>{ held=false; }],['Main menu',siege?()=>{ held=false; toMenu(); }:leaveToMenu],...moreGames(),...(siege?[]:[['Give up',()=>{ held=false; giveUp(); }]])]);
 };
 for(const [id,d] of [['mvL',-1],['mvR',1]]){
   const b=$(id), tap=()=>{ if(state!=='aim'||cpu[turn]||drag||rolling(turn)) return false; trails[turn]=null; if(slide(d*RAIL.step)) sfx.click(); else toast('End of the rail. Use the button to go '+(atBack(turn)?'to the front':'behind the castle')+'.',1.6); return true; };

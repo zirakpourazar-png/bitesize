@@ -44,6 +44,7 @@ body.siren{animation:srn 1.1s infinite}@keyframes srn{0%,100%{background:#7a1717
 <body>
 <div id="app"></div><div id="toast" role="status"></div>
 <script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
 <script src="../shared/party.js"></script>
 <script>
 'use strict';
@@ -103,7 +104,7 @@ const GAME={game:'heist',title:'Sticky Fingers',min:2,max:6,every:100,inks:['#5a
   for(const i of G.ids) b.append(el('span',{class:'tok'+(i===me?' me':''),'data-i':i,style:'background:'+G.ink(i)},[...G.nm(i)][0].toLocaleUpperCase(lang))); b.append(el('span',{class:'tok cop',html:COP,'aria-label':L.guard})); drawnT=-1; const at=G.hist[Math.min(shown,G.t)];
   setTimeout(()=>{ if($('board')===b){ place(at,G); loots(at); } },0);
   const inn=G.ids.includes(me);
-  return [el('div',{class:'top',style:'min-height:38px'},el('button',{onclick:()=>{ asking=true; render(); }},L.leave),el('span',{id:'turnno'}),el('span',{id:'cops',style:'font-size:14px;text-align:right'})),el('div',{class:'pl'},G.ids.map(i=>el('div',{'data-p':i},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em')))),b,el('div',{id:'clock'},el('i')),el('div',{id:'say'},inn?'':L.watch),
+  return [el('div',{class:'top',style:'min-height:38px'},el('button',{onclick:()=>{ asking=true; render(); }},L.gMenu),el('span',{id:'turnno'}),el('span',{id:'cops',style:'font-size:14px;text-align:right'})),el('div',{class:'pl'},G.ids.map(i=>el('div',{'data-p':i},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em')))),b,el('div',{id:'clock'},el('i')),el('div',{id:'say'},inn?'':L.watch),
    inn?el('div',{class:'acts',style:G.ph==='end'?'visibility:hidden':''},el('button',{id:'aL',onclick:()=>mode_('lock')}),el('button',{id:'aR',onclick:()=>mode_('rob')}),btn(L.ok,send,'go')):null];
  }};
 let shown=0, drawnT=-1, turnAt=0, calm=0, sel=null, mode='go', waitKey='';

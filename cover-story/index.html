@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover Story</title>
+<meta name="description" content="Everybody knows where you are, except the spy. Ask, bluff and find them. An online party game for 3 to 8 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a8202f">
+<meta property="og:title" content="Cover Story: one of you is a spy">
+<meta property="og:description" content="Everybody knows where you are, except the spy. Ask, bluff and find them.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/cover-story.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23a8202f'/%3E%3Cpath d='M9 14l2-8h10l2 8z' fill='%231d1418'/%3E%3Crect x='4' y='14' width='24' height='4' rx='2' fill='%231d1418'/%3E%3Ccircle cx='11' cy='23' r='4' fill='%23fff'/%3E%3Ccircle cx='21' cy='23' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Stencil1;src:url(../fonts/saira-stencil-one-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Stencil1;src:url(../fonts/saira-stencil-one-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#a8202f;--ink:#fff;--onink:#1d1418;--paper:#c43c4b;--soft:#d4626e;--dark:#1d1418;--focus:#ffd86b;--display:Stencil1,system-ui,sans-serif;--body:Rubik,system-ui,sans-serif}
+h1{font-size:clamp(54px,17vw,98px)}h2{font-size:clamp(28px,8vw,40px)}h3{font-size:22px;line-height:1.2}input::placeholder{color:#ffd9dd;opacity:1}
+.art svg{width:128px}
+#clock{font:400 clamp(50px,15vw,68px)/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}#clock.low{animation:lo 1s infinite}@keyframes lo{50%{opacity:.35}}
+.file{display:block;width:100%;background:#fff;color:var(--dark);border-radius:16px;padding:16px 18px;min-height:128px;text-align:center;border-top:14px solid var(--dark)}.file b{display:block;font:400 clamp(28px,8.4vw,40px)/1.05 var(--display)}.file span{display:block;font-size:18px;margin-top:6px}.file.spy b{color:#a8202f}.file.shut{background:var(--dark);color:#fff}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:6px}.places button{min-height:44px;padding:5px 8px;font-size:16px;line-height:1.15;border-radius:11px;background:var(--paper)}.places button.cut{text-decoration:line-through;opacity:.45}.guess .places button{background:#fff;color:var(--dark);text-decoration:none;opacity:1}.guess .places button.on{background:#ffd447}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two button{font-size:17px;padding:8px}.pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pick button{display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 13px;min-width:0}.pick button.on{background:#fff;color:var(--dark)}
+.rows{display:grid;gap:7px}.rows div{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 11px;background:var(--paper);border-radius:14px;padding:9px 14px;font-size:18px}.rows em{font-style:normal}.rows em.plus{color:#ffd86b}.rows small{grid-column:2/-1;font-size:15px;opacity:.9}
+details{background:var(--paper);border-radius:14px;padding:2px 14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details .places{padding-bottom:12px}details .places button{background:var(--bg)}
+#idea{min-height:48px;text-align:center;font-size:18px;text-wrap:balance;display:grid;place-items:center}
+@media (max-height:780px){.mid .art svg{width:84px}}
+@media (max-height:680px){.art{display:none}.file{min-height:104px;padding:12px}#app{gap:10px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* start: {w place, spy id, list places in play, job:{id:role number}, tot, used}
+   r: {call: wants to vote, up: the clock ran out here, v: vote, g: the spy's guess}
+   The talking happens out loud. Voting opens when half the players ask for it or the time is up. */
+const PLACES=`Hospital|Hastane:Surgeon,Nurse,Patient,Visitor,Cleaner,Ambulance driver,Lost relative|Cerrah,Hemşire,Hasta,Ziyaretçi,Temizlikçi,Ambulans şoförü,Kaybolmuş akraba
+Wedding|Düğün:Bride,Groom,Singer,Jealous ex,Hungry uncle,Photographer,Waiter|Gelin,Damat,Şarkıcı,Kıskanç eski sevgili,Aç dayı,Fotoğrafçı,Garson
+Turkish bath|Hamam:Bath attendant,Tourist,Regular,Cashier,Businessman,Shy guest,Towel boy|Tellak,Turist,Müdavim,Kasiyer,İş adamı,Utangaç müşteri,Havlucu
+Ferry|Vapur:Captain,Tea seller,Student,Tourist,Seagull feeder,Musician,Sleeping commuter|Kaptan,Çaycı,Öğrenci,Turist,Martı besleyen,Müzisyen,Uyuyan yolcu
+Airport|Havalimanı:Pilot,Security guard,Late passenger,Duty-free clerk,Stewardess,Crying child,Porter|Pilot,Güvenlik görevlisi,Geç kalan yolcu,Mağaza görevlisi,Hostes,Ağlayan çocuk,Hamal
+School|Okul:Teacher,Headteacher,Class clown,Top student,Caretaker,Angry parent,New kid|Öğretmen,Müdür,Sınıfın soytarısı,Sınıf birincisi,Hademe,Sinirli veli,Yeni öğrenci
+Beach|Plaj:Lifeguard,Sunburnt tourist,Ice cream seller,Surfer,Sandcastle builder,Napping dad,Diver|Cankurtaran,Yanmış turist,Dondurmacı,Sörfçü,Kumdan kale yapan,Uyuyan baba,Dalgıç
+Prison|Hapishane:Guard,Governor,Escape planner,Lawyer,Cook,Innocent prisoner,Visitor|Gardiyan,Müdür,Kaçış planlayan,Avukat,Aşçı,Suçsuz mahkûm,Ziyaretçi
+Cinema|Sinema:Ticket seller,Loud chewer,Couple on a date,Critic,Projectionist,Spoiler,Lost latecomer|Biletçi,Gürültülü çiğneyen,İlk buluşmadaki çift,Eleştirmen,Makinist,Sonunu söyleyen,Yerini bulamayan
+Space station|Uzay istasyonu:Commander,Engineer,Scientist,Space tourist,Doctor,Alien in disguise,Robot|Komutan,Mühendis,Bilim insanı,Uzay turisti,Doktor,Kılık değiştirmiş uzaylı,Robot
+Submarine|Denizaltı:Captain,Cook,Sonar operator,Mechanic,Seasick sailor,Diver,Stowaway|Kaptan,Aşçı,Sonarcı,Makinist,Deniz tutan er,Dalgıç,Kaçak yolcu
+Barber shop|Berber:Barber,Apprentice,Regular,Bald customer,Gossip,Groom,Tea boy|Berber,Çırak,Müdavim,Kel müşteri,Dedikoducu,Damat,Çaycı
+Football stadium|Futbol stadı:Goalkeeper,Referee,Coach,Angry fan,Snack seller,Reporter,Substitute|Kaleci,Hakem,Teknik direktör,Sinirli taraftar,Simitçi,Muhabir,Yedek oyuncu
+Supermarket|Market:Cashier,Shoplifter,Security guard,Free-sample hunter,Shelf stacker,Lost child,Coupon expert|Kasiyer,Hırsız,Güvenlik,Bedava tadım avcısı,Reyoncu,Kaybolan çocuk,İndirim uzmanı
+Haunted house|Perili ev:Ghost,Brave visitor,Coward,Estate agent,Vampire,Caretaker,Ghost hunter|Hayalet,Cesur ziyaretçi,Korkak,Emlakçı,Vampir,Bekçi,Hayalet avcısı
+Zoo|Hayvanat bahçesi:Keeper,Vet,Escaped monkey,School child,Photographer,Ticket seller,Lion tamer|Bakıcı,Veteriner,Kaçan maymun,Öğrenci,Fotoğrafçı,Biletçi,Aslan terbiyecisi
+Gym|Spor salonu:Trainer,Beginner,Selfie taker,Bodybuilder,Receptionist,Person who never leaves,Swimmer|Antrenör,Yeni başlayan,Selfie çeken,Vücut geliştirmeci,Resepsiyonist,Hiç gitmeyen kişi,Yüzücü
+Pirate ship|Korsan gemisi:Captain,Parrot,Cook,Prisoner,Lookout,Mutineer,Cabin boy|Kaptan,Papağan,Aşçı,Esir,Gözcü,İsyancı,Miço
+Restaurant|Restoran:Chef,Waiter,Food critic,Birthday guest,Dishwasher,Picky eater,Pianist|Aşçı,Garson,Yemek eleştirmeni,Doğum günü sahibi,Bulaşıkçı,Yemek seçen,Piyanist
+Night train|Gece treni:Conductor,Snorer,Runaway,Detective,Student,Cook,Driver|Kondüktör,Horlayan,Evden kaçan,Dedektif,Öğrenci,Aşçı,Makinist
+Mountain cabin|Dağ evi:Skier,Host,Lost hiker,Writer,Broken-leg guest,Cook,Hunter|Kayakçı,Ev sahibi,Kaybolan yürüyüşçü,Yazar,Bacağı kırık misafir,Aşçı,Avcı
+Police station|Karakol:Chief,Detective,Suspect,Witness,Lawyer,Rookie,Tea maker|Komiser,Dedektif,Şüpheli,Tanık,Avukat,Çaylak,Çaycı
+Circus|Sirk:Clown,Acrobat,Magician,Ringmaster,Knife thrower,Popcorn seller,Nervous volunteer|Palyaço,Akrobat,Sihirbaz,Sunucu,Bıçak atan,Mısırcı,Gergin gönüllü
+Cemetery|Mezarlık:Gravedigger,Widow,Priest,Night guard,Goth teenager,Florist,Far relative|Mezarcı,Dul,İmam,Gece bekçisi,Gotik genç,Çiçekçi,Uzak akraba
+TV studio|Televizyon stüdyosu:Presenter,Camera operator,Make-up artist,Contestant,Audience member,Director,Weather reporter|Sunucu,Kameraman,Makyöz,Yarışmacı,Seyirci,Yönetmen,Hava durumcu
+Farm|Çiftlik:Farmer,Vet,Scarecrow,City cousin,Milker,Shepherd,Tractor driver|Çiftçi,Veteriner,Korkuluk,Şehirli kuzen,Süt sağan,Çoban,Traktörcü
+Hotel|Otel:Receptionist,Cleaner,Honeymooner,Porter,Complaining guest,Rock star,Lifeguard|Resepsiyonist,Kat görevlisi,Balayı çifti,Bellboy,Şikâyetçi misafir,Rock yıldızı,Cankurtaran
+Bazaar|Pazar:Fruit seller,Haggler,Pickpocket,Tourist,Grandmother,Porter,Fishmonger|Manav,Pazarlıkçı,Yankesici,Turist,Babaanne,Hamal,Balıkçı`.split('\n').map(r=>{ const i=r.indexOf(':'),n=r.slice(0,i).split('|'),[e,t]=r.slice(i+1).split('|'); return {n,job:[e.split(','),t.split(',')]}; });
+const IDEAS=[['What do people wear here?','Burada insanlar ne giyer?'],['How does it smell?','Burası nasıl kokuyor?'],['Would you bring a child?','Buraya çocuk getirir misin?'],['How did you get here?','Buraya nasıl geldin?'],['How long do people stay?','İnsanlar burada ne kadar kalır?'],['Is it loud right now?','Şu an gürültülü mü?'],['What would you complain about?','Neden şikâyet ederdin?'],['Could you sleep here?','Burada uyuyabilir misin?'],['Is it expensive?','Pahalı bir yer mi?'],['What is the worst job here?','Buradaki en kötü iş ne?'],['When were you last here?','Buraya en son ne zaman geldin?'],['Do you need a ticket?','Bilet gerekiyor mu?'],['What do you do if it rains?','Yağmur yağarsa ne yaparsın?'],['Who is in charge here?','Burada kimin sözü geçer?'],['What are you eating?','Ne yiyorsun?'],['Can you take photos here?','Fotoğraf çekebilir misin?'],['What time does it get busy?','En kalabalık saat kaç?'],['Are you having fun?','Eğleniyor musun?'],['What have you got in your hands?','Elinde ne var?'],['Would you go on a first date here?','İlk buluşmaya buraya gelir misin?']];
+const ART='<svg viewBox="0 0 140 110" aria-hidden="true"><path d="M38 46l10-38q22 9 44 0l10 38z" fill="#1d1418"/><rect x="8" y="42" width="124" height="15" rx="7.500" fill="#1d1418"/><path d="M41 34l-2 9h62l-2-9z" fill="#ffd447"/><g fill="#fff" stroke="#1d1418" stroke-width="6"><circle cx="46" cy="82" r="20"/><circle cx="94" cy="82" r="20"/></g><path d="M64 78q6-5 12 0" fill="none" stroke="#1d1418" stroke-width="6"/><circle cx="51" cy="82" r="7" fill="#1d1418"/><circle cx="99" cy="82" r="7" fill="#1d1418"/></svg>';
+const li=()=>lang==='tr'?1:0, place=w=>PLACES[w].n[li()], longTalk=n=>(120+45*n)*1000;
+const GAME={game:'cover',title:'Cover Story',min:3,max:8,every:250,inks:['#5aa9ff','#ffd23f','#62d68a','#c58bff','#ff9a4d','#6fe3e1','#ff9ec4','#f2f2f2'],
+ text:{en:{pitch:'One of you has no idea where you are.',how:['Start a voice call. Everyone sees the same place, except the spy.','Ask each other questions out loud. Prove you know, without giving it away.','Vote for the spy. But a spy who works out the place wins at once.'],
+   show:'Tap to see your card',youspy:'You’re the spy',blend:'Find out where you are. Blend in!',role:r=>`You are: ${r}`,first:n=>`${n} asks the first question`,firstme:'You ask the first question',idea:'Question idea',list:'All the possible places',vote:'Vote now',voted:(a,b)=>`${a} of ${b} want to vote`,know:'I know the place!',which:'Where are you?',sure2:'This is it',back2:'Not sure',careful:'Choose well. A wrong guess ends your cover.',
+   who:'Who’s the spy?',all:(a,b)=>`${a} of ${b} have voted`,tap:'Tap a name',skip:n=>`Skip ${n}`,caught:n=>`You caught ${n}!`,free:n=>`${n} fooled you all`,nailed:n=>`${n} worked it out!`,blown:(n,w)=>`${n} guessed ${w}. Wrong!`,was:w=>`You were here: ${w}`,spyw:'Spy',next:'Next mission',time:'Time’s up!'},
+  tr:{pitch:'Biriniz nerede olduğunuzu bilmiyor.',how:['Sesli arama açın. Casus hariç herkes aynı yeri görür.','Sırayla birbirinize sesli soru sorun. Yeri bildiğini belli et, ama ağzından kaçırma.','Casusu oylayın. Ama casus yeri çözerse anında kazanır.'],
+   show:'Kartını görmek için dokun',youspy:'Casus sensin',blend:'Nerede olduğunu anla. Çaktırma!',role:r=>`Rolün: ${r}`,first:n=>`İlk soruyu ${n} soruyor`,firstme:'İlk soruyu sen soruyorsun',idea:'Soru öner',list:'Bütün olası yerler',vote:'Oylama yapalım',voted:(a,b)=>`Oylama isteyen: ${a}/${b}`,know:'Yeri buldum!',which:'Neredesiniz?',sure2:'Eminim, burası',back2:'Emin değilim',careful:'İyi seç. Yanlış tahminde yakalanırsın.',
+   who:'Casus kim?',all:(a,b)=>`${b} kişiden ${a} kişi oy verdi`,tap:'Bir isme dokun',skip:n=>`Atla: ${n}`,caught:n=>`${n} yakalandı!`,free:n=>`${n} hepinizi kandırdı`,nailed:n=>`${n} yeri çözdü!`,blown:(n,w)=>`${n} “${w}” dedi. Yanlış!`,was:w=>`Buradaydınız: ${w}`,spyw:'Casus',next:'Sıradaki görev',time:'Süre doldu!'}},
+ art:()=>el('div',{class:'art',html:ART}),
+ fresh:()=>({}),
+ deal(ps,S,G){
+  let used=S?S.used:[]; if(used.length>PLACES.length-6) used=used.slice(-4); const left=PLACES.map((_,i)=>i).filter(i=>!used.includes(i)), w=left[rand(left.length)], jobs=mix([0,1,2,3,4,5,6],rand), job={}; ps.forEach((p,i)=>{ job[p[0]]=jobs[i%7]; });
+  const list=mix([w,...mix(PLACES.map((_,i)=>i).filter(i=>i!==w),rand).slice(0,17)],rand); return {w,spy:ps[rand(ps.length)][0],first:ps[rand(ps.length)][0],job,list,tot:S?Object.assign({},S.tot,G.tot||{}):{},used:[...used,w]};
+ },
+ look(S,c){
+  const n=c.ids.length, calls=c.ids.filter(i=>c.R(i).call).length, need=Math.ceil(n/2+.01), g=c.R(S.spy).g; let ph='talk',got={},caught=false,wait=[];
+  if(g!==undefined) ph='end'; else if(calls>=need||c.ids.some(i=>c.R(i).up)||c.skip.has('up')){ const off=i=>c.skip.has('v'+i); wait=c.ids.filter(i=>!off(i)&&!c.R(i).v); if(wait.length) ph='vote'; else { ph='end'; for(const i of c.ids) got[i]=c.ids.filter(j=>!off(j)&&c.R(j).v===i).length; const top=Math.max(...Object.values(got)); caught=got[S.spy]===top&&c.ids.filter(i=>got[i]===top).length===1; } }
+  if(ph!=='end') return {ph,calls,need,wait}; const right=g===S.w, add={}, tot=Object.assign({},S.tot);
+  for(const i of c.ids){ add[i]=i===S.spy?(g!==undefined?(right?3:0):caught?0:2):g!==undefined?(right?0:1):caught?1+(c.R(i).v===S.spy?1:0):0; tot[i]=(tot[i]||0)+add[i]; } return {ph,g,right,caught,got,add,tot};
+ },
+ step:G=>G.ph, key:G=>G.ph==='talk'?[open_,guessing,net.up].join():G.ph==='vote'?[G.R(me).v,net.up,G.wait.filter(late)].join():[roster().map(d=>d.id),lang,net.up].join(),
+ onStep(G){ if(G.ph==='talk'){ open_=guessing=false; cuts.clear(); choice=null; if(!mine.r.t0){ mine.r.t0=Date.now(); save(); } beep(330,415,494); } else if(G.ph==='vote'){ tone(196,0,.5,.3,'sawtooth'); tone(196,.55,.5,.3,'sawtooth'); buzz([120,80,120]); } else beep(...(G.g!==undefined&&G.right||G.g===undefined&&!G.caught?[392,370,330]:[523,659,784])); },
+ loop(G){
+  const e=$('count'); if(G.ph==='talk'){ const ms=Math.max(0,longTalk(G.ids.length)-(Date.now()-(mine.r.t0||stepAt))), s=Math.ceil(ms/1000), c=$('clock'); if(c){ const t=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); if(c.textContent!==t){ c.textContent=t; c.className=s<=30?'low':''; if(s<=5&&s>0) tone(880,0,.06,.15,'square'); } } if(e) e.textContent=G.calls?L.voted(G.calls,G.need):''; const v=$('cv'); if(v) v.disabled=!!mine.r.call;
+   if(!ms&&!mine.r.up&&G.ids.includes(me)){ mine.r.up=1; push(); } }
+  else if(G.ph==='vote'&&e) e.textContent=mine.r.v?L.all(G.ids.length-G.wait.length,G.ids.length):L.tap;
+ },
+ screen(G){
+  const S=G.S, inn=G.ids.includes(me), spy=S.spy===me; if(!inn&&G.ph!=='end') return [topbar(),el('div',{class:'mid'},el('div',{class:'art',html:ART}),el('h2',{},L.watch))];
+  if(G.ph==='talk'&&guessing) return [el('h2',{style:'text-align:center'},L.which),el('p',{class:'say'},L.careful),el('div',{class:'guess'},grid(S,true)),el('div',{class:'two',style:'position:sticky;bottom:0;background:var(--bg);padding:8px 0'},btn(L.back2,()=>{ guessing=false; choice=null; render(); }),el('button',{class:'go',id:'sure',disabled:true,onclick:()=>{ if(choice===null||mine.r.g!==undefined) return; mine.r.g=choice; push(); }},L.sure2))];
+  if(G.ph==='talk') return [topbar(),el('div',{id:'clock'}),
+   el('button',{class:'file'+(open_?spy?' spy':'':' shut'),onclick:()=>{ open_=!open_; tone(open_?440:300,0,.08,.15); render(); }},open_?[el('b',{},spy?L.youspy:place(S.w)),el('span',{},spy?L.blend:L.role(PLACES[S.w].job[li()][S.job[me]]))]:el('b',{},L.show)),
+   el('p',{class:'say'},S.first===me?L.firstme:L.first(G.nm(S.first))),el('div',{id:'idea'}),
+   el('div',{class:'two'},el('button',{onclick:()=>{ $('idea').textContent='“'+IDEAS[rand(IDEAS.length)][li()]+'”'; beep(520); }},L.idea),el('button',{id:'cv',disabled:!!mine.r.call,onclick:()=>{ mine.r.call=1; beep(520); push(); }},L.vote)),el('p',{class:'say',id:'count'}),
+   open_&&spy?btn(L.know,()=>{ guessing=true; choice=null; render(); },'go'):null,el('details',{open:listOpen,ontoggle:e=>{ listOpen=e.target.open; }},el('summary',{},L.list),grid(S))];
+  if(G.ph==='vote'){ const v=G.R(me).v; return [topbar(),el('div',{class:'mid'},el('h2',{style:'text-align:center'},L.who),el('div',{class:'pick'},G.ids.filter(i=>i!==me).map(i=>el('button',{class:v===i?'on':'','aria-pressed':String(v===i),onclick:()=>{ mine.r.v=i; beep(520); push(); }},dot(G.ink(i)),el('span',{class:'name'},G.nm(i))))),el('p',{class:'say',id:'count'}),G.wait.filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ mine.r.skip.push('v'+i); push(); },'link')))]; }
+  const n=G.nm(S.spy); return [topbar(),el('div',{class:'mid'},el('h2',{},G.g!==undefined?G.right?L.nailed(n):L.blown(n,place(PLACES[G.g]?G.g:0)):G.caught?L.caught(n):L.free(n)),el('p',{style:'font-size:20px'},L.was(place(S.w))),
+   el('div',{class:'rows'},[...G.ids].sort((a,b)=>G.tot[b]-G.tot[a]).map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em',{class:'plus'},G.add[i]?'+'+G.add[i]:''),el('em',{},G.tot[i]),el('small',{},i===S.spy?L.spyw:PLACES[S.w].job[li()][S.job[i]])))),startOr(L.next))];
+ }};
+let open_=false, guessing=false, choice=null, listOpen=false; const cuts=new Set();
+const late=i=>!net.here(i)||Date.now()-stepAt>40000;
+// The list to cross off, or to choose from when the spy makes a guess
+function grid(S,pick){ return el('div',{class:'places'},S.list.map(w=>{ const b=el('button',{class:!pick&&cuts.has(w)?'cut':'',onclick:()=>{ if(pick){ choice=w; for(const x of b.parentNode.children) x.classList.toggle('on',x===b); $('sure').disabled=false; beep(520); } else { cuts.has(w)?cuts.delete(w):cuts.add(w); b.classList.toggle('cut'); } }},place(w)); return b; })); }
+Party(GAME);
+</script>
+</body>
+</html>

@@ -59,6 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:19px}td{padding:7px 4px 5px;
 <div id="app"></div>
 <div id="toast" role="status"></div>
 <script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), GAME='sketchy1', HERE=location.origin+location.pathname;
@@ -88,7 +89,7 @@ const T={
   conn:'Bağlanıyor…',draw:'Çiz',fake:'Sahtekâr sensin',hint:c=>`Konu: ${c}. Çaktırma!`,round:n=>`${n}. tur`,your:'Sıra sende. Tek çizgi çiz!',turn:n=>`${n} çiziyor`,ok:'Tamam',redo:'Baştan çiz',skip:n=>`Atla: ${n}`,vote:'Sahtekâr kim?',voted:(a,b)=>`${b} kişiden ${a} kişi oy verdi`,talk:'Önce tartışın, sonra bir isme dokun.',
   caught:n=>`${n} yakalandı!`,free:n=>`${n} yakayı sıyırdı!`,theword:w=>`Kelime: ${w}`,last:'Yakalandın. Kurtulmak için kelimeyi bil!',lastw:n=>`${n} kelimeyi tahmin ediyor`,right:n=>`${n} kelimeyi bildi ve kurtuldu`,wrong:(n,w)=>`${n} “${w}” dedi. Yanlış!`,noguess:n=>`${n} tahmin etmedi`,votes:'oy',pts:'puan',next:'Sonraki tur',watch:'Sonraki turda sen de oynarsın.',leave:'Çık',sure:'Odadan çıkılsın mı?',stay:'Kal',moved:'Bu oda başka bir sekmede açıldı.',here:'Burada aç',full:'Bu oda dolu.'}
 };
-let lang=store.get('lang')||(/^tr/i.test(navigator.language)?'tr':'en'), L=T[lang];
+let lang=store.get('lang')||(/^tr/i.test(navigator.language)?'tr':'en'); for(const l in T) Object.assign(T[l],GT[l]); let L=T[lang];
 const li=()=>lang==='tr'?1:0;
 /* ---- The game, worked out from everyone's documents ----
    A document: {n name, j joined, start, r:{rd, st:{turn:points}, vote, skip:[], guess}}
@@ -131,10 +132,11 @@ function begin(){
 /* ---- Room ---- */
 const setHash=h=>{ try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){} };
 function enter(room){
-  const old=store.get('room'), same=old&&old.room===room, n=(store.get('name')||'').trim(); me=same?old.id:token(10); mine=same?old.doc:{j:Date.now(),r:null,start:null}; mine.n=n; delete mine.left; kicked=false; ghost=null; live={}; drawn='';
+  const old=store.get('room'), same=old&&old.room===room, n=(store.get('name')||myName.get()).trim(); me=same?old.id:token(10); mine=same?old.doc:{j:Date.now(),r:null,start:null}; mine.n=n; delete mine.left; delete mine.go; kicked=false; ghost=null; live={}; drawn='';
   if(net) net.close(); setHash('#play='+room);
   net=openRoom({game:GAME,room,id:me,doc:mine,change:changed,live:(id,o)=>{ if(o.p&&!(id in live&&o.k<live[id].k)){ live[id]=o; paint(); } },moved:()=>{ kicked=true; net.close(); render(); }}); save(); push(); wakeLock();
 }
+function switchTo(g){ mine.left=true; mine.go={g,t:Date.now()}; push(); setTimeout(()=>goTo(g,net.room),350); }
 function leave(){ mine.left=true; net.push(); net.close(); net=null; store.set('room',null); setHash(''); render(); }
 let lock=null; async function wakeLock(){ try{ if(net&&!document.hidden) lock=await navigator.wakeLock.request('screen'); }catch(e){} } document.addEventListener('visibilitychange',wakeLock);
 /* ---- Sound ---- */
@@ -146,11 +148,11 @@ const btn=(t,f,c,off)=>el('button',{class:c||'',onclick:()=>{ beep(520); f(); },
 const dot=c=>el('i',{class:'dot',style:'background:'+c});
 let drawn='', ask=false;
 const invite=()=>shareLink(L.msg,HERE+'#play='+net.room,ok=>toast(ok?L.copied:L.nocopy));
-function topbar(G){ return el('div',{class:'top'},el('button',{onclick:()=>{ ask=true; render(); }},L.leave),el('span',{},!net.up?L.conn:G&&G.S?L.round(G.S.rd):''),net.docs.size<9?el('button',{onclick:invite},L.share):el('span')); }
+function topbar(G){ return el('div',{class:'top'},el('button',{onclick:()=>{ ask=true; render(); }},L.gMenu),el('span',{},!net.up?L.conn:G&&G.S?L.round(G.S.rd):''),net.docs.size<9?el('button',{onclick:invite},L.share):el('span')); }
 function home(){
   const room=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1], old=store.get('room');
-  const inp=el('input',{maxlength:'12',placeholder:L.name,'aria-label':L.name,autocomplete:'nickname',enterkeyhint:'go'}); inp.value=store.get('name')||'';
-  const go=()=>{ const n=inp.value.trim(); if(!n){ inp.focus(); return; } store.set('name',n); beep(440,660); enter(room||token(10)); }; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
+  const inp=el('input',{maxlength:'12',placeholder:L.name,'aria-label':L.name,autocomplete:'nickname',enterkeyhint:'go'}); inp.value=store.get('name')||myName.get();
+  const go=()=>{ const n=inp.value.trim(); if(!n){ inp.focus(); return; } store.set('name',n); myName.set(n); beep(440,660); enter(room||token(10)); }; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
   return [el('div',{class:'top'},el('a',{href:'../'},L.more),el('button',{onclick:()=>{ lang=lang==='tr'?'en':'tr'; L=T[lang]; store.set('lang',lang); render(); }},L.lang)),
     el('div',{class:'mid'},el('div',{},el('h1',{},'Sketchy'),el('h2',{},L.pitch)),el('ol',{},L.how.map(t=>el('li',{},t))),el('div',{class:'col'},inp,el('button',{class:'go',onclick:go},room?L.join:L.make),!room&&old?btn(L.back,()=>{ if(inp.value.trim()) store.set('name',inp.value.trim()); enter(old.room); }):null))];
 }
@@ -190,11 +192,12 @@ function render(){
   let parts,key,G=null;
   if(kicked){ key='kicked'+lang; parts=()=>[el('div',{class:'mid'},el('h2',{},L.moved),btn(L.here,()=>enter(net.room),'go'))]; }
   else if(!net){ key='home'+lang+location.hash; parts=home; }
-  else if(ask){ key='ask'; parts=()=>[el('div',{class:'mid'},el('h2',{},L.sure),btn(L.stay,()=>{ ask=false; render(); },'go'),btn(L.leave,()=>{ ask=false; leave(); }))]; }
+  else if(ask){ key='ask'; parts=()=>[el('div',{class:'mid'},btn(L.gOn,()=>{ ask=false; render(); },'go'),el('h2',{style:'font-size:24px;margin-top:6px'},L.gOther),otherGames(lang,switchTo),el('div',{class:'top'},el('a',{href:'../'},L.gAll),btn(L.leave,()=>{ ask=false; leave(); },'link')))]; }
   else { G=look(); if(ghost&&(G.on!==me||ghost.t!==G.t)) ghost=null; const ps=roster().map(d=>d.id+d.n).join();
     const step=G.ph+(G.t||'')+(G.S?G.S.rd+G.S.by:''); if(step!==stepKey){ stepKey=step; stepAt=Date.now(); if(G.on===me){ beep(660,880); try{ navigator.vibrate(60); }catch(e){} } else if(G.ph==='end') beep(...(G.caught&&!G.right?[523,659,784]:[523,440,349])); else if(G.ph==='vote') beep(440,554); }
     const late=G.ids?[G.on,...(G.wait||[])].filter(Boolean).map(id=>id!==me&&(!net.here(id)||Date.now()-stepAt>60000)).join():'';
     key=[step,ps,net.up,lang,late,G.ph==='draw'?!!(ghost&&ghost.done):'',G.ph==='vote'?G.R(me).vote:''].join('|'); parts=()=>G.ph==='lobby'?lobby():screen(G); }
+  callCard(kicked?null:net,me,lang);
   if(key!==drawn){ const y=scrollY,same=drawn.split('|')[0]===key.split('|')[0]; drawn=key; document.documentElement.lang=lang; const a=$('app'); a.className=G&&G.ph!=='draw'&&G.ph!=='lobby'?'small':''; a.replaceChildren(...parts().flat().filter(Boolean)); scrollTo(0,same?y:0); hook(); }
   const c=$('count'); if(c&&G&&G.ph==='vote') c.textContent=count(G); // in place, so that a tap in progress is never lost
   paint(G);
@@ -216,7 +219,7 @@ function hook(){
 }
 addEventListener('resize',()=>paint()); setInterval(()=>{ if(net&&!kicked) render(); },2000);
 addEventListener('hashchange',()=>{ const r=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1]; if(r&&(!net||net.room!==r)){ if(net){ net.close(); net=null; } start(); } });
-function start(){ const r=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1], old=store.get('room'); if(r&&old&&old.room===r&&store.get('name')) enter(r); else render(); }
+function start(){ const r=(/play=([a-z0-9]{8,16})/.exec(location.hash)||[])[1], old=store.get('room'); if(r&&(store.get('name')||myName.get())&&(old&&old.room===r||/&auto/.test(location.hash))) enter(r); else render(); }
 start();
 </script>
 </body>

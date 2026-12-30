@@ -1,0 +1,18 @@
+/* Moving between the online games without losing each other: the menu inside a room lists the other games, and
+   whoever switches takes the room along. The others get a card that brings them to the same room in the new game. */
+'use strict';
+const ONLINE=[
+ ['cover-story','Cover Story','One of you is a spy','Biriniz casus'],['you-obviously','You, Obviously','Who would do it?','Bunu kim yapar?'],['sticky-fingers','Sticky Fingers','Rob a museum','Müze soygunu'],
+ ['sinking-feeling','Sinking Feeling','Shout or sink','Bağır yoksa batarız'],['short-fuse','Short Fuse','Pass the bomb','Bomba kimde?'],['sketchy','Sketchy','One of you is faking','Sahte ressam']];
+const GT={en:{gMenu:'Menu',gOn:'Keep playing',gOther:'Play something else together',gAll:'All games',gCall:(n,g)=>`${n} moved to ${g}`,gCome:'Join them',gNo:'Not now'},tr:{gMenu:'Menü',gOn:'Oyuna dön',gOther:'Birlikte başka oyuna geçin',gAll:'Bütün oyunlar',gCall:(n,g)=>`${n}, ${g} oyununa geçti`,gCome:'Sen de geç',gNo:'Şimdi değil'}};
+const myName={get(){ try{ return localStorage.getItem('bitesize.name')||''; }catch(e){ return ''; } },set(n){ try{ localStorage.setItem('bitesize.name',n); }catch(e){} }};
+const slug=()=>location.pathname.split('/').filter(Boolean).pop(), goTo=(g,room)=>{ location.href='../'+g+'/#play='+room+'&auto'; };
+document.head.insertAdjacentHTML('beforeend','<style>.others{display:grid;grid-template-columns:1fr 1fr;gap:8px}.others button{min-height:62px;padding:8px 10px;font-size:17px;line-height:1.2;text-align:left;border-radius:14px}.others small{display:block;font-size:14px;opacity:.8;font-weight:600}#call{position:fixed;z-index:20;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);max-width:536px;margin:0 auto;background:#fff;color:#1b1b2a;border-radius:18px;padding:14px;box-shadow:0 8px 30px #0006;font-size:18px;display:grid;gap:10px;text-align:center}#call div{display:flex;gap:8px}#call button{flex:1;min-height:50px;font-size:18px;border:0;border-radius:13px;background:#e6e6ee;color:#1b1b2a}#call button.yes{background:#1b1b2a;color:#fff}</style>');
+// The list for the menu inside a room. go(slug) tells the others and leaves
+function otherGames(lang,go){ const d=document.createElement('div'); d.className='others'; for(const [g,n,en,tr] of ONLINE) if(g!==slug()){ const b=document.createElement('button'),s=document.createElement('small'); b.textContent=n; s.textContent=lang==='tr'?tr:en; b.append(s); b.onclick=()=>go(g); d.append(b); } return d; }
+const calls=new Map();
+function callCard(net,me,lang){ // shows the newest switch by somebody in the room, for two minutes
+  let best=null; if(net) for(const d of net.docs.values()){ if(d.id===me||!d.go||!ONLINE.some(g=>g[0]===d.go.g)) continue; const k=d.id+d.go.t; if(!calls.has(k)) calls.set(k,{at:Date.now(),off:false}); const c=calls.get(k); if(!c.off&&Date.now()-c.at<120000&&(!best||c.at>best.c.at)) best={k,c,d}; }
+  const old=document.getElementById('call'); if(!best){ if(old) old.remove(); return; } if(old&&old.dataset.k===best.k) return; if(old) old.remove();
+  const T=GT[lang],e=document.createElement('div'),p=document.createElement('p'),r=document.createElement('div'),y=document.createElement('button'),n=document.createElement('button'); e.id='call'; e.dataset.k=best.k; e.setAttribute('role','alert'); p.textContent=T.gCall(String(best.d.n).slice(0,12),ONLINE.find(g=>g[0]===best.d.go.g)[1]); y.textContent=T.gCome; y.className='yes'; n.textContent=T.gNo; y.onclick=()=>goTo(best.d.go.g,net.room); n.onclick=()=>{ best.c.off=true; e.remove(); }; r.append(n,y); e.append(p,r); document.body.append(e);
+}
