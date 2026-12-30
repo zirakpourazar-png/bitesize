@@ -3,6 +3,7 @@
    deal(ps,S,G)  what a new round adds to its start document {rd,by,lang,ps:[[id,name,ink]],...}
    fresh()       extra fields of a player's own record for the round, r:{rd,by,skip:[],...}
    look(S,c)     works out the state of play from everyone's records; every phone gets the same answer
+   lobbyExtra()  something more to show in the lobby
    screen(G)     what to show; it is rebuilt only when step(G)+key(G) changes */
 'use strict';
 const $=id=>document.getElementById(id), HERE=location.origin+location.pathname;
@@ -56,7 +57,7 @@ function home(){
     el('div',{class:'mid'},P.art?P.art():null,el('div',{},el('h1',{lang:'en'},P.title),el('h3',{style:'margin-top:8px'},L.pitch)),el('ol',{class:'how'},L.how.map(t=>el('li',{},t))),el('div',{class:'col'},inp,el('button',{class:'go',onclick:go},room?L.join:L.make),!room&&old?btn(L.back,()=>{ if(inp.value.trim()) store.set('name',inp.value.trim()); enter(old.room); }):null))];
 }
 const startOr=(label=L.start)=>{ const ps=roster(),n=P.min-ps.length; return n>0?el('p',{class:'say'},L.need(n)):ps[0].id===me?btn(label,begin,'go'):el('p',{class:'say'},L.wait(ps[0].n)); };
-function lobby(){ const ps=roster(); return [topbar('',true),el('div',{class:'mid'},el('h2',{},L.lobby),el('ul',{class:'who'},ps.map((d,i)=>el('li',{},dot(P.inks[i]),el('span',{class:'name'},d.n),d.id===me?el('em',{},L.you):null))),el('div',{class:'col'},btn(L.share,invite,ps.length<P.min?'go':''),startOr()))]; }
+function lobby(){ const ps=roster(); return [topbar('',true),el('div',{class:'mid'},el('h2',{},L.lobby),el('ul',{class:'who'},ps.map((d,i)=>el('li',{},dot(P.inks[i]),el('span',{class:'name'},d.n),d.id===me?el('em',{},L.you):null))),P.lobbyExtra?P.lobbyExtra():null,el('div',{class:'col'},btn(L.share,invite,ps.length<P.min?'go':''),startOr()))]; }
 function render(){
   let parts,key,G=null;
   if(kicked){ key='kicked'; parts=()=>[el('div',{class:'mid'},el('h2',{},L.moved),btn(L.here,()=>enter(net.room),'go'))]; }

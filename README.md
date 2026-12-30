@@ -8,6 +8,7 @@ Small free games that run in the browser. No build step, no dependencies: each g
 - `short-fuse/`: online hot potato with a bomb, 2 to 8 players
 - `sinking-feeling/`: online co-op, shouting orders on a sinking ship, 2 to 8 players
 - `sticky-fingers/`: online museum heist with secret moves, 2 to 6 players
+- `you-obviously/`: online voting game, who would do it, 3 to 8 players
 - `gap-rush/`: one-thumb driving through crossing traffic
 
 ## Add a game
@@ -16,4 +17,4 @@ Small free games that run in the browser. No build step, no dependencies: each g
 2. Add a 1200 x 750 picture to `img/`.
 3. Copy one of the cards in the home page's `<main>` and change the link, picture and text.
 
-The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`). Sketchy uses Grandstander, under the same license (`fonts/OFL-grandstander.txt`). Short Fuse uses Sigmar One and Rubik, Sinking Feeling uses Bungee and Rubik, Sticky Fingers uses Limelight and Rubik, all under the same license.
+The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`). Sketchy uses Grandstander, under the same license (`fonts/OFL-grandstander.txt`). Short Fuse uses Sigmar One and Rubik, Sinking Feeling uses Bungee and Rubik, Sticky Fingers uses Limelight and Rubik, You, Obviously uses Rammetto One and Rubik, all under the same license.

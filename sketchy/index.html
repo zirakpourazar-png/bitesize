@@ -169,13 +169,14 @@ function skipper(id,key,G){ // someone who left, or who takes far too long, can 
   if(id===me||!G.ids.includes(me)||net.here(id)&&Date.now()-stepAt<60000) return null;
   return btn(L.skip(G.nm(id)),()=>{ mine.r.skip.push(key); push(); },'link');
 }
+const count=G=>G.R(me).vote||!G.ids.includes(me)?L.voted(G.ids.length-G.wait.length,G.ids.length):L.talk;
 function screen(G){
   if(G.ph==='draw'){ const my=G.on===me;
     return [topbar(G),banner(G),sheet(),el('div',{class:'turns'},G.ids.map(id=>el('span',{class:id===G.on?'now':''},dot(G.ink(id)),el('span',{class:'name',style:'all:unset'},G.nm(id))))),
       my&&ghost&&ghost.done?el('div',{class:'row'},btn(L.redo,()=>{ ghost=null; live={}; net.say({p:[],k:Date.now()}); render(); }),btn(L.ok,()=>{ mine.r.st[G.t]=ghost.p; ghost=null; push(); },'go')):el('p',{class:'say'},my?L.your:L.turn(G.nm(G.on))),skipper(G.on,'t'+G.t,G)]; }
   if(G.ph==='vote'){ const v=G.R(me).vote, inn=G.ids.includes(me);
     return [topbar(G),banner(G),sheet(),el('h2',{},L.vote),el('div',{class:'who'},G.ids.filter(id=>id!==me).map(id=>el('button',{class:v===id?'on':'',disabled:!inn,'aria-pressed':String(v===id),onclick:()=>{ beep(520); mine.r.vote=id; push(); }},dot(G.ink(id)),el('span',{class:'name'},G.nm(id))))),
-      el('p',{class:'say'},v||!inn?L.voted(G.ids.length-G.wait.length,G.ids.length):L.talk),G.wait.map(id=>skipper(id,'v'+id,G))]; }
+      el('p',{class:'say',id:'count'},count(G)),G.wait.map(id=>skipper(id,'v'+id,G))]; }
   if(G.ph==='guess'){ const S=G.S, my=S.f===me;
     if(!my) return [topbar(G),sheet(),el('div',{class:'mid'},el('h2',{},L.caught(G.nm(S.f))),el('p',{class:'say'},L.lastw(G.nm(S.f)))),skipper(S.f,'g',G)];
     const list=WORDS[S.c].list.map((_,i)=>i), pick=list.filter(i=>i!==S.w).sort((a,b)=>(a*5+S.rd*3+S.w)%14-(b*5+S.rd*3+S.w)%14).slice(0,7); pick.push(S.w); pick.sort((a,b)=>wordOf(S,a).localeCompare(wordOf(S,b)));
@@ -193,8 +194,9 @@ function render(){
   else { G=look(); if(ghost&&(G.on!==me||ghost.t!==G.t)) ghost=null; const ps=roster().map(d=>d.id+d.n).join();
     const step=G.ph+(G.t||'')+(G.S?G.S.rd+G.S.by:''); if(step!==stepKey){ stepKey=step; stepAt=Date.now(); if(G.on===me){ beep(660,880); try{ navigator.vibrate(60); }catch(e){} } else if(G.ph==='end') beep(...(G.caught&&!G.right?[523,659,784]:[523,440,349])); else if(G.ph==='vote') beep(440,554); }
     const late=G.ids?[G.on,...(G.wait||[])].filter(Boolean).map(id=>id!==me&&(!net.here(id)||Date.now()-stepAt>60000)).join():'';
-    key=[step,ps,net.up,lang,late,G.ph==='draw'?!!(ghost&&ghost.done):'',G.ph==='vote'?G.R(me).vote+'/'+G.wait.length:''].join('|'); parts=()=>G.ph==='lobby'?lobby():screen(G); }
+    key=[step,ps,net.up,lang,late,G.ph==='draw'?!!(ghost&&ghost.done):'',G.ph==='vote'?G.R(me).vote:''].join('|'); parts=()=>G.ph==='lobby'?lobby():screen(G); }
   if(key!==drawn){ const y=scrollY,same=drawn.split('|')[0]===key.split('|')[0]; drawn=key; document.documentElement.lang=lang; const a=$('app'); a.className=G&&G.ph!=='draw'&&G.ph!=='lobby'?'small':''; a.replaceChildren(...parts().flat().filter(Boolean)); scrollTo(0,same?y:0); hook(); }
+  const c=$('count'); if(c&&G&&G.ph==='vote') c.textContent=count(G); // in place, so that a tap in progress is never lost
   paint(G);
 }
 /* ---- Drawing ---- */

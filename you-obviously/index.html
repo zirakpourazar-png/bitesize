@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You, Obviously</title>
+<meta name="description" content="Who would die first in a zombie film? Everyone points at a friend in secret. An online party game for 3 to 8 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6fa8">
+<meta property="og:title" content="You, Obviously: who would do it?">
+<meta property="og:description" content="Who would die first in a zombie film? Everyone points at a friend in secret.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/you-obviously.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6fa8'/%3E%3Cpath d='M4 13h13q3 0 3 3v8q0 3-3 3H9q-5 0-5-5zM16 13h11q3 0 3 2.500t-3 2.500H16z' fill='%232b1040'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Rammetto;src:url(../fonts/rammetto-one-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rammetto;src:url(../fonts/rammetto-one-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#ff6fa8;--ink:#2b1040;--paper:#fff;--soft:#ffa9cb;--display:Rammetto,system-ui,sans-serif;--body:Rubik,system-ui,sans-serif}
+html:has(body.end),html:has(body.final){--bg:#ffd447}
+h1{font-size:clamp(38px,11.4vw,66px);line-height:1.08}h2{font-size:clamp(23px,6.7vw,34px);line-height:1.25}h3{font-size:19px;line-height:1.35}
+.hand svg{width:112px;transform-origin:0 60%;animation:pt 1.5s infinite}@keyframes pt{0%,60%,100%{transform:none}72%{transform:translateX(16px)}84%{transform:translateX(3px)}92%{transform:translateX(11px)}}
+.q{background:var(--ink);color:#fff;border-radius:24px;padding:24px 20px;min-height:150px;display:grid;place-items:center;text-align:center}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pick button{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 13px;font-size:19px;min-width:0}.pick button.on{background:var(--ink);color:#fff}
+.res{display:grid;gap:8px}.res>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 11px;background:#ffffffa6;border-radius:17px;padding:9px 13px;font-size:18px}.res>div.top{background:var(--ink);color:#fff;font-size:25px;font-family:var(--display);padding:15px 15px}.res .by{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.res .by i{width:19px;height:19px;border:2px solid #fff;animation:pop .35s backwards}@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.35)}}.res small{grid-column:1/-1;font:600 15px/1.3 var(--body);opacity:.85}
+.res em{font-style:normal}
+details{background:#ffffff59;border-radius:16px;padding:4px 14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}details form{display:grid;gap:8px;padding:2px 0 12px}details button{min-height:48px}
+@media (max-height:680px){.hand{display:none}.q{min-height:112px;padding:16px}.pick button{min-height:52px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* Ten questions a game, one start document each.
+   start: {n question number, q index into QS or a player's own text, tot points, crown:{id:[votes,q]}, used, fin after the last one}
+   r: {v: who you point at}    A player's document also keeps mine.own, the questions they wrote. */
+const QS=[
+['Who dies first in a zombie film?','Zombi filminde ilk kim ölür?'],['Who would accidentally join a cult?','Kim yanlışlıkla tarikata girer?'],['Who gets lost with the map open?','Harita açıkken kim kaybolur?'],['Who says “I’m on my way” from bed?','Yataktan “yoldayım” diyen kim?'],
+['Who would survive longest on a desert island?','Issız adada en uzun kim dayanır?'],['Who would laugh at a funeral?','Cenazede gülme krizine kim girer?'],['Who has the strangest search history?','En tuhaf arama geçmişi kimde?'],['Who would marry someone after two weeks?','İki haftada evlenecek olan kim?'],
+['Who would sell the rest of us for a million?','Bir milyona hepimizi satacak olan kim?'],['Who would become famous for something silly?','Saçma bir şeyle kim ünlü olur?'],['Who talks to their houseplants?','Çiçekleriyle konuşan kim?'],['Who would cry at an advert?','Reklama ağlayan kim?'],
+['Who would trip on their own wedding day?','Kendi düğününde kim düşer?'],['Who eats other people’s food from the fridge?','Dolaptan başkasının yemeğini kim yer?'],['Who would argue with a satnav?','Navigasyonla kim kavga eder?'],['Who would get fired on day one?','İlk günden kim kovulur?'],
+['Who would win a hot dog eating contest?','Lahmacun yeme yarışını kim kazanır?'],['Who would adopt ten cats?','Kim on kedi sahiplenir?'],['Who would haunt us just for fun?','Hayalet olsa bizi kim eğlencesine korkutur?'],['Who takes the longest to answer a message?','Mesaja en geç kim döner?'],
+['Who would send a message to the wrong person?','Mesajı yanlış kişiye kim atar?'],['Who would be the worst flatmate?','En kötü ev arkadaşı kim olur?'],['Who would be the best parent?','En iyi anne baba kim olur?'],['Who would become a millionaire and tell nobody?','Milyoner olup kimseye söylemeyen kim olur?'],
+['Who would spend it all in a week?','Bütün parayı bir haftada kim bitirir?'],['Who would talk to the villain and make friends?','Filmdeki kötü adamla kim arkadaş olur?'],['Who starts a diet every Monday?','Her pazartesi diyete kim başlar?'],['Who would lose a staring contest in two seconds?','Göz kırpmama yarışını iki saniyede kim kaybeder?'],
+['Who would be a terrible spy?','Kimden hiç casus olmaz?'],['Who can’t keep a secret?','Sır tutamayan kim?'],['Who knows everybody’s business?','Herkesin dedikodusunu kim bilir?'],['Who would call the waiter “mum”?','Garsona yanlışlıkla “anne” diyen kim olur?'],
+['Who would fall asleep at a concert?','Konserde kim uyuyakalır?'],['Who would dance first at a wedding?','Düğünde piste ilk kim çıkar?'],['Who would read the ending first?','Dizinin sonunu önceden kim okur?'],['Who would take 200 photos of lunch?','Yemeğin 200 fotoğrafını kim çeker?'],
+['Who would be a good president?','Kimden iyi başkan olur?'],['Who would be a dictator by Friday?','Cumaya kadar kim diktatör olur?'],['Who would jump out of a plane first?','Uçaktan ilk kim atlar?'],['Who would scream loudest at a spider?','Örümcek görünce en çok kim bağırır?'],
+['Who would befriend an alien?','Uzaylıyla kim arkadaş olur?'],['Who would press the red button?','“Basma” yazan düğmeye kim basar?'],['Who would forget their own birthday?','Kendi doğum gününü kim unutur?'],['Who would come to the party just for the food?','Partiye sırf yemek için kim gelir?'],
+['Who gives advice but never takes it?','Akıl verip kendi tutmayan kim?'],['Who would move abroad without telling us?','Haber vermeden yurt dışına kim taşınır?'],['Who would open a café and drink all the coffee?','Kafe açıp kahveleri kendi içen kim olur?'],['Who would write a book about us?','Bizim hakkımızda kim kitap yazar?'],
+['Who would win a fight with a goose?','Kazla kavgayı kim kazanır?'],['Who would lose a fight with a goose?','Kazla kavgayı kim kaybeder?'],['Who would get us thrown out of a hotel?','Bizi otelden kim kovdurur?'],['Who would talk us out of trouble?','Başımız derde girince bizi kim kurtarır?'],
+['Who would be the first to text their ex?','Eski sevgilisine ilk kim yazar?'],['Who thinks every song is about them?','Her şarkıyı üstüne alınan kim?'],['Who laughs at their own jokes?','Kendi şakasına en çok kim güler?'],['Who would live to a hundred?','Yüz yaşını kim görür?'],
+['Who would cheat at a board game?','Kutu oyununda kim hile yapar?'],['Who would google their own symptoms at 3 am?','Gece üçte belirtilerini internette kim arar?'],['Who would survive a week without a phone?','Telefonsuz bir hafta kim dayanır?'],['Who would be a robot in disguise?','Aslında robot olan kim olabilir?']
+];
+const LAST=10, HAND='<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M6 44h78q16 0 16 16v36q0 18-18 18H40Q6 114 6 80z" fill="#fff" stroke="#2b1040" stroke-width="7" stroke-linejoin="round"/><path d="M58 44h78q16 0 16 13t-16 13H72" fill="#fff" stroke="#2b1040" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 72h24M74 92h24" stroke="#2b1040" stroke-width="7" stroke-linecap="round"/><path d="M58 44q-4-28 14-32 14 0 8 18l-4 14" fill="#fff" stroke="#2b1040" stroke-width="7" stroke-linejoin="round"/></svg>';
+const ask_=q=>typeof q==='number'?(QS[q]||QS[0])[lang==='tr'?1:0]:String(q).slice(0,90);
+const GAME={game:'youobv',title:'You, Obviously',min:3,max:8,every:400,inks:['#2f6bff','#e8322f','#12995a','#a03be0','#f07800','#00a0b4','#c2277d','#7a5230'],
+ text:{en:{pitch:'Who would do it?',how:['A question appears. Point at a friend in secret, or at yourself.','Pick the same person as most of the group: 1 point.','Everybody picked you, and you did too? 2 points for knowing yourself.'],
+   q:n=>`Question ${n} of ${LAST}`,all:(a,b)=>`${a} of ${b} have pointed`,tap:'Tap a name',me:'Me',skip:n=>`Skip ${n}`,votes:n=>n===1?'1 vote':`${n} votes`,obv:n=>`${n}, obviously!`,obvme:'You, obviously!',tie:'You can’t agree!',got:'You read the room: +1',self:'You know yourself: +2',no:'No point this time',next:'Next question',res:'See the results',wait:n=>`${n} opens the next question`,
+   final:'The verdict',win:n=>`${n} knows you all best`,winme:'You know them all best',pts:n=>n===1?'1 point':`${n} points`,never:'Suspiciously innocent',own:'Write your own question',ph:'Who would…?',add:'Add it',added:'Added. Nobody sees it until it comes up.',own_n:n=>n===1?'1 question of your own is in':`${n} questions of your own are in`},
+  tr:{pitch:'Bunu kim yapar?',how:['Bir soru çıkar. Gizlice bir arkadaşını seç, istersen kendini.','Çoğunlukla aynı kişiyi seçersen 1 puan.','Herkes seni seçti, sen de mi? Kendini bildiğin için 2 puan.'],
+   q:n=>`Soru ${n}/${LAST}`,all:(a,b)=>`${b} kişiden ${a} kişi seçti`,tap:'Bir isme dokun',me:'Ben',skip:n=>`Atla: ${n}`,votes:n=>`${n} oy`,obv:n=>`Tabii ki ${n}!`,obvme:'Tabii ki sen!',tie:'Anlaşamadınız!',got:'Çoğunluğu tutturdun: +1',self:'Kendini biliyorsun: +2',no:'Bu sefer puan yok',next:'Sıradaki soru',res:'Sonuçları gör',wait:n=>`Sıradaki soruyu ${n} açacak`,
+   final:'Karar açıklandı',win:n=>`Sizi en iyi ${n} tanıyor`,winme:'Herkesi en iyi sen tanıyorsun',pts:n=>`${n} puan`,never:'Şüpheli derecede masum',own:'Kendi sorunu yaz',ph:'… kim yapar?',add:'Ekle',added:'Eklendi. Sırası gelene kadar kimse görmez.',own_n:n=>`${n} sorun oyunda`}},
+ art:()=>el('div',{class:'hand',html:HAND}),
+ lobbyExtra(){ const n=(mine.own||[]).length, i=el('input',{maxlength:'90',placeholder:L.ph,'aria-label':L.own,enterkeyhint:'done',oninput:()=>{ draft=i.value; }}); i.value=draft; if(draft) setTimeout(()=>i.isConnected&&i.focus(),0); return el('details',{open:!!draft},el('summary',{},n?L.own_n(n):L.own),el('form',{onsubmit:e=>{ e.preventDefault(); const t=i.value.trim(); if(t.length<4) return; mine.own=[...(mine.own||[]),t].slice(-5); i.value=draft=''; e.target.parentNode.firstChild.textContent=L.own_n(mine.own.length); push(); beep(660,880); toast(L.added); }},i,el('button',{type:'submit'},L.add))); },
+ fresh:()=>({v:null}),
+ deal(ps,S,G){
+  if(S&&!S.fin&&S.n===LAST) return {fin:true,n:LAST+1,q:S.q,ps:S.ps,tot:G.tot,crown:G.crown,used:S.used};
+  const on=S&&!S.fin, used=S?S.used:[], own=[...net.docs.values()].flatMap(d=>Array.isArray(d.own)?d.own:[]).filter(t=>typeof t==='string'&&!used.includes(t)); let q;
+  if(own.length&&rand(100)<45) q=own[rand(own.length)]; else { let left=QS.map((_,i)=>i).filter(i=>!used.includes(i)); if(!left.length) left=QS.map((_,i)=>i); q=left[rand(left.length)]; }
+  return {n:on?S.n+1:1,q,tot:on?G.tot:{},crown:on?G.crown:{},used:[...used,q].slice(-75)};
+ },
+ look(S,c){
+  if(S.fin) return {ph:'final',tot:S.tot,crown:S.crown}; const off=i=>c.skip.has('v'+i), wait=c.ids.filter(i=>!off(i)&&!c.R(i).v); if(wait.length) return {ph:'vote',wait};
+  const by=Object.fromEntries(c.ids.map(i=>[i,[]])); for(const i of c.ids){ const v=c.R(i).v; if(!off(i)&&by[v]) by[v].push(i); } const top=Math.max(...c.ids.map(i=>by[i].length)), tops=top?c.ids.filter(i=>by[i].length===top):[];
+  const add={},tot=Object.assign({},S.tot),crown=Object.assign({},S.crown); for(const i of c.ids){ const v=off(i)?null:c.R(i).v; add[i]=tops.length===1&&v===tops[0]?(v===i?2:1):0; tot[i]=(tot[i]||0)+add[i]; if(by[i].length&&(!crown[i]||by[i].length>=crown[i][0])) crown[i]=[by[i].length,S.q]; }
+  return {ph:'end',by,tops,add,tot,crown};
+ },
+ step:G=>G.ph, key:G=>G.ph==='vote'?[G.R(me).v,net.up,G.wait.filter(i=>late(i))].join():[roster().map(d=>d.id),lang,net.up].join(),
+ loop(G){ const c=$('count'); if(c&&G.ph==='vote') c.textContent=count(G); }, // in place, so that a tap in progress is never lost
+ onStep(G){ if(G.ph==='vote') beep(494,659); else if(G.ph==='end'){ [0,1,2,3,4].forEach(i=>tone(180+i*20,i*.09,.09,.2,'square')); setTimeout(()=>beep(...(G.tops.length===1?[659,880,1109]:[392,330])),560); if(G.tops.length===1&&G.tops[0]===me) buzz([80,50,160]); } else beep(523,659,784,1047); },
+ screen(G){
+  const S=G.S, inn=G.ids.includes(me), nm=i=>i===me?L.me:G.nm(i);
+  if(G.ph==='vote'){ const v=G.R(me).v; return [topbar(L.q(S.n)),el('div',{class:'mid'},el('div',{class:'q'},el('h2',{},ask_(S.q))),inn?el('div',{class:'pick'},G.ids.map(i=>el('button',{class:v===i?'on':'','aria-pressed':String(v===i),onclick:()=>{ mine.r.v=i; beep(520); push(); }},dot(G.ink(i)),el('span',{class:'name'},nm(i))))):null,el('p',{class:'say',id:'count'},count(G)),inn?G.wait.filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ mine.r.skip.push('v'+i); push(); },'link')):null)]; }
+  if(G.ph==='end'){ const one=G.tops.length===1?G.tops[0]:null, rows=[...G.ids].filter(i=>G.by[i].length).sort((a,b)=>G.by[b].length-G.by[a].length); let k=0;
+    return [topbar(L.q(S.n)),el('div',{class:'mid'},el('h3',{style:'text-align:center'},ask_(S.q)),el('h2',{style:'text-align:center'},one?one===me?L.obvme:L.obv(G.nm(one)):L.tie),el('div',{class:'res'},rows.map(i=>el('div',{class:i===one?'top':''},dot(G.ink(i)),el('span',{class:'name'},nm(i)),el('span',{class:'by',role:'img','aria-label':G.by[i].map(G.nm).join(', ')},G.by[i].map(j=>el('i',{class:'dot',title:G.nm(j),style:`background:${G.ink(j)};animation-delay:${.12*k++}s`})))))),inn?el('p',{class:'say'},G.add[me]===2?L.self:G.add[me]?L.got:L.no):null,on_(S.n===LAST?L.res:L.next))]; }
+  const rank=[...G.ids].sort((a,b)=>(G.tot[b]||0)-(G.tot[a]||0)), first=G.tot[rank[0]]>(G.tot[rank[1]]||0)?rank[0]:null;
+  return [topbar(),el('div',{class:'mid'},el('div',{},el('h2',{},L.final),first?el('h3',{style:'margin-top:6px'},first===me?L.winme:L.win(G.nm(first))):null),el('div',{class:'res'},rank.map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},nm(i)),el('em',{},L.pts(G.tot[i]||0)),el('small',{},G.crown[i]?`${ask_(G.crown[i][1])} ${L.votes(G.crown[i][0])}`:L.never)))),startOr(L.again))];
+ }};
+const count=G=>!G.ids.includes(me)?L.watch:G.R(me).v?L.all(G.ids.length-G.wait.length,G.ids.length):L.tap;
+let draft=''; // a question being typed survives somebody else joining
+const late=i=>!net.here(i)||Date.now()-stepAt>40000;
+const on_=t=>{ const b=boss(); return roster().length<GAME.min?startOr(t):b.id===me?btn(t,begin,'go'):el('p',{class:'say'},L.wait(b.n)); };
+Party(GAME);
+</script>
+</body>
+</html>
