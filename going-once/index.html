@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Going Once</title>
+<meta name="description" content="Secret bids on ridiculous things. One of you knows what they’re really worth. An online party game for 3 to 8 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d4a3a">
+<meta property="og:title" content="Going Once: one of you knows the price">
+<meta property="og:description" content="Secret bids on ridiculous things. One of you knows what they’re really worth.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/going-once.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d4a3a'/%3E%3Cg transform='rotate(-35 16 14)'%3E%3Crect x='7' y='7' width='18' height='9' rx='2' fill='%23ffd166'/%3E%3Crect x='14.500' y='16' width='3.500' height='13' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Abril;src:url(../fonts/abril-fatface-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Abril;src:url(../fonts/abril-fatface-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#0d4a3a;--ink:#fff;--onink:#0d2b22;--paper:#1c6350;--gold:#ffd166;--bad:#ff7a6b;--focus:#ffd166;--display:Abril,Georgia,serif;--body:Rubik,system-ui,sans-serif}
+input::placeholder{color:#cfe8de;opacity:1}button.go{background:var(--gold);color:#0d2b22}
+h1{font-size:clamp(76px,24vw,132px);line-height:.86}h2{font-size:clamp(32px,9vw,46px)}
+.art svg{width:min(100%,260px)}.top{white-space:nowrap}.top button,.top a{font-size:16px}
+.lot{background:#fff;color:#0d2b22;border-radius:22px;padding:14px 16px 18px;text-align:center;display:grid;justify-items:center;gap:6px}.lot svg{height:min(21vh,150px)}.lot h2{font-size:clamp(28px,8vw,40px)}
+.info{width:100%;background:var(--paper);min-height:86px;text-align:left;display:grid;gap:3px;align-content:center;padding:11px 16px;font-size:17px;line-height:1.35}.info b{font:400 25px/1.1 var(--display);color:var(--gold)}
+.bidr{display:grid;grid-template-columns:62px 1fr 62px;gap:10px;align-items:center;text-align:center}.bidr button{padding:0;font-size:25px;min-height:62px}.bidr b{font:400 66px/1 var(--display);color:var(--gold)}
+input[type=range]{width:100%;height:46px;accent-color:var(--gold);touch-action:none}
+#time{height:9px;border-radius:5px;background:var(--paper);overflow:hidden}#time i{display:block;height:100%;background:var(--gold);transform-origin:left}
+.tag{background:var(--gold);color:#0d2b22;border-radius:16px;padding:12px 18px;text-align:center;font-size:18px;animation:flip .5s 1.6s both}.tag b{display:block;font:400 62px/1 var(--display)}.tag.bad{background:var(--bad)}@keyframes flip{from{transform:rotateX(90deg);opacity:0}}
+.late{animation:show .4s 2.2s both}@keyframes show{from{opacity:0}}.still .tag,.still .late{animation:none}
+.rows{display:grid;gap:7px}.rows div{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;background:var(--paper);border-radius:14px;padding:9px 14px;font-size:18px}.rows div.w{background:#fff;color:#0d2b22}.rows em{font-style:normal}.rows b{font:400 25px/1 var(--display)}
+.deal{background:var(--paper);border-radius:16px;padding:12px 16px;font-size:17px}.deal b{display:block;font:400 25px/1.15 var(--display);color:var(--gold)}
+@media (max-height:780px){.art svg{width:180px}}@media (max-height:680px){.art svg{width:130px}#app{gap:9px}.lot svg{height:84px}.lot{padding:9px 12px 12px}.info{min-height:72px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* One start document per lot: {n, last, it: item, val, ins: who knows, who:[order of insiders], rum:{id:[kind,x]}, cash, used, log:[[item,winner,price,val]], fin}
+   r: {b: my secret bid, 0 to pass}. The value is turned into cash at once, so cash is the only score. */
+const ITEMS=`A captain’s spare teeth|Kaptanın yedek dişleri
+Left shoe of a famous goalkeeper|Meşhur bir kalecinin sol ayakkabısı
+A jar of air from the Moon|Ay’dan getirilmiş bir kavanoz hava
+A haunted hair dryer|Perili saç kurutma makinesi
+The world’s smallest sofa|Dünyanın en küçük koltuğu
+A parrot that knows one swear word|Tek küfür bilen papağan
+A signed potato|İmzalı patates
+Half a treasure map|Yarım hazine haritası
+Grandma’s secret börek recipe|Babaannenin gizli börek tarifi
+An umbrella with a hole in it|Ortası delik şemsiye
+A pirate’s gym membership|Korsanın spor salonu üyeliği
+The last biscuit from the Titanic|Titanik’ten kalan son bisküvi
+A cursed tea glass|Lanetli çay bardağı
+A golden toilet brush|Altın tuvalet fırçası
+A robot that only sighs|Sadece iç çeken robot
+Dracula’s sun cream|Drakula’nın güneş kremi
+A bag of mixed keys|Bir torba karışık anahtar
+A trumpet full of cement|İçi beton dolu trompet
+The remote control everybody lost|Herkesin kaybettiği o kumanda
+A painting nobody understands|Kimsenin anlamadığı tablo
+A pigeon with a diploma|Diplomalı güvercin
+A mammoth’s toenail|Mamut tırnağı
+A pre-chewed lucky chewing gum|Çiğnenmiş uğurlu sakız
+A bald man’s comb|Kel adamın tarağı
+A clock that is always late|Hep geç kalan saat
+A sock without a pair, from a king|Kralın tek kalmış çorabı
+A wig that once won a prize|Ödüllü peruk
+A bottle with somebody’s wish in it|İçinde birinin dileği olan şişe
+A chair that has seen things|Çok şey görmüş sandalye
+A dragon’s dentist bill|Ejderhanın dişçi faturası
+A snow globe with real snow|Gerçek karlı kar küresi
+The first draft of the alphabet|Alfabenin ilk taslağı
+A very old kebab|Çok eski bir kebap
+Napoleon’s step stool|Napolyon’un taburesi
+A cat’s apology letter|Bir kedinin özür mektubu
+A lamp with a retired genie|Emekli cinli lamba
+A box marked “don’t open”|Üstünde “açma” yazan kutu
+A moustache in a frame|Çerçeveli bıyık
+A submarine door with a cat flap|Kedi kapılı denizaltı kapısı
+Somebody’s ex’s guitar|Birinin eskisinin gitarı
+A cheese older than all of you|Hepinizden yaşlı peynir
+An invisible statue|Görünmez heykel
+A suitcase that ticks|Tık tık eden bavul
+A spoon bent by a magician|Sihirbazın büktüğü kaşık
+A bus ticket to 1987|1987’ye otobüs bileti
+A trophy for second worst dancer|En kötü ikinci dansçı kupası
+A penguin’s passport|Penguen pasaportu
+A map of your neighbour’s garden|Komşunun bahçesinin haritası`.split('\n').map(l=>l.split('|'));
+const TIME=50000, START=100, li=()=>lang==='tr'?1:0, item=i=>(ITEMS[i]||ITEMS[0])[li()];
+const ART='<svg viewBox="0 0 260 170" aria-hidden="true"><g transform="rotate(-28 150 70)"><rect x="84" y="24" width="120" height="58" rx="9" fill="#ffd166"/><rect x="74" y="18" width="20" height="70" rx="7" fill="#fff"/><rect x="194" y="18" width="20" height="70" rx="7" fill="#fff"/><rect x="134" y="82" width="20" height="92" rx="8" fill="#fff"/></g><rect x="14" y="138" width="116" height="22" rx="8" fill="#ffd166"/><path d="M58 120L44 98M78 116l2-26M38 126l-24-10" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>';
+// The thing itself stays under a cloth. Its shape and colour come from its number
+function cloth(i){ const r=seeded('cloth'+i), c=['#c8374a','#5b3fb0','#1f6fc4','#d9822b','#24865c'][r(5)], h=22+r(40), w=36+r(26), k=r(3); const top=k===0?`Q100 ${h-14} ${100+w} ${h+26}`:k===1?`L${100-w/2} ${h} L${100+w/2} ${h} L${100+w} ${h+26}`:`Q${100-w/2} ${h+6} 100 ${h} T${100+w} ${h+26}`;
+ return `<svg viewBox="0 0 200 170" aria-hidden="true"><rect x="42" y="136" width="116" height="30" rx="4" fill="#0d2b22"/><path d="M${100-w} ${h+26} ${top} L${112+w} 140 Q${96+w} 128 ${88+w} 140 Q100 126 ${112-w} 140 Q${104-w} 128 ${88-w} 140z" fill="${c}"/><path d="M${100-w*.5} ${h+40}Q${96-w*.5} 100 ${100-w*.6} 126M${100+w*.4} ${h+36}Q${106+w*.4} 96 ${100+w*.5} 128M100 ${h+34}V118" stroke="#0003" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`; }
+const rumour=r=>L.rum[r[0]](r[1]), signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+let open_=false, my=0;
+const GAME={game:'auction',title:'Going Once',min:3,max:8,every:200,inks:['#5aa9ff','#ff7a5c','#4fd08a','#c58bff','#ffb52e','#3fc9c9','#ff8fc0','#b8c4cf'],
+ text:{en:{pitch:'One of you knows the price.',how:['Everybody starts with 100 coins. Each lot is worth something, and nobody knows what. Except one of you.','Talk, brag, lie. Then bid in secret.','The highest bid pays and gets the real value. A tie and nobody gets it. Some things are cursed!'],
+   lot:(a,b)=>`Lot ${a} of ${b}`,see:'Tap for your secret tip',hide:'Tap to hide',know:v=>`It’s worth ${v}`,knowh:'Only you know this. Keep it quiet, or lie about it.',heard:'You heard a rumour',rumh:'It could be true. It could be nonsense.',rum:{over:x=>`“Worth more than ${x}.”`,under:x=>`“Worth less than ${x}.”`,bad:()=>'“It’s cursed, don’t touch it.”',good:()=>'“It’s a real treasure.”'},
+   bid:n=>n?`Bid ${n}`:'I’ll pass',have:n=>`You have ${n}`,sent:n=>n?`Your secret bid: ${n}`:'You’re passing this one',dec:(a,b)=>`${a} of ${b} have decided`,skip:n=>`Skip ${n}`,
+   sold:(n,p)=>`Sold to ${n} for ${p}`,tie:p=>`A tie at ${p}. Nobody gets it!`,none:'Nobody wanted it',worth:'Real value',cursed:'Cursed! It costs you',was:n=>`${n} knew all along`,next:'Next lot',res:'Who’s the richest?',win:n=>`${n} is the richest!`,draw:'A tie at the top!',best:'Deal of the night',worst:'Robbery of the night',line:(n,p,v)=>`${n} paid ${p}, it was worth ${v}`,pass:'pass'},
+  tr:{pitch:'Fiyatı biriniz biliyor.',how:['Herkes 100 altınla başlar. Her eşyanın bir değeri var ama kimse bilmiyor. Biriniz hariç.','Konuşun, atıp tutun, yalan söyleyin. Sonra gizlice teklif verin.','En yüksek teklif öder ve gerçek değeri alır. Berabere kalırsa kimse alamaz. Bazı eşyalar lanetli!'],
+   lot:(a,b)=>`Eşya ${a}/${b}`,see:'Gizli bilgin için dokun',hide:'Gizlemek için dokun',know:v=>`Gerçek değeri ${v}`,knowh:'Bunu sadece sen biliyorsun. Belli etme, istersen yalan söyle.',heard:'Kulağına bir dedikodu geldi',rumh:'Doğru da olabilir, palavra da.',rum:{over:x=>`“${x} altından fazla eder.”`,under:x=>`“${x} altın bile etmez.”`,bad:()=>'“Lanetli o, elini sürme.”',good:()=>'“Tam bir hazine.”'},
+   bid:n=>n?`${n} teklif et`:'Pas geç',have:n=>`Paran: ${n}`,sent:n=>n?`Gizli teklifin: ${n}`:'Bu eşyada pas geçtin',dec:(a,b)=>`Karar verenler: ${a}/${b}`,skip:n=>`Atla: ${n}`,
+   sold:(n,p)=>`${n} aldı: ${p} altın`,tie:p=>`${p} altında berabere. Kimse alamadı!`,none:'Kimse istemedi',worth:'Gerçek değeri',cursed:'Lanetliymiş! Götürdüğü',was:n=>`Fiyatı bilen: ${n}`,next:'Sıradaki eşya',res:'En zengin kim?',win:n=>`En zengin: ${n}!`,draw:'Zirvede beraberlik!',best:'Gecenin kelepiri',worst:'Gecenin kazığı',line:(n,p,v)=>`${n}, ${p} verdi, değeri ${v}`,pass:'pas'}},
+ art:()=>el('div',{class:'art',html:ART}),
+ fresh:()=>({}),
+ deal(ps,S,G){
+  if(S&&!S.fin&&G.ph!=='sold') return null; const ids=ps.map(p=>p[0]); if(S&&!S.fin&&S.n>=S.last) return {fin:1,n:S.n+1,last:S.last,cash:G.cash,used:S.used,log:G.log,who:S.who};
+  const on=S&&!S.fin, n=on?S.n+1:1, last=on?S.last:ids.length<4?9:ids.length<6?2*ids.length:ids.length, who=on?S.who:mix(ids,rand), used=S?S.used:[]; let ins=who[(n-1)%who.length]; if(!ids.includes(ins)) ins=ids[rand(ids.length)];
+  const free=ITEMS.map((_,i)=>i).filter(i=>!used.includes(i)), it=free[rand(free.length)], d=rand(100), val=d<17?-10-5*rand(6):d<65?5+rand(36):45+rand(56), rum={}; for(const i of ids) if(i!==ins){ const good=rand(2), x=10*(1+rand(6)); rum[i]=rand(4)?[good?(val>x?'over':'under'):(val>x?'under':'over'),x]:[good?(val<0?'bad':'good'):(val<0?'good':'bad')]; }
+  const cash={}; for(const i of ids) cash[i]=on&&S.cash[i]!==undefined?G.cash[i]:START; return {n,last,it,val,ins,who,rum,cash,used:[...used,it].slice(-34),log:on?G.log:[]};
+ },
+ look(S,c){
+  if(S.fin) return {ph:'final',cash:S.cash,log:S.log}; const b=i=>c.R(i).b!==undefined?Math.max(0,Math.min(S.cash[i],c.R(i).b)):c.skip.has(i)?0:undefined, wait=c.ids.filter(i=>b(i)===undefined); if(wait.length) return {ph:'bid',wait,cash:S.cash};
+  const top=Math.max(...c.ids.map(b)), best=c.ids.filter(i=>b(i)===top), win=top>0&&best.length===1?best[0]:null, cash=Object.assign({},S.cash); if(win) cash[win]=Math.max(0,cash[win]-top+S.val); return {ph:'sold',b,top,win,cash,wait:[],log:win?[...S.log,[S.it,c.nm(win),top,S.val]]:S.log};
+ },
+ step:G=>G.ph, key:G=>G.ph==='bid'?[open_,G.R(me).b,net.up,G.wait.filter(late)].join():[roster().map(d=>d.id),lang,net.up].join(),
+ onStep(G){ open_=false; if(G.ph==='bid'){ my=0; if(!mine.r.t0){ mine.r.t0=Date.now(); save(); } beep(392,523,659); } else if(G.ph==='sold'){ [0,.28,.56].forEach(t=>tone(170,t,.14,.45,'square',80)); buzz([50,200,50,200,120]); if(G.win) (G.S.val>=G.top?[659,784,1047]:[220,196,147]).forEach((h,i)=>tone(h,1.7+i*.12,.2,.2)); } else beep(523,659,784,1047); },
+ loop(G){ if(G.ph!=='bid') return; const left=TIME-(Date.now()-(mine.r.t0||stepAt)), b=$('tl'), c=$('count'), n=G.ids.length; if(b) b.style.transform=`scaleX(${Math.max(0,left/TIME)})`; if(c) c.textContent=L.dec(n-G.wait.length,n); if(left<=0&&G.wait.includes(me)){ mine.r.b=my; push(); } },
+ screen(G){
+  const S=G.S, bar=topbar(S.fin?'':L.lot(S.n,S.last)); if(!G.ids.includes(me)&&G.ph==='bid') return [bar,el('div',{class:'mid'},el('div',{class:'art',html:ART}),el('h2',{},L.watch))];
+  const rows=(ids,mid,w)=>el('div',{class:'rows'},ids.map(i=>el('div',{class:i===w?'w':''},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em',{},mid?mid(i):''),el('b',{},G.cash[i]??0))));
+  if(G.ph==='bid'){
+   const cash=S.cash[me], did=mine.r.b!==undefined, inside=S.ins===me, sl=el('input',{type:'range',min:0,max:cash,step:1,value:my,'aria-label':L.bid(1)}), out=el('b',{},my), go=el('button',{class:'go',onclick:()=>{ mine.r.b=my; tone(523,0,.1,.2); push(); }},L.bid(my)), set=v=>{ my=Math.max(0,Math.min(cash,v)); sl.value=my; out.textContent=my; go.textContent=L.bid(my); }; sl.oninput=()=>{ set(+sl.value); tone(200+my*4,0,.03,.05,'square'); };
+   return [bar,el('div',{class:'lot',html:cloth(S.it)}),el('button',{class:'info',onclick:()=>{ open_=!open_; tone(open_?440:300,0,.07,.15); render(); }},open_?[el('b',{},inside?L.know(S.val):L.heard),el('span',{},inside?L.knowh:rumour(S.rum[me])+' '+L.rumh)]:[el('b',{},L.see)]),el('div',{id:'time'},el('i',{id:'tl'})),
+    did?el('div',{class:'mid'},el('h2',{style:'text-align:center'},L.sent(mine.r.b))):[el('div',{class:'bidr'},el('button',{'aria-label':'-5',onclick:()=>set(my-5)},'−5'),out,el('button',{'aria-label':'+5',onclick:()=>set(my+5)},'+5')),sl,el('p',{class:'say',style:'font-size:17px'},L.have(cash)),go],el('p',{class:'say',id:'count',style:'font-size:17px'}),G.wait.filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ mine.r.skip.push(i); push(); },'link'))].flat().map((x,i)=>{ if(i===1) x.append(el('h2',{},item(S.it))); return x; });
+  }
+  if(G.ph==='sold'){ const lot=el('div',{class:'lot',html:cloth(S.it)}); lot.append(el('h2',{},item(S.it))); const still=Date.now()-stepAt>2600, o=[...G.ids].sort((a,b)=>G.b(b)-G.b(a));
+   return [bar,el('div',{class:'mid'+(still?' still':''),style:'justify-content:flex-start;gap:12px'},lot,el('h2',{style:'text-align:center'},G.win?L.sold(G.nm(G.win),G.top):G.top?L.tie(G.top):L.none),el('div',{class:'tag'+(S.val<0?' bad':'')},S.val<0?L.cursed:L.worth,el('b',{},Math.abs(S.val))),el('div',{class:'late col'},rows(o,i=>G.b(i)||L.pass,G.win),el('p',{class:'say'},L.was(G.nm(S.ins))),startOr(S.n>=S.last?L.res:L.next)))]; }
+  const o=[...G.ids].sort((a,b)=>(G.cash[b]||0)-(G.cash[a]||0)), tops=o.filter(i=>G.cash[i]===G.cash[o[0]]), l=[...G.log].sort((a,b)=>(b[3]-b[2])-(a[3]-a[2])), d=(t,x)=>el('div',{class:'deal'},t,el('b',{},item(x[0])),L.line(x[1],x[2],signed(x[3]).replace('+','')));
+  return [bar,el('div',{class:'mid'},el('h2',{style:'font-size:clamp(40px,12vw,60px)'},tops.length>1?L.draw:L.win(G.nm(o[0]))),rows(o,null,tops.length>1?null:o[0]),l.length&&l[0][3]>l[0][2]?d(L.best,l[0]):null,l.length&&l[l.length-1][3]<l[l.length-1][2]?d(L.worst,l[l.length-1]):null,startOr(L.again))];
+ }};
+const late=i=>!net.here(i)||Date.now()-stepAt>65000;
+Party(GAME);
+</script>
+</body>
+</html>

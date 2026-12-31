@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guilty!</title>
+<meta name="description" content="A silly crime, a prosecutor, a lawyer and evidence that makes no sense. An online party game for 3 to 9 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b9a2ff">
+<meta property="og:title" content="Guilty! The court is in session">
+<meta property="og:description" content="A silly crime, a prosecutor, a lawyer and evidence that makes no sense.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/guilty.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b9a2ff'/%3E%3Cpath d='M16 5v21M7 10h18M9 27h14' stroke='%231f1140' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M2.500 19h9L7 11zM20.500 19h9L25 11z' fill='%23fff' stroke='%231f1140' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Alfa;src:url(../fonts/alfa-slab-one-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Alfa;src:url(../fonts/alfa-slab-one-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#b9a2ff;--ink:#1f1140;--onink:#fff;--paper:#fff;--red:#d42a3c;--ok:#0d7a4c;--focus:#d42a3c;--display:Alfa,Georgia,serif;--body:Rubik,system-ui,sans-serif}
+html:has(body.pros){--bg:#ff9d8a}html:has(body.defence){--bg:#9fe0b4}html:has(body.wit){--bg:#ffd76a}
+html,body{overflow-x:clip}
+h1{font-size:clamp(64px,20.5vw,112px)}h2{font-size:clamp(29px,8.4vw,42px);line-height:1.1}h3{font-size:22px}
+.art svg{width:min(100%,250px)}.top{white-space:nowrap}.top button,.top a{font-size:16px}
+.crime{background:var(--ink);color:#fff;border-radius:20px;padding:14px 18px;font-size:16px;text-align:center}.crime b{display:block;font:400 clamp(21px,6vw,28px)/1.18 var(--display);margin-top:4px}
+.cast{display:grid;gap:6px}.cast div{display:flex;align-items:center;gap:11px;background:#ffffffb0;border-radius:13px;padding:7px 13px;font-size:17px}.cast em{margin-left:auto;font-style:normal;font-size:15px}
+#clock{font:400 clamp(50px,15vw,70px)/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}#clock.low{color:var(--red)}
+.exh{background:#fff;border-radius:10px;padding:16px;text-align:center;transform:rotate(-1.5deg);box-shadow:0 7px 0 #0002;font-size:15px;animation:drop .3s}.exh b{display:block;font:400 clamp(23px,7vw,32px)/1.15 var(--display);margin-top:3px}@keyframes drop{from{transform:rotate(9deg) scale(1.5);opacity:0}}
+.hand{display:grid;gap:8px}.hand button{text-align:left;font-size:17px;line-height:1.2;min-height:56px}.hand button:disabled{text-decoration:line-through}
+.obj{background:var(--red);color:#fff;font:400 27px/1 var(--display);min-height:74px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.judge button{min-height:130px;color:#fff;font:400 24px/1.1 var(--display);padding:6px}
+#shout{position:fixed;inset:0;display:grid;place-items:center;background:#d42a3ce8;color:#fff;z-index:8;text-align:center;pointer-events:none;animation:sh 1.5s forwards}#shout b{font:400 clamp(58px,19vw,130px)/1 var(--display);transform:rotate(-8deg);display:block}#shout span{font-size:21px}@keyframes sh{0%{opacity:0;transform:scale(2)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.fly{position:fixed;bottom:90px;font:400 24px/1 var(--display);pointer-events:none;z-index:7;animation:fly 1.8s forwards;color:var(--ink);background:#fff;border-radius:12px;padding:7px 12px}@keyframes fly{to{transform:translateY(-55vh) rotate(12deg);opacity:0}}
+.stamp{align-self:center;border:9px solid;border-radius:18px;padding:12px 22px;font:400 clamp(44px,14vw,76px)/1.05 var(--display);transform:rotate(-6deg);animation:st .35s}@keyframes st{from{transform:rotate(12deg) scale(2.4);opacity:0}}
+.rows{display:grid;gap:6px}.rows div{display:grid;grid-template-columns:auto 1fr auto auto;gap:11px;align-items:center;background:#ffffffb8;border-radius:13px;padding:8px 14px;font-size:17px}.rows em{font-style:normal}.rows .plus{color:var(--ok)}
+@media (max-height:780px){.art svg{width:170px}}@media (max-height:680px){.art svg{width:125px}#app{gap:10px}.mid{gap:12px}.hand button{min-height:50px;font-size:16px}.exh{padding:10px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script src="cases.js"></script>
+<script>
+'use strict';
+/* One start document per case: {n, acc, pro, law or null, jury:[], crimes:[3], ev:{p:[3],d:[3]}, wit, line, pun, tot, cnt:{id:[accused,prosecutor,lawyer]}, used}
+   r: {c: crime chosen 0-2, fin:{phase:1} I'm done talking, up:{phase:1} time ran out here, e:[evidence shown], o:[phases I objected in], v:1 guilty|0}
+   Without enough players for a lawyer the accused speaks for themselves. A tie sets the accused free. */
+const LEN={pros:75000,defence:75000,wit:35000}, li=()=>lang==='tr'?1:0, T=(A,i)=>(A[i]||A[0])[li()];
+const ART='<svg viewBox="0 0 250 170" aria-hidden="true"><g stroke="#1f1140" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M125 16v128M78 154h94M46 52Q125 14 204 34"/><path d="M46 52L14 118h64z" fill="#fff"/><path d="M204 34l-32 62h64z" fill="#d42a3c"/></g><path d="M8 116h76q-6 24-38 24T8 116zM166 94h76q-6 24-38 24t-38-24z" fill="#1f1140"/><circle cx="125" cy="18" r="11" fill="#1f1140"/></svg>';
+let shown={o:0,e:0}, lastS=-1, clapAt=0; const flown=new Set(), born=Date.now();
+const GAME={game:'court',title:'Guilty!',min:3,max:9,every:200,inks:['#2272f0','#e5322b','#0d8f58','#e07800','#8a2be0','#008fa3','#d0368c','#7a5230','#4b5563'],
+ text:{en:{pitch:'The court is in session.',how:['Each case has an accused, a prosecutor and a lawyer. The rest are the jury.','You speak out loud and slip silly evidence into your story. The other side can shout OBJECTION!','A surprise witness turns up, then the jury decides.'],
+   n:n=>`Case ${n}`,role:{acc:'Accused',pro:'Prosecutor',law:'Lawyer',jury:'Jury',self:'Accused, no lawyer'},charge:'The charge',pickt:'You’re the prosecutor. What did they do?',picking:(p,a)=>`${p} is choosing what to accuse ${a} of`,
+   pros:n=>`${n} accuses`,defence:n=>`${n} defends`,wit:n=>`Surprise witness: ${n}`,youp:a=>`Convince the jury that ${a} did it!`,youd:a=>a?`Get ${a} out of this!`:'Talk yourself out of this!',youw:'Finish this sentence, then tell the rest:',evid:'Your evidence. Tap to show it, then explain it.',exh:n=>`Exhibit ${n}`,done:'I rest my case',donew:'That’s all I saw',obj:n=>`OBJECTION! (${n})`,objs:'OBJECTION!',by:n=>`${n} objects. 5 seconds gone`,bravo:'Bravo!',boo:'Boo!',skip:n=>`Skip ${n}`,
+   vote:'What do you say?',votew:'The jury is deciding…',guilty:'GUILTY',free:'NOT GUILTY',voted:'Your vote is in',sent:'The sentence',freed:n=>`${n} walks free.`,next:'Next case',tie:'The jury was split.'},
+  tr:{pitch:'Mahkeme başlıyor.',how:['Her davada bir sanık, bir savcı, bir avukat var. Geri kalan jüri.','Sesli konuşur, elindeki saçma delilleri hikâyene katarsın. Karşı taraf İTİRAZ! diye basar.','Sürpriz bir tanık çıkar, sonra jüri karar verir.'],
+   n:n=>`Dava ${n}`,role:{acc:'Sanık',pro:'Savcı',law:'Avukat',jury:'Jüri',self:'Sanık, avukatı yok'},charge:'Suçlama',pickt:'Savcı sensin. Sanık ne yaptı?',picking:(p,a)=>`Savcı ${p} suçu seçiyor. Sanık: ${a}`,
+   pros:n=>`Savcı ${n} konuşuyor`,defence:n=>`Savunma: ${n}`,wit:n=>`Sürpriz tanık: ${n}`,youp:a=>`Jüriyi inandır, bunu yapan kesin ${a}!`,youd:a=>a?`Sanığın adı ${a}. Kurtar onu!`:'Kurtar kendini!',youw:'Cümleyi tamamla, gerisini de sen uydur:',evid:'Delillerin. Dokunup göster, sonra açıkla.',exh:n=>`Delil ${n}`,done:'Sözüm bitti',donew:'Gördüğüm bu kadar',obj:n=>`İTİRAZ! (${n})`,objs:'İTİRAZ!',by:n=>`${n} itiraz etti. 5 saniye gitti`,bravo:'Bravo!',boo:'Yuh!',skip:n=>`Atla: ${n}`,
+   vote:'Kararın ne?',votew:'Jüri karar veriyor…',guilty:'SUÇLU',free:'SUÇSUZ',voted:'Oyun alındı',sent:'Cezası',freed:n=>`${n} serbest.`,next:'Sıradaki dava',tie:'Jüri ikiye bölündü.'}},
+ art:()=>el('div',{class:'art',html:ART}),
+ fresh:()=>({fin:{},up:{},e:[],o:[]}),
+ deal(ps,S,G){
+  if(S&&G.ph!=='end') return null; const ids=mix(ps.map(p=>p[0]),rand), cnt={}; for(const i of ids) cnt[i]=(S&&S.cnt[i]||[0,0,0]).slice(); const least=(a,k)=>a.reduce((x,y)=>cnt[y][k]<cnt[x][k]?y:x), sum=i=>cnt[i][0]+cnt[i][1]+cnt[i][2]; ids.sort((a,b)=>sum(a)-sum(b));
+  const acc=least(ids,0), pro=least(ids.filter(i=>i!==acc),1), rest=ids.filter(i=>i!==acc&&i!==pro), law=ids.length>4?least(rest,2):null, jury=rest.filter(i=>i!==law); cnt[acc][0]++; cnt[pro][1]++; if(law) cnt[law][2]++;
+  const u=S?S.used:{c:[],e:[],w:[],p:[]}, take=(A,k,n)=>{ const keep=Math.max(0,A.length-n-4), old=u[k].slice(-keep), f=mix(A.map((_,i)=>i).filter(i=>!old.includes(i)),rand).slice(0,n); u2[k]=[...old,...f]; return f; }, u2={}; const crimes=take(CRIMES,'c',3), e=take(PROOF,'e',6), line=take(LINES,'w',1)[0], pun=take(PUNISH,'p',1)[0];
+  return {n:S?S.n+1:1,acc,pro,law,jury,crimes,ev:{p:e.slice(0,3),d:e.slice(3)},wit:jury[rand(jury.length)],line,pun,tot:S?G.tot:{},cnt,used:u2};
+ },
+ look(S,c){
+  const q=c.R(S.pro).c, o={crime:S.crimes[q===undefined?0:q],obj:{},wait:[]}, say={pros:S.pro,defence:S.law||S.acc,wit:S.wit}; for(const i of c.ids) for(const p of c.R(i).o||[]) o.obj[p]=(o.obj[p]||0)+1;
+  if(q===undefined&&!c.skip.has('c')) return Object.assign(o,{ph:'pick',on:S.pro,wait:[S.pro]}); for(const p in say) if(!(c.R(say[p]).fin||{})[p]&&!c.skip.has(p)&&!c.ids.some(i=>(c.R(i).up||{})[p])) return Object.assign(o,{ph:p,on:say[p],wait:[say[p]]});
+  const wait=S.jury.filter(i=>c.R(i).v===undefined&&!c.skip.has('v'+i)); if(wait.length) return Object.assign(o,{ph:'vote',wait}); const g=S.jury.filter(i=>c.R(i).v===1).length,f=S.jury.filter(i=>c.R(i).v===0).length, guilty=g>f, add={},tot=Object.assign({},S.tot); if(guilty) add[S.pro]=2; else if(S.law){ add[S.law]=2; add[S.acc]=1; } else add[S.acc]=2; for(const i of c.ids) tot[i]=(tot[i]||0)+(add[i]||0); return Object.assign(o,{ph:'end',guilty,tie:g===f,add,tot});
+ },
+ step:G=>G.ph, key(G){ const w=G.wait.filter(late).join('.'); return (G.ph==='end'?[roster().map(d=>d.id),lang,net.up]:G.ph==='vote'?[mine.r.v,net.up,w]:G.ph==='pick'?[net.up,w]:[(G.R(G.on).e||[]).length,mine.r.o.length,net.up,w]).join(); },
+ onStep(G){ shown={o:G.obj[G.ph]||0,e:(G.on&&G.R(G.on).e||[]).length}; lastS=-1; if(LEN[G.ph]&&(!mine.r.t||mine.r.t[0]!==G.ph)){ mine.r.t=[G.ph,Date.now()]; save(); } if(G.ph==='end'){ gavel(3); (G.guilty?[220,196,165]:[523,659,784]).forEach((h,i)=>tone(h,.9+i*.14,.3,.2)); buzz([80,60,80,60,300]); } else if(G.ph==='wit') beep(440,554,659,880); else gavel(2); },
+ live(id,o){ if((o.cl!==1&&o.cl!==2)||flown.has(o.k)) return; flown.add(o.k); fly(o.cl); },
+ loop(G){
+  if(!LEN[G.ph]) return; const left=LEN[G.ph]-(Date.now()-mine.r.t[1])-(G.obj[G.ph]||0)*5000, s=Math.max(0,Math.ceil(left/1000)), c=$('clock'); if(c&&s!==lastS){ lastS=s; c.textContent=s; c.className=s<=10?'low':''; if(s<=5&&s) tone(700,0,.06,.15,'square'); }
+  const n=G.obj[G.ph]||0; if(n>shown.o&&Date.now()-born<3000) shown.o=n; if(n>shown.o){ shown.o=n; const who=G.ids.find(i=>(G.R(i).o||[]).includes(G.ph)), b=el('div',{id:'shout'},el('div',{},el('b',{},L.objs),el('span',{},L.by(G.nm(who))))); if($('shout')) $('shout').remove(); document.body.append(b); setTimeout(()=>b.remove(),1500); tone(110,0,.6,.45,'sawtooth',220); tone(165,0,.6,.35,'square',330); buzz([200,60,200]); }
+  const e=(G.R(G.on).e||[]).length; if(e>shown.e){ shown.e=e; gavel(1); }
+  if(!G.ids.includes(me)) return; if(G.on===me){ if(left<=0&&!mine.r.fin[G.ph]){ mine.r.fin[G.ph]=1; push(); } } else if(left<-6000&&!mine.r.up[G.ph]){ mine.r.up[G.ph]=1; push(); }
+ },
+ screen(G){
+  const S=G.S, bar=topbar(L.n(S.n),G.ph!=='end'), r=mine.r, inn=G.ids.includes(me), defd=S.law||S.acc, sk={pick:'c',pros:'pros',defence:'defence',wit:'wit'}, skips=G.wait.filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ r.skip.push(G.ph==='vote'?'v'+i:sk[G.ph]); push(); },'link'));
+  const charge=el('div',{class:'crime'},`${L.role.acc}: ${G.nm(S.acc)}`,el('b',{},T(CRIMES,G.crime))), cast=()=>el('div',{class:'cast'},[[S.acc,S.law?'acc':'self'],[S.pro,'pro'],...(S.law?[[S.law,'law']]:[]),...S.jury.map(i=>[i,'jury'])].map(([i,k])=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)+(i===me?` (${L.you})`:'')),el('em',{},L.role[k])))), claps=()=>!inn?null:el('div',{class:'two'},[1,2].map(k=>el('button',{onclick:()=>{ if(Date.now()-clapAt<600) return; clapAt=Date.now(); const o={cl:k,k:token(6)}; flown.add(o.k); net.say(o); fly(k); }},k===1?L.bravo:L.boo)));
+  if(G.ph==='pick') return [bar,el('div',{class:'mid'},S.pro===me?[el('h2',{},L.pickt),el('p',{style:'font-size:20px'},`${L.role.acc}: ${G.nm(S.acc)}`),el('div',{class:'hand'},S.crimes.map((c,i)=>btn(T(CRIMES,c),()=>{ r.c=i; push(); })))]:[el('h2',{},L.picking(G.nm(S.pro),G.nm(S.acc))),cast()],skips)];
+  if(LEN[G.ph]){
+   lastS=-1; const sp=G.on===me, w=G.ph==='wit', hand=S.ev[G.ph==='pros'?'p':'d'], seen_=G.R(G.on).e||[], last=seen_[seen_.length-1], canObj=G.ph==='pros'?defd===me||S.acc===me:G.ph==='defence'?S.pro===me:false, left=2-r.o.length;
+   return [bar,el('h2',{style:'text-align:center'},L[G.ph](G.nm(G.on))),charge,el('div',{id:'clock'}),w?el('div',{class:'exh'},sp?L.youw:'',el('b',{},'“'+T(LINES,S.line)+'…”')):last!==undefined?el('div',{class:'exh'},L.exh(seen_.length),el('b',{},T(PROOF,hand[last]))):sp?el('p',{class:'say'},G.ph==='pros'?L.youp(G.nm(S.acc)):L.youd(S.law?G.nm(S.acc):'')):null,
+    sp&&!w?el('div',{class:'hand'},el('p',{style:'font-size:16px'},L.evid),hand.map((e,i)=>el('button',{disabled:r.e.includes(i),onclick:()=>{ r.e.push(i); push(); }},T(PROOF,e)))):null,sp?btn(w?L.donew:L.done,()=>{ r.fin[G.ph]=1; push(); },'go'):null,canObj?el('button',{class:'obj',disabled:left<1,onclick:()=>{ if(r.o.length>1) return; r.o.push(G.ph); push(); }},L.obj(left)):null,sp?null:claps(),skips].flat();
+  }
+  if(G.ph==='vote') return [bar,el('div',{class:'mid'},charge,S.jury.includes(me)?r.v===undefined?[el('h2',{style:'text-align:center'},L.vote),el('div',{class:'two judge'},el('button',{style:'background:var(--red)',onclick:()=>{ r.v=1; push(); }},L.guilty),el('button',{style:'background:var(--ok)',onclick:()=>{ r.v=0; push(); }},L.free))]:el('p',{class:'say'},L.voted):[el('h2',{style:'text-align:center'},L.votew),claps()],skips)];
+  return [bar,el('div',{class:'mid',style:'justify-content:flex-start'},charge,el('div',{class:'stamp',style:`color:var(--${G.guilty?'red':'ok'})`},G.guilty?L.guilty:L.free),G.guilty?el('div',{class:'exh'},L.sent,el('b',{},T(PUNISH,S.pun))):el('p',{class:'say'},(G.tie?L.tie+' ':'')+L.freed(G.nm(S.acc))),el('div',{class:'cast'},S.jury.map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em',{},G.R(i).v===1?L.guilty:G.R(i).v===0?L.free:'–')))),el('div',{class:'rows'},[...G.ids].sort((a,b)=>G.tot[b]-G.tot[a]).map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em',{class:'plus'},G.add[i]?'+'+G.add[i]:''),el('em',{},G.tot[i])))),startOr(L.next))];
+ }};
+const late=i=>!net.here(i)||Date.now()-stepAt>95000, gavel=n=>{ for(let i=0;i<n;i++) tone(190,i*.22,.12,.45,'square',85); buzz(60); };
+function fly(k){ const b=el('div',{class:'fly',style:`left:${8+rand(60)}%`},k===1?L.bravo:L.boo); document.body.append(b); setTimeout(()=>b.remove(),1800); if(k===1) for(let i=0;i<5;i++) tone(900+rand(900),i*.05,.03,.12,'square'); else tone(170,0,.5,.18,'sawtooth',120); }
+Party(GAME);
+</script>
+</body>
+</html>
