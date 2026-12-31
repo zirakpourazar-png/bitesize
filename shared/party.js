@@ -65,7 +65,7 @@ function render(){
   else if(!net){ key='home'+lang+location.hash; parts=home; }
   else { G=look(); const step=G.ph==='lobby'?'lobby':G.S.rd+G.S.by+P.step(G); if(step!==stepKey){ stepKey=step; stepAt=Date.now(); if(G.S) P.onStep(G); }
     if(asking){ key='ask'; parts=()=>[el('div',{class:'mid'},btn(L.gOn,()=>{ asking=false; render(); },'go'),el('h3',{style:'margin-top:6px'},L.gOther),otherGames(lang,switchTo),el('div',{class:'top'},el('a',{href:'../'},L.gAll),btn(L.leave,()=>{ asking=false; leave(); },'link')))]; }
-    else if(G.ph==='lobby'){ key='lobby|'+[roster().map(d=>d.id+d.n+(d.tm??'')).join(),net.up,lang]; parts=lobby; }
+    else if(G.ph==='lobby'){ key='lobby|'+[roster().map(d=>d.id+d.n+(d.tm??'')+(d.pk?JSON.stringify(d.pk):'')).join(),net.up,lang]; parts=lobby; }
     else { key=step+'|'+P.key(G); parts=()=>P.screen(G); } }
   callCard(kicked?null:net,me,lang);
   if(key!==drawn){ const y=scrollY,same=drawn.split('|')[0]===key.split('|')[0]; drawn=key; document.documentElement.lang=lang; document.body.className=(G&&!asking?G.ph:'')+(G&&G.on===me&&!asking?' mine':''); $('app').replaceChildren(...parts().flat().filter(Boolean)); scrollTo(0,same?y:0); }

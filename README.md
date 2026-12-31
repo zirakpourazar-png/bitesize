@@ -13,6 +13,7 @@ Small free games that run in the browser. No build step, no dependencies: each g
 - `zip-it/`: online team game with banned words and a buzzer, 4 to 10 players; the cards are in `words-en.js` and `words-tr.js`
 - `great-minds/`: online word matching in changing pairs, 3 to 9 players
 - `fang-club/`: online vampire and villagers game without a narrator, 4 to 10 players
+- `wrong-wire/`: online bomb defusing, one phone has the bomb and the others the manual, 2 to 8 players; the modules and the rules are in `modules.js`
 - `gap-rush/`: one-thumb driving through crossing traffic
 
 ## Add a game
@@ -21,4 +22,4 @@ Small free games that run in the browser. No build step, no dependencies: each g
 2. Add a 1200 x 750 picture to `img/`.
 3. Copy one of the cards in the home page's `<main>` and change the link, picture and text.
 
-The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`). Sketchy uses Grandstander, under the same license (`fonts/OFL-grandstander.txt`). Short Fuse uses Sigmar One and Rubik, Sinking Feeling uses Bungee and Rubik, Sticky Fingers uses Limelight and Rubik, You, Obviously uses Rammetto One and Rubik, Cover Story uses Saira Stencil One and Rubik, Zip It uses Dela Gothic One and Rubik, Great Minds uses Lalezar and Rubik, Fang Club uses Grenze Gotisch and Rubik, all under the same license.
+The title font is Bagel Fat One, under the SIL Open Font License (`fonts/OFL.txt`). Sketchy uses Grandstander, under the same license (`fonts/OFL-grandstander.txt`). Short Fuse uses Sigmar One and Rubik, Sinking Feeling uses Bungee and Rubik, Sticky Fingers uses Limelight and Rubik, You, Obviously uses Rammetto One and Rubik, Cover Story uses Saira Stencil One and Rubik, Zip It uses Dela Gothic One and Rubik, Great Minds uses Lalezar and Rubik, Fang Club uses Grenze Gotisch and Rubik, Wrong Wire uses Big Shoulders Stencil and Rubik, all under the same license.
