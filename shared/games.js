@@ -2,7 +2,7 @@
    whoever switches takes the room along. The others get a card that brings them to the same room in the new game. */
 'use strict';
 const ONLINE=[
- ['zip-it','Zip It','Two teams, banned words','Yasak kelime, iki takım'], ['cover-story','Cover Story','One of you is a spy','Biriniz casus'],['you-obviously','You, Obviously','Who would do it?','Bunu kim yapar?'],['sticky-fingers','Sticky Fingers','Rob a museum','Müze soygunu'],
+ ['great-minds','Great Minds','Think of the same word','Aynı kafa, çiftler'],['zip-it','Zip It','Two teams, banned words','Yasak kelime, iki takım'], ['cover-story','Cover Story','One of you is a spy','Biriniz casus'],['you-obviously','You, Obviously','Who would do it?','Bunu kim yapar?'],['sticky-fingers','Sticky Fingers','Rob a museum','Müze soygunu'],
  ['sinking-feeling','Sinking Feeling','Shout or sink','Bağır yoksa batarız'],['short-fuse','Short Fuse','Pass the bomb','Bomba kimde?'],['sketchy','Sketchy','One of you is faking','Sahte ressam']];
 const GT={en:{gMenu:'Menu',gOn:'Keep playing',gOther:'Play something else together',gAll:'All games',gCall:(n,g)=>`${n} moved to ${g}`,gCome:'Join them',gNo:'Not now'},tr:{gMenu:'Menü',gOn:'Oyuna dön',gOther:'Birlikte başka oyuna geçin',gAll:'Bütün oyunlar',gCall:(n,g)=>`${n}, ${g} oyununa geçti`,gCome:'Sen de geç',gNo:'Şimdi değil'}};
 const myName={get(){ try{ return localStorage.getItem('bitesize.name')||''; }catch(e){ return ''; } },set(n){ try{ localStorage.setItem('bitesize.name',n); }catch(e){} }};

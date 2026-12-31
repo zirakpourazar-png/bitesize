@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Great Minds</title>
+<meta name="description" content="You and your partner get the same question. Write the same answer without a word. An online party game for 3 to 9 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff9cc2">
+<meta property="og:title" content="Great Minds: do you two think alike?">
+<meta property="og:description" content="You and your partner get the same question. Write the same answer without a word.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/great-minds.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9cc2'/%3E%3Ccircle cx='11' cy='17' r='8' fill='%23fff' stroke='%23231747' stroke-width='3'/%3E%3Ccircle cx='21' cy='17' r='8' fill='%23ffe14d' stroke='%23231747' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Lalezar;src:url(../fonts/lalezar-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Lalezar;src:url(../fonts/lalezar-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#ff9cc2;--ink:#231747;--onink:#fff;--paper:#fff;--focus:#3b2bd0;--yes:#0b7a4b;--display:Lalezar,system-ui,sans-serif;--body:Rubik,system-ui,sans-serif}
+h1{font-size:clamp(70px,22vw,122px);line-height:.86}h2{font-size:clamp(33px,9.6vw,50px)}h3{font-size:25px}
+.art svg{width:min(100%,260px)}.top{white-space:nowrap}.top button,.top a{font-size:16px}
+.with{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px}.with b{font:400 30px/1 var(--display)}
+.q{background:var(--ink);color:#fff;border-radius:24px;padding:24px 18px;text-align:center;display:grid;gap:8px}.q h2{color:#ffe14d}
+#ans{text-align:center;font-size:27px;min-height:70px}
+#time{height:12px;border-radius:6px;background:#fff;overflow:hidden}#time i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.opts{display:grid;gap:10px}.opts button{min-height:74px;font:400 25px/1.1 var(--display)}
+.pair{background:#fff;border-radius:20px;padding:12px;display:grid;gap:8px;animation:in .35s both}@keyframes in{from{opacity:0;transform:scale(.85)}}
+.pair .a{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .a div{background:#ffe3ee;border-radius:13px;padding:9px 8px;text-align:center;min-width:0}.pair .a small{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}.pair .a .dot{width:14px;height:14px}.pair .a b{display:block;font:400 clamp(21px,6.4vw,29px)/1.1 var(--display);overflow-wrap:anywhere;margin-top:4px}
+.pair.hit{background:#ffe14d}.pair.hit .a div{background:#fff}.pair p{text-align:center;font-size:18px}.pair.hit p{font:400 24px/1 var(--display)}.pair button{background:var(--ink);color:#fff;font-size:17px;min-height:46px}.pair button.on{background:var(--yes)}
+.rows{display:grid;gap:7px}.rows div{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:2px 11px;background:#fff;border-radius:14px;padding:9px 14px;font-size:18px}.rows em{font-style:normal}.rows em.plus{color:var(--yes)}
+.best{display:grid;gap:9px}.best div{background:var(--ink);color:#fff;border-radius:18px;padding:12px 16px}.best b{display:block;font:400 28px/1.1 var(--display);color:#ffe14d}
+@media (max-height:780px){.art svg{width:150px}h1{font-size:74px}}
+@media (max-height:680px){.art svg{width:110px}#app{gap:10px}.q{padding:14px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* One start document per question: {n, pr:[[id,id],...] this question's pairs, ref: the one left over, o:[questions], tot, st:{"a+b":[hits,tries]}, used, fin}
+   r: {q: the question the ref chose, a: my answer, y:{pair number:1 counts as the same|0}}
+   Pairs change every question. The ref picks the question, settles close calls, and scores when a pair fails: that is meant to be unfair. */
+const QS=`Something red|Kırmızı bir şey
+Something you’d find in a fridge|Buzdolabında olan bir şey
+A pizza topping|Pizza malzemesi
+An animal you’d never keep at home|Evde beslenmeyecek hayvan
+Something you take to the beach|Plaja götürülen bir şey
+A reason to be late|Geç kalma bahanesi
+Something that smells bad|Kötü kokan bir şey
+A famous Turkish dish|Meşhur bir Türk yemeği
+Something your mum always says|Annenin hep söylediği laf
+Something you’d save from a fire|Yangında ilk kurtaracağın şey
+A city for a holiday|Tatile gidilecek şehir
+Something round|Yuvarlak bir şey
+Something you do on New Year’s Eve|Yılbaşı gecesi yapılan bir şey
+A present nobody wants|Kimsenin istemediği hediye
+A New Year’s resolution|Yeni yıl kararı
+Something in a hospital|Hastanede olan bir şey
+A scary animal|Korkutucu bir hayvan
+A superpower|Süper güç
+Something you do in the shower|Duşta yapılan bir şey
+Something you eat with your hands|Elle yenen bir şey
+A drink|Bir içecek
+A football team|Bir futbol takımı
+A singer|Bir şarkıcı
+Something you lose all the time|Sürekli kaybolan bir şey
+A thing in a handbag|Çantadan çıkan bir şey
+Something cold|Soğuk bir şey
+Something that wakes you up|Seni uyandıran bir şey
+A bad job|Berbat bir meslek
+A job that pays well|Çok kazandıran meslek
+Something you’re scared of|İnsanların korktuğu bir şey
+Something old people love|Yaşlıların sevdiği bir şey
+Something babies do|Bebeklerin yaptığı bir şey
+A thing you’d find under a bed|Yatağın altından çıkan bir şey
+A breakfast food|Kahvaltıda yenen bir şey
+A vegetable nobody likes|Kimsenin sevmediği sebze
+A fruit|Bir meyve
+Something sticky|Yapışkan bir şey
+Something you borrow and never return|Alınıp geri verilmeyen bir şey
+Something at a wedding|Düğünde olan bir şey
+A lie everyone tells|Herkesin söylediği yalan
+Something that breaks easily|Kolay kırılan bir şey
+Something you do when you’re bored|Can sıkılınca yapılan bir şey
+Something expensive|Pahalı bir şey
+Something you can’t live without|Onsuz yaşanmayan bir şey
+A sport|Bir spor
+A colour for a car|Araba rengi
+A thing in a bathroom|Banyoda olan bir şey
+Something in space|Uzayda olan bir şey
+Something green|Yeşil bir şey
+Something that flies|Uçan bir şey
+A musical instrument|Bir müzik aleti
+Something you’d hear in Istanbul|İstanbul’da duyulan bir ses
+Something you buy at a petrol station|Benzincide alınan bir şey
+A dance|Bir dans
+A pet’s name|Evcil hayvan adı
+A grandma’s name|Tipik bir babaanne adı
+A villain’s job|Kötü adamın işi
+Something a doctor says|Doktorun söylediği bir şey
+Something a taxi driver talks about|Taksicinin konuştuğu konu
+A reason to break up|Ayrılma sebebi
+A romantic present|Romantik bir hediye
+A first date place|İlk buluşma yeri
+Something people do on their phones|Telefonda yapılan bir şey
+An app everyone has|Herkeste olan uygulama
+Something you do before bed|Yatmadan önce yapılan bir şey
+Something with buttons|Düğmesi olan bir şey
+Something soft|Yumuşak bir şey
+Something that makes noise at night|Gece ses çıkaran bir şey
+A thing in the sea|Denizde olan bir şey
+Something you wear on your head|Kafaya takılan bir şey
+Something in a school|Okulda olan bir şey
+A subject everyone hated|Herkesin nefret ettiği ders
+Something you find in a park|Parkta olan bir şey
+A snack for a film|Film izlerken yenen şey
+A dessert|Bir tatlı
+Something you put on toast|Ekmeğe sürülen bir şey
+A sauce|Bir sos
+Something hot|Sıcak bir şey
+Something with wheels|Tekerleği olan bir şey
+A way to travel|Bir ulaşım aracı
+A country to live in|Yaşanacak ülke
+A desert island item|Issız adaya götürülen şey
+Something a pirate has|Korsanda olan bir şey
+Something a vampire hates|Vampirin sevmediği şey
+Something you’d do if you were invisible|Görünmez olsan yapacağın şey
+The first thing you’d buy with a million|Milyoner olsan ilk alacağın şey
+Something you’d find in a pocket|Cepten çıkan bir şey
+Something neighbours complain about|Komşunun şikâyet ettiği şey
+Something that’s better in winter|Kışın güzel olan bir şey
+Something you miss about childhood|Çocukluktan özlenen bir şey
+A children’s game|Bir çocuk oyunu
+A card or board game|Kart ya da masa oyunu
+Something you do at the hairdresser’s|Kuaförde yapılan bir şey
+Something on a kitchen table|Mutfak masasında duran bir şey
+Something in the sky|Gökyüzünde olan bir şey
+Something made of glass|Camdan yapılmış bir şey
+Something sharp|Keskin bir şey
+Something that comes in pairs|Çift olan bir şey
+Something you throw away|Çöpe atılan bir şey
+Something people collect|İnsanların biriktirdiği bir şey
+A word for a bad driver|Kötü şoföre söylenen söz
+Something you say when you stub your toe|Ayağını vurunca söylenen söz
+Something you say to end a phone call|Telefonu kapatırken söylenen söz
+Something you shout at a match|Maçta bağırılan bir şey
+Which player here is the loudest?|Bu gruptaki en gürültülü kişi
+Which player here would win a fight?|Bu grupta kavgayı kazanacak kişi
+Which player here is always late?|Bu grupta hep geç kalan kişi
+Which player here is the worst cook?|Bu gruptaki en kötü aşçı
+Which player here would get arrested first?|Bu grupta ilk tutuklanacak kişi
+Which player here is the best looking?|Bu gruptaki en yakışıklı ya da güzel kişi
+A number from 1 to 10|1 ile 10 arası bir sayı
+A month|Bir ay
+A day of the week|Haftanın bir günü
+A letter|Bir harf
+Something you’d never lend a friend|Arkadaşa asla verilmeyen bir şey
+Something that always runs out|Hep biten bir şey
+Something you do at work instead of working|İşte iş yerine yapılan şey
+Something you find on a beach|Sahilde bulunan bir şey
+A cartoon|Bir çizgi film
+A superhero|Bir süper kahraman
+Something at a barbecue|Mangalda olan bir şey
+Something a cat does|Kedinin yaptığı bir şey
+Something a dog does|Köpeğin yaptığı bir şey
+Something with a tail|Kuyruğu olan bir şey
+Something slow|Yavaş bir şey
+Something fast|Hızlı bir şey
+Something you hide from your parents|Aileden saklanan bir şey
+Something you regret at 3 am|Gece üçte pişman olunan şey
+Something in a hotel room|Otel odasında olan bir şey
+Something you check before leaving home|Evden çıkarken kontrol edilen şey`.split('\n').map(l=>l.split('|'));
+const LAST=10, WRITE=30000, key2=(a,b)=>a<b?a+'+'+b:b+'+'+a, qText=q=>(QS[q]||QS[0])[lang==='tr'?1:0];
+const ART='<svg viewBox="0 0 270 170" aria-hidden="true"><g stroke="#231747" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><circle cx="78" cy="108" r="56" fill="#fff"/><circle cx="192" cy="108" r="56" fill="#ffe14d"/><path d="M135 8c-17 0-28 12-28 26 0 11 7 16 11 24h34c4-8 11-13 11-24 0-14-11-26-28-26z" fill="#fff"/><path d="M121 70h28" fill="none"/><path d="M70 130q12 10 24 0M176 130q12 10 24 0" fill="none"/></g><g fill="#231747"><circle cx="72" cy="102" r="7"/><circle cx="100" cy="102" r="7"/><circle cx="170" cy="102" r="7"/><circle cx="198" cy="102" r="7"/></g></svg>';
+// "Bir Araba!" and "araba" are the same answer: small letters, no accents, no "a", "the" or "bir"
+const plain=t=>String(t||'').toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().replace(/^(bir|an?|the) (?=.)/,'').replace(/ /g,'');
+
+// Everybody meets everybody: the ring turns by one place each question. With an odd number, whoever faces the empty chair is the ref
+function pairs(ids,n){ const c=[...ids].sort(); if(c.length%2) c.push(null); const m=c.length, r=n%(m-1), rest=c.slice(1), ring=[c[0],...rest.map((_,i)=>rest[(i+r)%(m-1)])], pr=[]; let ref=null; for(let i=0;i<m/2;i++){ const a=ring[i],b=ring[m-1-i]; if(a&&b) pr.push([a,b]); else ref=a||b; } return {pr,ref}; }
+const GAME={game:'minds',title:'Great Minds',min:3,max:9,every:200,inks:['#2f6bff','#e8322f','#0b9a5a','#a03be0','#f07800','#00a0b4','#231747','#7a5230','#c2277d'],
+ text:{en:{pitch:'Do you two think alike?',how:['Every question puts you in a new pair.','You both write one answer. No talking, no hints!','Same answer: 2 points each. With an odd number of players, one is the ref, and the ref scores when you fail.'],
+   with_:'Your partner:',ref:'You’re the ref',pick:'Pick a question. You score for every pair that fails.',picking:n=>`${n} is the ref and picks a question`,ph:'Your answer',send:'That’s my answer',sent:'Locked in. Not a word!',left:(a,b)=>`${a} of ${b} have answered`,refw:'They’re writing. Watch for cheats.',hush:'No talking!',
+   hit:'Same brain!',none:'No answer',miss:'Nope',close:'Count it as the same',ask:'Can it count? The ref decides',askv:'Can it count? The others decide',okd:'Counted. Take it back',skip:n=>`Skip ${n}`,next:'Next question',res:'See the results',q:(a,b)=>`Question ${a} of ${b}`,refs:'ref',win:n=>`${n} wins!`,draw:'It’s a draw!',best:'One brain, two people',worst:'Total strangers',of:(a,b)=>`${a} of ${b} the same`},
+  tr:{pitch:'İkiniz aynı kafada mısınız?',how:['Her soruda çiftler değişir.','Ortağınla aynı cevabı yazmaya çalış. Konuşmak, ipucu vermek yok!','Aynıysa ikinize de 2 puan. Sayı tekse biriniz hakem olur, tutturamayan her çiftten hakem puan alır.'],
+   with_:'Ortağın:',ref:'Hakem sensin',pick:'Soruyu seç. Tutturamayan her çift sana puan.',picking:n=>`Hakem ${n}, soruyu seçiyor`,ph:'Cevabın',send:'Cevabım bu',sent:'Kilitlendi. Tek kelime yok!',left:(a,b)=>`Yazanlar: ${a}/${b}`,refw:'Yazıyorlar. Kopya çekeni yakala.',hush:'Konuşmak yok!',
+   hit:'Aynı kafa!',none:'Cevap yok',miss:'Olmadı',close:'Aynı sayılır',ask:'Sayılır mı? Hakem karar verir',askv:'Sayılır mı? Diğerleri karar verir',okd:'Sayıldı. Vazgeç',skip:n=>`Atla: ${n}`,next:'Sıradaki soru',res:'Sonuçlara bak',q:(a,b)=>`Soru ${a}/${b}`,refs:'hakem',win:n=>`${n} kazandı!`,draw:'Berabere!',best:'Tek beyin, iki kişi',worst:'Birbirini hiç tanımıyor',of:(a,b)=>`${b} soruda ${a} aynı cevap`}},
+ art:()=>el('div',{class:'art',html:ART}),
+ fresh:()=>({y:{}}),
+ deal(ps,S,G){
+  if(S&&!S.fin&&G.ph!=='end') return null; if(S&&!S.fin&&S.n===LAST) return {fin:1,n:LAST+1,ps:S.ps,pr:[],o:[],tot:G.tot,st:G.st,used:S.used,turn:S.turn};
+  const on=S&&!S.fin, turn=S?S.turn+1:rand(20), used=S?S.used:[], seen=store.get('seen')||[], all=mix(QS.map((_,i)=>i),rand), o=[...all.filter(i=>!used.includes(i)&&!seen.includes(i)),...all.filter(i=>!used.includes(i)&&seen.includes(i))].slice(0,3);
+  return Object.assign(pairs(ps.map(p=>p[0]),turn),{n:on?S.n+1:1,turn,o,tot:on?G.tot:{},st:on?G.st:{},used:[...used,...(S&&G.q!==undefined?[G.q]:[]),...(ps.length%2?[]:[o[0]])].slice(-(QS.length-20))});
+ },
+ look(S,c){
+  if(S.fin) return {ph:'final',tot:S.tot,st:S.st}; const live=S.pr.flat(), rq=S.ref?c.R(S.ref).q:0, q=S.o[S.o[rq]!==undefined?rq:0]; if(S.ref&&rq===undefined&&!c.skip.has('q')) return {ph:'pick',on:S.ref,wait:[S.ref]};
+  const a=i=>c.R(i).a!==undefined?c.R(i).a:c.skip.has('a'+i)?'':undefined, wait=live.filter(i=>a(i)===undefined); if(wait.length) return {ph:'write',q,wait,a};
+  const add={}, tot=Object.assign({},S.tot), st=Object.assign({},S.st); for(const i of c.ids) add[i]=0;
+  const res=S.pr.map(([x,y],k)=>{ const A=plain(a(x)),B=plain(a(y)), auto=!!A&&A===B, can=!auto&&!!A&&!!B, J=S.ref?[S.ref]:c.ids.filter(i=>i!==x&&i!==y), yes=J.filter(i=>(c.R(i).y||{})[k]).length, hit=auto||can&&J.length>0&&yes*2>=J.length, s=st[key2(x,y)]||[0,0]; st[key2(x,y)]=[s[0]+(hit?1:0),s[1]+1]; if(hit){ add[x]+=2; add[y]+=2; } else if(S.ref) add[S.ref]+=1; return {x,y,auto,can,J,yes,hit}; });
+  for(const i of c.ids) tot[i]=(tot[i]||0)+add[i]; return {ph:'end',q,a,res,add,tot,st,wait:[]};
+ },
+ step:G=>G.ph, key:G=>G.ph==='pick'?[net.up,late(G.on),roster()[0]?.id].join():G.ph==='write'?[G.R(me).a!==undefined,net.up,G.wait.filter(late),roster()[0]?.id].join():G.ph==='end'?[roster().map(d=>d.id),net.up,JSON.stringify(G.res.map(r=>[r.hit,r.yes])),JSON.stringify(mine.r.y)].join():[roster().map(d=>d.id),lang,net.up].join(),
+ onStep(G){ if(G.ph==='pick') beep(330,440); else if(G.ph==='write'){ if(!mine.r.t0){ mine.r.t0=Date.now(); save(); } beep(494,659); if(!G.S.ref||G.S.ref===me) store.set('seen',[...(store.get('seen')||[]).filter(q=>q!==G.q),G.q].slice(-(QS.length-20))); setTimeout(()=>{ const e=$('ans'); if(e) e.focus(); },80); } else if(G.ph==='end'){ first=true; G.res.forEach((r,i)=>r.hit?[523,659,784].forEach((h,j)=>tone(h,.5+i*.6+j*.09)):tone(180,.5+i*.6,.35,.22,'sawtooth',110)); } else beep(523,659,784,1047); },
+ loop(G){
+  if(G.ph!=='write') return; const left=WRITE-(Date.now()-(mine.r.t0||stepAt)), b=$('bar_'), c=$('count'); if(b) b.style.transform=`scaleX(${Math.max(0,left/WRITE)})`; if(c){ const n=G.S.pr.flat().length, t=L.left(n-G.wait.length,n); if(c.textContent!==t) c.textContent=t; }
+  if(left<=0&&G.wait.includes(me)) answer();
+ },
+ screen(G){
+  const S=G.S, inn=G.ids.includes(me), chief=roster()[0]?.id===me, bar=topbar(S.fin?'':L.q(S.n,LAST)); if(!inn&&G.ph!=='final'&&G.ph!=='end') return [bar,el('div',{class:'mid'},el('div',{class:'art',html:ART}),el('h2',{},L.watch))];
+  const skips=(G.wait||[]).filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ mine.r.skip.push(G.ph==='pick'?'q':'a'+i); push(); },'link')), pair=S.pr.find(p=>p.includes(me)), mate=pair&&pair[pair[0]===me?1:0], withP=mate?el('div',{class:'with'},L.with_,dot(G.ink(mate)),el('b',{},G.nm(mate))):null;
+  if(G.ph==='pick') return [bar,el('div',{class:'mid'},S.ref===me?[el('h2',{},L.ref),el('p',{style:'font-size:20px'},L.pick),el('div',{class:'opts'},S.o.map((q,i)=>btn(qText(q),()=>{ mine.r.q=i; push(); })))]:[withP,el('h2',{style:'text-align:center'},L.picking(G.nm(S.ref)))],skips)];
+  if(G.ph==='write'){ const done=mine.r.a!==undefined, box=el('input',{id:'ans',maxlength:'24',placeholder:L.ph,'aria-label':L.ph,autocomplete:'off',autocorrect:'off',spellcheck:'false',enterkeyhint:'send',onkeydown:e=>{ if(e.key==='Enter'&&box.value.trim()) answer(); }});
+   return [bar,el('div',{class:'mid',style:'justify-content:flex-start'},withP||el('div',{class:'with'},el('b',{},L.ref)),el('div',{class:'q'},el('h2',{},qText(G.q))),el('div',{id:'time'},el('i',{id:'bar_'})),!pair?el('p',{class:'say'},L.refw):done?[el('h3',{style:'text-align:center'},mine.r.a?'“'+mine.r.a+'”':L.none),el('p',{class:'say'},L.sent)]:[box,btn(L.send,()=>{ if(box.value.trim()) answer(); else box.focus(); },'go')],el('p',{class:'say',id:'count'}),skips)]; }
+  if(G.ph==='final'){ const T=G.tot, o=[...G.ids].sort((a,b)=>(T[b]||0)-(T[a]||0)), top=o.filter(i=>T[i]===T[o[0]]), ps=Object.entries(G.st).map(([k,v])=>[k.split('+'),v]).filter(p=>p[0].every(i=>G.ids.includes(i))).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]||b[1][0]-a[1][0]), two=(t,p)=>el('div',{},t,el('b',{},p[0].map(G.nm).join(' + ')),L.of(p[1][0],p[1][1]));
+   return [bar,el('div',{class:'mid'},el('h2',{},top.length>1?L.draw:L.win(G.nm(top[0]))),ps.length>1&&ps[0][1][0]>0?el('div',{class:'best'},two(L.best,ps[0]),ps[ps.length-1][1][0]<ps[0][1][0]?two(L.worst,ps[ps.length-1]):null):null,rows(G),startOr(L.again))]; }
+  const anim=first; first=false; const wait=G.res.map((r,k)=>{ const judge=r.can&&r.J.includes(me), y=!!(mine.r.y||{})[k], one=i=>el('div',{},el('small',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i))),el('b',{},G.a(i)||L.none));
+   return el('div',{class:'pair'+(r.hit?' hit':''),style:anim?`animation-delay:${.35+k*.6}s`:'animation:none'},el('div',{class:'a'},one(r.x),one(r.y)),r.hit?el('p',{},L.hit):judge?null:el('p',{},r.can?S.ref?L.ask:L.askv:L.miss),judge?el('button',{class:y?'on':'',onclick:()=>{ mine.r.y=Object.assign({},mine.r.y,{[k]:y?0:1}); beep(520); push(); }},y?L.okd:L.close):null); });
+  return [bar,el('div',{class:'mid',style:'justify-content:flex-start'},el('h2',{style:'text-align:center'},qText(G.q)),wait,rows(G),startOr(S.n===LAST?L.res:L.next))];
+ }};
+let first=false; const late=i=>!net.here(i)||Date.now()-stepAt>45000;
+function answer(){ if(mine.r.a!==undefined) return; const e=$('ans'); mine.r.a=(e?e.value:'').trim().slice(0,24); if(e) e.blur(); beep(660); push(); }
+const rows=G=>el('div',{class:'rows'},[...G.ids].sort((a,b)=>(G.tot[b]||0)-(G.tot[a]||0)).map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)+(G.S.ref===i?` (${L.refs})`:'')),el('em',{class:'plus'},G.add&&G.add[i]?'+'+G.add[i]:''),el('em',{},G.tot[i]||0))));
+Party(GAME);
+</script>
+</body>
+</html>
