@@ -69,7 +69,43 @@ Cemetery|Mezarlık:Gravedigger,Widow,Priest,Night guard,Goth teenager,Florist,Fa
 TV studio|Televizyon stüdyosu:Presenter,Camera operator,Make-up artist,Contestant,Audience member,Director,Weather reporter|Sunucu,Kameraman,Makyöz,Yarışmacı,Seyirci,Yönetmen,Hava durumcu
 Farm|Çiftlik:Farmer,Vet,Scarecrow,City cousin,Milker,Shepherd,Tractor driver|Çiftçi,Veteriner,Korkuluk,Şehirli kuzen,Süt sağan,Çoban,Traktörcü
 Hotel|Otel:Receptionist,Cleaner,Honeymooner,Porter,Complaining guest,Rock star,Lifeguard|Resepsiyonist,Kat görevlisi,Balayı çifti,Bellboy,Şikâyetçi misafir,Rock yıldızı,Cankurtaran
-Bazaar|Pazar:Fruit seller,Haggler,Pickpocket,Tourist,Grandmother,Porter,Fishmonger|Manav,Pazarlıkçı,Yankesici,Turist,Babaanne,Hamal,Balıkçı`.split('\n').map(r=>{ const i=r.indexOf(':'),n=r.slice(0,i).split('|'),[e,t]=r.slice(i+1).split('|'); return {n,job:[e.split(','),t.split(',')]}; });
+Bazaar|Pazar:Fruit seller,Haggler,Pickpocket,Tourist,Grandmother,Porter,Fishmonger|Manav,Pazarlıkçı,Yankesici,Turist,Babaanne,Hamal,Balıkçı
+Museum|Müze:Guide,Night guard,Bored child,Art thief,Statue cleaner,Tourist,Artist|Rehber,Gece bekçisi,Sıkılmış çocuk,Tablo hırsızı,Heykel temizleyen,Turist,Ressam
+Library|Kütüphane:Librarian,Student,Whisperer,Sleeping reader,Writer,Lost child,Book thief|Kütüphaneci,Öğrenci,Fısıldayan,Uyuyan okur,Yazar,Kaybolmuş çocuk,Kitap hırsızı
+Nightclub|Gece kulübü:DJ,Bouncer,Bartender,Bad dancer,Birthday girl,Singer,Coat attendant|DJ,Kapıdaki koruma,Barmen,Kötü dans eden,Doğum günü kızı,Şarkıcı,Vestiyerci
+Court|Mahkeme:Judge,Lawyer,Witness,Accused,Clerk,Journalist,Crying relative|Hâkim,Avukat,Tanık,Sanık,Kâtip,Gazeteci,Ağlayan akraba
+Dentist|Dişçi:Dentist,Terrified patient,Assistant,Receptionist,Child with a sticker,Waiting husband,Toothpaste seller|Dişçi,Korkan hasta,Asistan,Sekreter,Çıkartma alan çocuk,Bekleyen koca,Diş macunu satıcısı
+Petrol station|Benzin istasyonu:Pump attendant,Lorry driver,Cashier,Lost driver,Car washer,Motorcyclist,Hungry traveller|Pompacı,Tır şoförü,Kasiyer,Yolunu kaybeden,Araba yıkayan,Motorcu,Acıkmış yolcu
+Desert|Çöl:Camel,Explorer,Thirsty tourist,Nomad,Geologist,Rally driver,Snake charmer|Deve,Kâşif,Susuz turist,Göçebe,Jeolog,Ralli pilotu,Yılan oynatıcısı
+Jungle|Orman:Explorer,Monkey,Guide,Biologist,Lost tourist,Hermit,Photographer|Kâşif,Maymun,Rehber,Biyolog,Kaybolmuş turist,Münzevi,Fotoğrafçı
+Desert island|Issız ada:Castaway,Pirate,Crab hunter,Treasure hunter,Pilot,Raft builder,Coconut climber|Kazazede,Korsan,Yengeç avcısı,Hazine avcısı,Pilot,Sal yapan,Hindistan cevizi toplayan
+Cruise ship|Yolcu gemisi:Captain,Entertainer,Rich widow,Waiter,Seasick guest,Dance teacher,Stowaway|Kaptan,Animatör,Zengin dul,Garson,Midesi bulanan yolcu,Dans hocası,Kaçak yolcu
+Medieval castle|Ortaçağ kalesi:King,Knight,Jester,Prisoner,Cook,Princess,Blacksmith|Kral,Şövalye,Soytarı,Zindandaki esir,Aşçı,Prenses,Demirci
+Pyramid|Piramit:Mummy,Archaeologist,Tourist,Tomb robber,Camel driver,Guide,Pharaoh|Mumya,Arkeolog,Turist,Mezar soyguncusu,Deveci,Rehber,Firavun
+Casino|Kumarhane:Dealer,Lucky beginner,Cheat,Security guard,Barman,Magician,Broke gambler|Krupiye,Acemi şanslı,Hileci,Güvenlik,Barmen,Sihirbaz,Batmış kumarbaz
+Bank|Banka:Manager,Cashier,Robber,Guard,Pensioner,Loan applicant,Coin counter|Müdür,Veznedar,Soyguncu,Güvenlik,Emekli,Kredi isteyen,Bozuk para sayan
+Tea house|Kahvehane:Tea maker,Card player,Pensioner,Football expert,Sore loser,Unemployed cousin,Backgammon champion|Çaycı,Okey oynayan,Emekli,Futbol uzmanı,Kaybedince kızan,İşsiz kuzen,Tavla şampiyonu
+Minibus|Dolmuş:Driver,Passenger handing over the change,Standing passenger,Student,Aunt with bags,Lost tourist,Sleeper|Şoför,Para uzatan,Ayakta kalan,Öğrenci,Poşetli teyze,Kaybolmuş turist,Uyuyan
+Metro|Metro:Driver,Busker,Commuter,Ticket inspector,Runner for the doors,Pickpocket,Lost tourist|Makinist,Sokak müzisyeni,İşe giden,Bilet kontrolcüsü,Kapıya koşan,Yankesici,Kaybolmuş turist
+Ski slope|Kayak pisti:Instructor,Beginner,Rescuer,Show-off,Hot chocolate seller,Snowman builder,Lift operator|Hoca,İlk kez kayan,Kurtarma görevlisi,Hava atan,Sıcak çikolata satan,Kardan adam yapan,Teleferikçi
+Swimming pool|Havuz:Lifeguard,Bomb jumper,Swimming coach,Child with armbands,Sunbather,Cleaner,Diver|Cankurtaran,Bombalama atlayan,Yüzme hocası,Kolluklu çocuk,Güneşlenen,Temizlikçi,Tramplenci
+Theme park|Lunapark:Ride operator,Screaming visitor,Candy floss seller,Mascot,Dizzy dad,Fortune teller,Lost child|Makine görevlisi,Çığlık atan,Pamuk şekerci,Maskot,Başı dönen baba,Falcı,Kaybolan çocuk
+Water park|Aquapark:Lifeguard,Slide tester,Sunburnt dad,Child in a rubber ring,Snack seller,Photographer,Coward at the top|Cankurtaran,Kaydırak görevlisi,Yanmış baba,Simitli çocuk,Tostçu,Fotoğrafçı,Tepede korkup bekleyen
+Bakery|Fırın:Baker,Apprentice,Queue jumper,Early bird,Cashier,Simit seller,Warm-crust eater|Fırıncı,Çırak,Sıraya kaynayan,Sabahın köründe gelen,Kasiyer,Simitçi,Ekmeğin ucunu yiyen
+Kebab shop|Kebapçı:Kebab master,Waiter,Hungry student,Vegetarian friend,Boss,Delivery rider,Spice champion|Usta,Garson,Aç öğrenci,Vejetaryen arkadaş,Patron,Kurye,Acı yeme şampiyonu
+Pharmacy|Eczane:Pharmacist,Apprentice,Coughing customer,Aunt without a prescription,Night-duty visitor,Perfume tester,New parent|Eczacı,Kalfa,Öksüren müşteri,Reçetesiz teyze,Gece nöbetine gelen,Parfüm deneyen,Yeni anne baba
+Vet clinic|Veteriner:Vet,Nervous cat,Dog owner,Parrot owner,Assistant,Farmer,Child with a hamster|Veteriner,Gergin kedi,Köpek sahibi,Papağan sahibi,Asistan,Çiftçi,Hamsterlı çocuk
+Fire station|İtfaiye:Fire chief,Rookie,Driver,Cook,Station dog,Cat rescuer,Visiting pupil|Amir,Çaylak,Şoför,Aşçı,İstasyonun köpeği,Kedi kurtaran,Geziye gelen öğrenci
+Army barracks|Kışla:Commander,Recruit,Cook,Night guard,Barber,Soldier counting the days,Deserter|Komutan,Acemi er,Aşçı,Nöbetçi,Berber,Şafak sayan,Firari
+Building site|İnşaat:Foreman,Crane operator,Architect,Tea boy,Safety inspector,Bricklayer,Watching pensioner|Ustabaşı,Vinççi,Mimar,Çaycı,İş güvenliği uzmanı,Duvarcı,Seyreden emekli
+Film set|Film seti:Director,Leading actor,Stunt double,Extra,Make-up artist,Camera operator,Writer|Yönetmen,Başrol,Dublör,Figüran,Makyöz,Kameraman,Senarist
+Concert|Konser:Singer,Drummer,Front-row fan,Sound engineer,Security guard,T-shirt seller,Person filming everything|Solist,Davulcu,En öndeki hayran,Sesçi,Güvenlik,Tişörtçü,Her şeyi videoya çeken
+Campsite|Kamp alanı:Camper,Bear,Guitar player,Mosquito victim,Tent expert,Ranger,Storyteller|Kampçı,Ayı,Gitar çalan,Sineklerin yediği,Çadır uzmanı,Orman görevlisi,Korku hikâyesi anlatan
+North Pole|Kuzey Kutbu:Scientist,Polar bear,Sled driver,Explorer,Ice fisher,Lost penguin,Photographer|Bilim insanı,Kutup ayısı,Kızakçı,Kâşif,Buzda balık tutan,Yolunu şaşıran penguen,Fotoğrafçı
+New Year’s party|Yılbaşı partisi:Host,Tombola caller,Neighbour complaining,Person asleep by ten,Countdown leader,Cook,Uninvited guest|Ev sahibi,Tombala çeken,Şikâyete gelen komşu,Onda uyuyan,Geri sayımı yapan,Aşçı,Davetsiz misafir
+Hair salon|Kuaför:Hairdresser,Bride,Gossip,Apprentice,Regretful customer,Nail artist,Waiting husband|Kuaför,Gelin,Dedikoducu,Çırak,Saçına pişman olan,Manikürcü,Bekleyen koca
+Escape room|Kaçış odası:Game master,Clue finder,Panicker,Know-it-all,Actor in costume,Couple arguing,Person pulling everything|Oyun görevlisi,İpucu bulan,Panikleyen,Her şeyi bilen,Kostümlü oyuncu,Kavga eden sevgili,Her şeyi kurcalayan
+Graduation|Mezuniyet töreni:Graduate,Proud mum,Dean,Photographer,Speech giver,Friend who failed,Florist|Mezun,Gururlu anne,Dekan,Fotoğrafçı,Konuşmayı yapan,Kalan arkadaş,Çiçekçi`.split('\n').map(r=>{ const i=r.indexOf(':'),n=r.slice(0,i).split('|'),[e,t]=r.slice(i+1).split('|'); return {n,job:[e.split(','),t.split(',')]}; });
 const IDEAS=[['What do people wear here?','Burada insanlar ne giyer?'],['How does it smell?','Burası nasıl kokuyor?'],['Would you bring a child?','Buraya çocuk getirir misin?'],['How did you get here?','Buraya nasıl geldin?'],['How long do people stay?','İnsanlar burada ne kadar kalır?'],['Is it loud right now?','Şu an gürültülü mü?'],['What would you complain about?','Neden şikâyet ederdin?'],['Could you sleep here?','Burada uyuyabilir misin?'],['Is it expensive?','Pahalı bir yer mi?'],['What is the worst job here?','Buradaki en kötü iş ne?'],['When were you last here?','Buraya en son ne zaman geldin?'],['Do you need a ticket?','Bilet gerekiyor mu?'],['What do you do if it rains?','Yağmur yağarsa ne yaparsın?'],['Who is in charge here?','Burada kimin sözü geçer?'],['What are you eating?','Ne yiyorsun?'],['Can you take photos here?','Fotoğraf çekebilir misin?'],['What time does it get busy?','En kalabalık saat kaç?'],['Are you having fun?','Eğleniyor musun?'],['What have you got in your hands?','Elinde ne var?'],['Would you go on a first date here?','İlk buluşmaya buraya gelir misin?']];
 const ART='<svg viewBox="0 0 140 110" aria-hidden="true"><path d="M38 46l10-38q22 9 44 0l10 38z" fill="#1d1418"/><rect x="8" y="42" width="124" height="15" rx="7.500" fill="#1d1418"/><path d="M41 34l-2 9h62l-2-9z" fill="#ffd447"/><g fill="#fff" stroke="#1d1418" stroke-width="6"><circle cx="46" cy="82" r="20"/><circle cx="94" cy="82" r="20"/></g><path d="M64 78q6-5 12 0" fill="none" stroke="#1d1418" stroke-width="6"/><circle cx="51" cy="82" r="7" fill="#1d1418"/><circle cx="99" cy="82" r="7" fill="#1d1418"/></svg>';
 const li=()=>lang==='tr'?1:0, place=w=>PLACES[w].n[li()], longTalk=n=>(120+45*n)*1000;
@@ -83,7 +119,7 @@ const GAME={game:'cover',title:'Cover Story',min:3,max:8,every:250,inks:['#5aa9f
  art:()=>el('div',{class:'art',html:ART}),
  fresh:()=>({}),
  deal(ps,S,G){
-  let used=S?S.used:[]; if(used.length>PLACES.length-6) used=used.slice(-4); const left=PLACES.map((_,i)=>i).filter(i=>!used.includes(i)), w=left[rand(left.length)], jobs=mix([0,1,2,3,4,5,6],rand), job={}; ps.forEach((p,i)=>{ job[p[0]]=jobs[i%7]; });
+  let used=S?S.used:[]; if(used.length>PLACES.length-6) used=used.slice(-4); const seen=store.get('seen')||[], open=PLACES.map((_,i)=>i).filter(i=>!used.includes(i)), fresh=open.filter(i=>!seen.includes(i)), left=fresh.length?fresh:open, w=left[rand(left.length)], jobs=mix([0,1,2,3,4,5,6],rand), job={}; ps.forEach((p,i)=>{ job[p[0]]=jobs[i%7]; });
   const list=mix([w,...mix(PLACES.map((_,i)=>i).filter(i=>i!==w),rand).slice(0,17)],rand); return {w,spy:ps[rand(ps.length)][0],first:ps[rand(ps.length)][0],job,list,tot:S?Object.assign({},S.tot,G.tot||{}):{},used:[...used,w]};
  },
  look(S,c){
@@ -93,7 +129,7 @@ const GAME={game:'cover',title:'Cover Story',min:3,max:8,every:250,inks:['#5aa9f
   for(const i of c.ids){ add[i]=i===S.spy?(g!==undefined?(right?3:0):caught?0:2):g!==undefined?(right?0:1):caught?1+(c.R(i).v===S.spy?1:0):0; tot[i]=(tot[i]||0)+add[i]; } return {ph,g,right,caught,got,add,tot};
  },
  step:G=>G.ph, key:G=>G.ph==='talk'?[open_,guessing,net.up].join():G.ph==='vote'?[G.R(me).v,net.up,G.wait.filter(late)].join():[roster().map(d=>d.id),lang,net.up].join(),
- onStep(G){ if(G.ph==='talk'){ open_=guessing=false; cuts.clear(); choice=null; if(!mine.r.t0){ mine.r.t0=Date.now(); save(); } beep(330,415,494); } else if(G.ph==='vote'){ tone(196,0,.5,.3,'sawtooth'); tone(196,.55,.5,.3,'sawtooth'); buzz([120,80,120]); } else beep(...(G.g!==undefined&&G.right||G.g===undefined&&!G.caught?[392,370,330]:[523,659,784])); },
+ onStep(G){ if(G.ph==='talk'){ store.set('seen',[...(store.get('seen')||[]).filter(w=>w!==G.S.w),G.S.w].slice(-(PLACES.length-12))); open_=guessing=false; cuts.clear(); choice=null; if(!mine.r.t0){ mine.r.t0=Date.now(); save(); } beep(330,415,494); } else if(G.ph==='vote'){ tone(196,0,.5,.3,'sawtooth'); tone(196,.55,.5,.3,'sawtooth'); buzz([120,80,120]); } else beep(...(G.g!==undefined&&G.right||G.g===undefined&&!G.caught?[392,370,330]:[523,659,784])); },
  loop(G){
   const e=$('count'); if(G.ph==='talk'){ const ms=Math.max(0,longTalk(G.ids.length)-(Date.now()-(mine.r.t0||stepAt))), s=Math.ceil(ms/1000), c=$('clock'); if(c){ const t=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); if(c.textContent!==t){ c.textContent=t; c.className=s<=30?'low':''; if(s<=5&&s>0) tone(880,0,.06,.15,'square'); } } if(e) e.textContent=G.calls?L.voted(G.calls,G.need):''; const v=$('cv'); if(v) v.disabled=!!mine.r.call;
    if(!ms&&!mine.r.up&&G.ids.includes(me)){ mine.r.up=1; push(); } }
