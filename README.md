@@ -5,7 +5,7 @@ Small free games that run in the browser. No build step, no dependencies: each g
 - `index.html`: the home page
 - `crown-and-rubble/`: build a castle, then knock down the other one
 - `sketchy/`: online drawing game with one faker, 3 to 8 players
-- `short-fuse/`: online hot potato with a bomb, 2 to 8 players
+- `short-fuse/`: online hot potato with a bomb and 20 tiny tasks, 2 to 8 players
 - `sinking-feeling/`: online co-op, shouting orders on a sinking ship, 2 to 8 players
 - `sticky-fingers/`: online museum heist with secret moves, 2 to 6 players
 - `you-obviously/`: online voting game, who would do it, 3 to 8 players
