@@ -3,7 +3,7 @@
    deal(ps,S,G)  what a new round adds to its start document {rd,by,lang,ps:[[id,name,ink]],...}
    fresh()       extra fields of a player's own record for the round, r:{rd,by,skip:[],...}
    look(S,c)     works out the state of play from everyone's records; every phone gets the same answer
-   lobbyExtra()  something more to show in the lobby
+   lobbyExtra()  something more to show in the lobby; lobbyWho(ps) replaces the list of players there
    screen(G)     what to show; it is rebuilt only when step(G)+key(G) changes */
 'use strict';
 const $=id=>document.getElementById(id), HERE=location.origin+location.pathname;
@@ -58,14 +58,14 @@ function home(){
     el('div',{class:'mid'},P.art?P.art():null,el('div',{},el('h1',{lang:'en'},P.title),el('h3',{style:'margin-top:8px'},L.pitch)),el('ol',{class:'how'},L.how.map(t=>el('li',{},t))),el('div',{class:'col'},inp,el('button',{class:'go',onclick:go},room?L.join:L.make),!room&&old?btn(L.back,()=>{ if(inp.value.trim()) store.set('name',inp.value.trim()); enter(old.room); }):null))];
 }
 const startOr=(label=L.start)=>{ const ps=roster(),n=P.min-ps.length; return n>0?el('p',{class:'say'},L.need(n)):ps[0].id===me?btn(label,begin,'go'):el('p',{class:'say'},L.wait(ps[0].n)); };
-function lobby(){ const ps=roster(); return [topbar('',true),el('div',{class:'mid'},el('h2',{},L.lobby),el('ul',{class:'who'},ps.map((d,i)=>el('li',{},dot(P.inks[i]),el('span',{class:'name'},d.n),d.id===me?el('em',{},L.you):null))),P.lobbyExtra?P.lobbyExtra():null,el('div',{class:'col'},btn(L.share,invite,ps.length<P.min?'go':''),startOr()))]; }
+function lobby(){ const ps=roster(); return [topbar('',true),el('div',{class:'mid'},el('h2',{},L.lobby),P.lobbyWho?P.lobbyWho(ps):el('ul',{class:'who'},ps.map((d,i)=>el('li',{},dot(P.inks[i]),el('span',{class:'name'},d.n),d.id===me?el('em',{},L.you):null))),P.lobbyExtra?P.lobbyExtra():null,el('div',{class:'col'},btn(L.share,invite,ps.length<P.min?'go':''),startOr()))]; }
 function render(){
   let parts,key,G=null;
   if(kicked){ key='kicked'; parts=()=>[el('div',{class:'mid'},el('h2',{},L.moved),btn(L.here,()=>enter(net.room),'go'))]; }
   else if(!net){ key='home'+lang+location.hash; parts=home; }
   else { G=look(); const step=G.ph==='lobby'?'lobby':G.S.rd+G.S.by+P.step(G); if(step!==stepKey){ stepKey=step; stepAt=Date.now(); if(G.S) P.onStep(G); }
     if(asking){ key='ask'; parts=()=>[el('div',{class:'mid'},btn(L.gOn,()=>{ asking=false; render(); },'go'),el('h3',{style:'margin-top:6px'},L.gOther),otherGames(lang,switchTo),el('div',{class:'top'},el('a',{href:'../'},L.gAll),btn(L.leave,()=>{ asking=false; leave(); },'link')))]; }
-    else if(G.ph==='lobby'){ key='lobby|'+[roster().map(d=>d.id+d.n).join(),net.up,lang]; parts=lobby; }
+    else if(G.ph==='lobby'){ key='lobby|'+[roster().map(d=>d.id+d.n+(d.tm??'')).join(),net.up,lang]; parts=lobby; }
     else { key=step+'|'+P.key(G); parts=()=>P.screen(G); } }
   callCard(kicked?null:net,me,lang);
   if(key!==drawn){ const y=scrollY,same=drawn.split('|')[0]===key.split('|')[0]; drawn=key; document.documentElement.lang=lang; document.body.className=(G&&!asking?G.ph:'')+(G&&G.on===me&&!asking?' mine':''); $('app').replaceChildren(...parts().flat().filter(Boolean)); scrollTo(0,same?y:0); }

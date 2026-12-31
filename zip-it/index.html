@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zip It</title>
+<meta name="description" content="Get your team to say the word without using the banned ones. The other team holds the buzzer. An online party game for 4 to 10 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd21f">
+<meta property="og:title" content="Zip It: two teams, banned words, one big buzzer">
+<meta property="og:description" content="Get your team to say the word without using the banned ones.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/zip-it.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffd21f'/%3E%3Crect x='3' y='10' width='26' height='12' rx='6' fill='%23e23a2e'/%3E%3Cpath d='M7 13v6M11 13v6M15 13v6M19 13v6' stroke='%23fff' stroke-width='2.500'/%3E%3Ccircle cx='24' cy='16' r='3' fill='%2315120f'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one-latin.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one-latin-ext.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--red:#d92f24;--blue:#1c56d6;--bg:#ffd21f;--ink:#15120f;--onink:#fff;--paper:#fff;--focus:#1c56d6;--display:Dela,system-ui,sans-serif;--body:Rubik,system-ui,sans-serif}
+/* the whole screen takes the colour of the team that is playing */
+html[data-t="0"]:has(body.ready),html[data-t="0"]:has(body.play){--bg:var(--red);--ink:#fff;--onink:#15120f;--paper:#a81d14;--focus:#ffd21f}
+html[data-t="1"]:has(body.ready),html[data-t="1"]:has(body.play){--bg:var(--blue);--ink:#fff;--onink:#15120f;--paper:#123f9f;--focus:#ffd21f}
+h1{font-size:clamp(66px,22vw,120px);padding-bottom:.13em}.top{white-space:nowrap}.top button,.top a{font-size:16px}h2{font-size:clamp(27px,8vw,42px);line-height:1.1}h3{font-size:21px;line-height:1.2}
+.art svg{width:min(100%,290px)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.teams button{color:#fff;min-height:150px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:5px;align-items:stretch;justify-content:flex-start;min-width:0}.teams button{border:3px solid #fff}.teams .t0{background:var(--red)}.teams .t1{background:var(--blue)}.teams b{font:400 22px/1.1 var(--display)}.teams span{font-size:18px}.teams span.me{background:#fff;color:#15120f;border-radius:9px;padding:1px 9px;margin:0 -9px}.teams small{margin-top:auto;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#clock{font:400 clamp(44px,13vw,60px)/1 var(--display);font-variant-numeric:tabular-nums;min-width:1.7em}#clock.low{animation:lo .5s infinite}@keyframes lo{50%{opacity:.35}}
+.bar b{font:400 24px/1 var(--display)}
+.card{background:#fff;color:#15120f;border-radius:22px;overflow:hidden;text-align:center;flex:1;display:flex;flex-direction:column;max-height:470px}
+.card h2{padding:18px 12px;font-size:clamp(29px,9vw,44px);flex:1.2;display:grid;place-items:center;overflow-wrap:anywhere}
+.card ul{list-style:none;padding:10px 12px 14px;background:#15120f;color:#fff;display:grid;align-content:space-evenly;gap:2px;flex:2;font-size:clamp(20px,6vw,25px);line-height:1.25}
+.card li::before{content:"✕";color:#ff6a5e;margin-right:10px;font-size:.8em}
+.two{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}.two button{min-height:78px}.two .go{font-size:26px}
+#buzz{background:#ffd21f;color:#15120f;font:400 clamp(38px,12vw,58px)/1 var(--display);min-height:min(25vh,170px);border-radius:26px;box-shadow:inset 0 -12px 0 #d9a800}#buzz:active{box-shadow:inset 0 -3px 0 #d9a800;transform:translateY(5px)}
+.guess{text-align:center}.guess h2{font-size:clamp(50px,16vw,84px);animation:pop .8s infinite alternate ease-in-out}@keyframes pop{to{transform:scale(1.06)}}
+#three{font:400 170px/1 var(--display);text-align:center}
+.score{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;color:#fff;text-align:center}.score div{padding:12px 8px}.score .t0{background:var(--red)}.score .t1{background:var(--blue)}.score b{display:block;font:400 54px/1 var(--display)}
+.log{display:grid;gap:6px}.log div{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;background:#fff;border-radius:13px;padding:7px 12px;font-size:18px}.log i{font-style:normal;font-family:var(--display);min-width:1.6em}.log small{font-size:15px}.log .x{background:#15120f;color:#fff}.log .p{opacity:.65}.log button{background:#ffd21f;color:#15120f;min-height:44px;font-size:16px;padding:4px 14px;border-radius:11px}
+.var{background:#15120f;color:#fff;border-radius:20px;padding:16px;text-align:center}.var h2{color:#ffd21f}
+#toast{bottom:auto;top:calc(env(safe-area-inset-top) + 62px);font-size:21px;background:#15120f;color:#fff}
+@media (max-height:680px){.art svg{width:190px}#app{gap:9px}.card h2{padding:9px;font-size:29px}.card ul{font-size:19px;padding:6px}.two button{min-height:62px}#three{font-size:120px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script src="words-tr.js"></script>
+<script src="words-en.js"></script>
+<script>
+'use strict';
+/* One start document per turn: {turn, last, first team to play, side playing, who explains, tm:{id:team}, cards:[word numbers],
+     did:{id: times explained}, tot:[red,blue], ap:[asked the ref already, per team], used, hot: no need to ask if they're ready}
+   r: {go, log:{card place:1 guessed|0 passed}, fin: cards seen when the time ran out, bz:[card places buzzed], ap: card place sent to the ref, up}
+   A player's document also keeps mine.tm, the team they picked. The explainer's phone keeps the time. */
+const pack=t=>t.split('\n').map(l=>{ const [w,b]=l.split(':'); return [w,b.split(',')]; }), WORDS={tr:pack(WORDS_TR),en:pack(WORDS_EN)};
+const TURN=60000, PASSES=3, LOOK=2800, wordOf=(S,p)=>WORDS[S.lang][S.cards[p]]||WORDS[S.lang][0];
+const ART='<svg viewBox="0 0 300 137" aria-hidden="true"><path d="M8 66Q60 4 118 18q32 8 32 8t32-8q58-14 110 48-52 62-142 62T8 66z" fill="#d92f24" stroke="#15120f" stroke-width="9" stroke-linejoin="round"/><path d="M8 66h284" stroke="#15120f" stroke-width="26"/><path d="M26 66h218" stroke="#fff" stroke-width="15" stroke-dasharray="8 7"/><rect x="226" y="48" width="36" height="36" rx="9" fill="#ffd21f" stroke="#15120f" stroke-width="8"/><path d="M244 84v26" stroke="#15120f" stroke-width="20" stroke-linecap="round"/><path d="M244 88v20" stroke="#ffd21f" stroke-width="7" stroke-linecap="round"/></svg>';
+// Who is in which team: their own choice first, then last turn's team, then whichever team is smaller
+function teams(ps,prev={}){ const tm={},n=[0,0],set=(d,t)=>{ tm[d.id]=t; n[t]++; }; for(const d of ps){ const t=d.tm??prev[d.id]; if(t===0||t===1) set(d,t); } for(const d of ps) if(!(d.id in tm)) set(d,n[1]<n[0]?1:0); return tm; }
+const latest=()=>{ const S=newest(); return S?S.tm:{}; };
+function upNext(S,redo){ // the turn after this one, or the same one with somebody else
+  const ps=roster(), tm=teams(ps,S.tm), turn=redo?S.turn:S.turn+1, side=(turn+S.first)%2, did=Object.assign({},S.did); did[S.who]=(did[S.who]||0)+1; const c=ps.filter(d=>tm[d.id]===side&&!(redo&&d.id===S.who)).sort((a,b)=>(did[a.id]||0)-(did[b.id]||0)); return {tm,turn,side,did,who:c[0]&&c[0].id};
+}
+const pickTeam=ps=>{ const tm=teams(ps,latest()); return el('div',{class:'teams'},[0,1].map(t=>el('button',{class:'t'+t,onclick:()=>{ if(tm[me]===t&&mine.tm===t) return; mine.tm=t; beep(t?440:520); push(); }},el('b',{},L.team[t]),ps.filter(d=>tm[d.id]===t).map(d=>el('span',{class:'name'+(d.id===me?' me':'')},d.n)),tm[me]!==t?el('small',{},L.move):null))); };
+// Somebody left and a team is too small to go on: people can change sides in the middle of a game
+const short=()=>{ const tm=Object.values(teams(roster(),latest())), n=tm.filter(t=>t).length; return Math.min(n,tm.length-n)<2; }, fixTeams=()=>short()?[el('p',{class:'say'},L.uneven),pickTeam(roster())]:null;
+const sides=()=>roster().map(d=>d.id+(d.tm??'')).join();
+let startAt=0, quick=false, seenCur=0, cardAt=0, lastTick=0, varFor='', varAt=0;
+const GAME={game:'zipit',title:'Zip It',min:4,max:10,every:150,inks:Array(10).fill('#15120f'),
+ text:{en:{pitch:'Say it without saying it.',how:['Start a voice call, or sit together. Split into two teams.','One of you explains the word without using the banned ones. Their team shouts guesses.','The other team sees the card too. One slip and they hit the buzzer.'],
+   team:['Red','Blue'],move:'Join this team',uneven:'Each team needs at least 2 players',exp:n=>`${n} explains`,ready:'I’m ready',yours:'You’re explaining!',hint:'You’ll have 60 seconds. Don’t let the other team see your screen.',team_:'Listen and shout your guesses. Keep your eyes off the other team’s phones.',riv:'You’ll see the card. Listen for the banned words.',
+   got:'Got it!',pass:n=>`Pass (${n})`,buzz:'ZIP IT!',listen:n=>`Did ${n} say a banned word? Hit it.`,guess:'Shout it!',from:n=>`${n} is explaining`,zip:n=>`${n} hit the buzzer!`,skip:n=>`Skip ${n}`,
+   end:(t,n)=>`${t}: ${n>0?'+':''}${n} point${Math.abs(n)===1?'':'s'}`,by:n=>`${n} buzzed`,ref:'Ask the ref',refhint:'One appeal per team, all game. Win it: +1. Lose it: −2.',look:'The ref is looking…',ok:'The buzz was wrong!',no:'The buzz stands!',word:w=>`“${w}”`,openTurn:'Open the next turn',mynext:'My turn, go',nx:(n,t)=>`Next: ${n}, ${t}`,win:t=>`${t} wins!`,of:(a,b)=>a>b?'Extra time':`Turn ${a} of ${b}`,none:'Not a single card.'},
+  tr:{pitch:'Söylemeden söylet.',how:['Sesli arama açın ya da yan yana oturun. İki takıma ayrılın.','Biriniz kelimeyi yasaklıları kullanmadan anlatır, takımı bağırarak tahmin eder.','Rakip takım da kartı görür. Ağzından kaçırdığın an düğmeye basar.'],
+   team:['Kırmızı','Mavi'],move:'Bu takıma geç',uneven:'Her takımda en az 2 kişi olmalı',exp:n=>`${n} anlatıyor`,ready:'Hazırım',yours:'Sen anlatıyorsun!',hint:'60 saniyen var. Ekranını kendi takımına gösterme.',team_:'Dinle ve tahminini bağır. Rakibin telefonuna bakmak yok.',riv:'Kartı siz de göreceksiniz. Yasak kelimeyi yakalayın.',
+   got:'Bildiler!',pass:n=>`Geç (${n})`,buzz:'YASAK!',listen:n=>`${n} yasak kelime söylerse bas.`,guess:'Tahmin et!',from:n=>`${n} anlatıyor`,zip:n=>`${n} bastı: YASAK!`,skip:n=>`Atla: ${n}`,
+   end:(t,n)=>`${t}: ${n>0?'+':''}${n} puan`,by:n=>`${n} bastı`,ref:'VAR’a git',refhint:'Takım başına oyun boyunca tek itiraz. Haklıysan +1, haksızsan −2.',look:'VAR inceliyor…',ok:'Karar iptal, kelime sayıldı!',no:'Yasaktı! Karar değişmedi.',word:w=>`“${w}”`,openTurn:'Sıradaki turu aç',mynext:'Sıra bende, başla',nx:(n,t)=>`Sırada: ${n}, ${t}`,win:t=>`${t} kazandı!`,of:(a,b)=>a>b?'Uzatma':`Tur ${a}/${b}`,none:'Tek kart bile çıkmadı.'}},
+ art:()=>el('div',{class:'art',html:ART}),
+ lobbyWho:pickTeam,
+ fresh:()=>({log:{},bz:[]}),
+ deal(ps,S,G){
+  const docs=roster(), on=S&&!G.over, hot=quick; quick=false; if(on&&G.ph==='play') return null; const tm=teams(docs,S?S.tm:{}), n=[0,1].map(t=>docs.filter(d=>tm[d.id]===t).length); if(Math.min(...n)<2){ toast(L.uneven); return null; }
+  let x; if(on) x=upNext(S,G.ph==='ready'); else { const first=rand(2), c=docs.filter(d=>tm[d.id]===first); x={tm,turn:0,side:first,did:{},who:c[rand(c.length)].id}; }
+  const W=WORDS[S?S.lang:lang], all=mix(W.map((_,i)=>i),rand), used=S?S.used:[], seen=store.get('seen'+(S?S.lang:lang))||[], cards=[...all.filter(i=>!used.includes(i)&&!seen.includes(i)),...all.filter(i=>!used.includes(i)&&seen.includes(i))].slice(0,24), k=Math.max(...n);
+  return Object.assign(x,{first:on?S.first:x.side,last:on?S.last:2*k*(k<4?2:1),cards,tot:on?G.ph==='end'?G.tot:S.tot:[0,0],ap:on?G.ph==='end'?G.apd:S.ap:[0,0],used:[...used,...(S?S.cards.slice(0,G.cur||0):[])].slice(-(W.length-40)),hot:hot?1:0});
+ },
+ look(S,c){
+  const e=c.R(S.who), bz={}, items=[]; for(const i of c.ids) if(S.tm[i]!==S.side) for(const p of c.R(i).bz||[]) if(!(p in bz)) bz[p]=i;
+  const fin=e.fin, max=fin===undefined?S.cards.length:fin, log=e.log||{}; for(let p=0;p<max;p++){ if(p in bz) items.push([p,'x',bz[p]]); else if(log[p]!==undefined) items.push([p,log[p]?'y':'p']); else break; }
+  const cur=items.length, passed=items.filter(i=>i[1]==='p').length, ended=fin!==undefined||c.ids.some(i=>c.R(i).up), got=items.filter(i=>i[1]==='y').length-items.filter(i=>i[1]==='x').length;
+  const ph=ended?'end':e.go||S.hot?'play':'ready', o={ph,cur,items,passed,got,on:S.who}; if(ph!=='end') return o;
+  let ap=null; if(!S.ap[S.side]) for(const i of c.ids){ const p=c.R(i).ap; if(S.tm[i]===S.side&&p!==undefined&&p in bz&&p<cur){ ap={p,i,ok:seeded(S.by+S.rd+'v'+p)(2)===1}; break; } }
+  const add=ap?ap.ok?2:-1:0, tot=S.tot.slice(), before=S.tot.slice(), apd=S.ap.slice(); before[S.side]+=got; tot[S.side]+=got+add; if(ap) apd[S.side]=1; return Object.assign(o,{ap,add,tot,before,apd,over:S.turn+1>=S.last&&S.turn%2===1&&tot[0]!==tot[1]});
+ },
+ step:G=>G.ph, key:G=>G.ph==='play'?[G.cur,G.passed,net.up,Date.now()<startAt].join():G.ph==='ready'?[net.up,late(G.S.who),sides()].join():[net.up,G.ap&&G.ap.p,looking(G),lang,sides(),upNext(G.S).who,Date.now()-stepAt>25000].join(),
+ onStep(G){
+  document.documentElement.dataset.t=G.S.side; seenCur=G.cur; lastTick=0; if(G.ph==='ready') beep(330,494);
+  else if(G.ph==='play'){ if(!mine.r.t0){ mine.r.t0=Date.now()+(G.cur?0:3000); save(); } startAt=mine.r.t0; }
+  else { tone(220,0,.8,.3,'sawtooth',110); buzz([200,80,200]); const k='seen'+G.S.lang; store.set(k,[...(store.get(k)||[]),...G.S.cards.slice(0,G.cur)].slice(-(WORDS[G.S.lang].length-60))); }
+ },
+ loop(G){
+  if(G.ph==='end'){ if(G.ap&&varFor===G.S.rd+'.'+G.ap.p&&varAt&&!looking(G)){ varAt=0; G.ap.ok?beep(523,659,784,1047):(tone(150,0,.7,.3,'sawtooth',90),buzz(300)); } return; } if(G.ph!=='play') return;
+  const now=Date.now(), left=startAt+TURN-now, s=Math.ceil(left/1000), c=$('clock'), t=$('three'); if(t){ const v=String(Math.max(1,Math.ceil((startAt-now)/1000))); if(t.textContent!==v){ t.textContent=v; tone(440,0,.12,.2); } }
+  if(c){ const v=String(Math.max(0,Math.min(60,s))); if(c.textContent!==v){ c.textContent=v; c.className=s<=10?'low':''; if(s<=10&&s>0&&s!==lastTick){ lastTick=s; tone(880,0,.06,.15,'square'); } } }
+  for(;seenCur<G.cur;seenCur++){ const [,r,who]=G.items[seenCur]; cardAt=now; if(r==='x'){ toast(L.zip(G.nm(who))); tone(140,0,.55,.4,'sawtooth',120); tone(147,0,.55,.35,'square',126); buzz([250,60,250]); } else if(r==='y') beep(784,1047); else tone(330,0,.12,.15); }
+  if(!G.ids.includes(me)) return; if(G.S.who===me){ if((left<=0||G.cur>=G.S.cards.length)&&mine.r.fin===undefined){ mine.r.fin=G.cur; push(); } } else if(left<(net.here(G.S.who)?-7000:-1500)&&!mine.r.up){ mine.r.up=1; push(); }
+ },
+ screen(G){
+  const S=G.S, inn=G.ids.includes(me), mineTurn=S.who===me, rival=inn&&S.tm[me]!==S.side, n=G.nm(S.who);
+  if(G.ph==='ready') return [topbar(L.of(S.turn+1,S.last),true),el('div',{class:'mid'},el('h3',{},L.team[S.side]),el('h2',{style:'font-size:clamp(36px,11vw,58px)'},mineTurn?L.yours:L.exp(n)),el('p',{style:'font-size:20px'},!inn?L.watch:mineTurn?L.hint:rival?L.riv:L.team_),mineTurn?btn(L.ready,()=>{ mine.r.go=1; push(); },'go'):null,late(S.who)&&!mineTurn?[fixTeams(),roster()[0]?.id===me?btn(L.skip(n),begin):null].flat():null)];
+  if(G.ph==='play'){
+   if(Date.now()<startAt) return [topbar('',true),el('div',{class:'mid'},el('div',{id:'three'}),el('p',{class:'say'},mineTurn?L.yours:L.from(n)))];
+   const bar=el('div',{class:'bar'},el('div',{id:'clock'}),el('b',{},(G.got>0?'+':'')+G.got)), W=G.cur<S.cards.length?wordOf(S,G.cur):null, card=()=>W&&el('div',{class:'card'},el('h2',{},W[0]),el('ul',{},W[1].map(w=>el('li',{},w)))), p=G.cur, act=(ms,f)=>()=>{ const H=look(); if(H.ph==='play'&&H.cur===p&&Date.now()-cardAt>ms){ f(); push(); } };
+   if(mineTurn) return [topbar('',true),bar,card(),el('div',{class:'two'},el('button',{id:'pass',disabled:G.passed>=PASSES,onclick:act(300,()=>{ mine.r.log[p]=0; })},L.pass(PASSES-G.passed)),el('button',{id:'got',class:'go',onclick:act(300,()=>{ mine.r.log[p]=1; })},L.got))];
+   if(rival) return [topbar('',true),bar,card(),el('p',{class:'say',style:'font-size:18px'},L.listen(n)),el('button',{id:'buzz',onclick:act(700,()=>{ mine.r.bz.push(p); })},L.buzz)];
+   return [topbar('',true),bar,el('div',{class:'mid guess'},inn?el('h2',{},L.guess):null,el('p',{style:'font-size:21px'},L.from(n)),inn?null:el('p',{},L.watch))];
+  }
+  const wait=looking(G), T=wait?G.before:G.tot, done=G.over&&!wait, sc=el('div',{class:'score'},[0,1].map(t=>el('div',{class:'t'+t},L.team[t],el('b',{},T[t])))), nx=upNext(S), canAsk=inn&&S.tm[me]===S.side&&!S.ap[S.side]&&!G.ap;
+  const log=el('div',{class:'log'},G.items.map(([p,r,who])=>el('div',{class:r},el('i',{},r==='y'?'+1':r==='p'?'0':'−1'),el('span',{},wordOf(S,p)[0],r==='x'?el('small',{style:'display:block'},L.by(G.nm(who))):null),r==='x'&&canAsk?el('button',{onclick:()=>{ if(mine.r.ap===undefined&&look().ph==='end'&&!look().ap){ mine.r.ap=p; push(); } }},L.ref):null)));
+  const ref=G.ap?el('div',{class:'var'},wait?el('h2',{},L.look):[el('p',{},L.word(wordOf(S,G.ap.p)[0])),el('h2',{},G.ap.ok?L.ok:L.no)]):canAsk&&G.items.some(i=>i[1]==='x')?el('p',{class:'say',style:'font-size:17px'},L.refhint):null;
+  return [topbar(L.of(S.turn+1,S.last)),el('div',{class:'mid',style:'justify-content:flex-start'},el('h2',{},done?L.win(L.team[+(G.tot[1]>G.tot[0])]):L.end(L.team[S.side],G.got+(wait?0:G.add))),sc,ref,done||wait?null:short()?fixTeams():nx.who===me?btn(L.mynext,()=>{ quick=true; begin(); },'go'):el('p',{class:'say'},L.nx(G.nm(nx.who)==='?'?(net.docs.get(nx.who)||{}).n:G.nm(nx.who),L.team[nx.side])),
+    !done&&!wait&&!short()&&nx.who!==me&&roster()[0]?.id===me&&Date.now()-stepAt>25000?btn(L.openTurn,begin,'link'):null,
+    done?[pickTeam(roster()),startOr(L.again)]:null,G.items.length?log:el('p',{class:'say'},L.none))];
+ }};
+// The appeal is settled at once, but every phone holds its breath for a moment first
+function looking(G){ if(!G.ap) return false; const k=G.S.rd+'.'+G.ap.p; if(varFor!==k){ varFor=k; varAt=Date.now(); tone(620,0,.3,.2); tone(620,.4,.3,.2); } return varAt>0&&Date.now()-varAt<LOOK; }
+const late=i=>!net.here(i)||Date.now()-stepAt>30000;
+Party(GAME);
+</script>
+</body>
+</html>
