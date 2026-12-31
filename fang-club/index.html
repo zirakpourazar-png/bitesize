@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fang Club</title>
+<meta name="description" content="A vampire lives in your village. Find them before they find you. An online party game for 4 to 10 players, no narrator needed.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1547">
+<meta property="og:title" content="Fang Club: one of you bites">
+<meta property="og:description" content="A vampire lives in your village. Find them before they find you.">
+<meta property="og:image" content="https://zirakpourazar-png.github.io/bitesize/img/fang-club.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1547'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23ffe9a8'/%3E%3Cpath d='M8 15h16l-3 9-3-9h-4l-3 9z' fill='%23c3183b'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../img/icon-180.png">
+<link rel="stylesheet" href="../shared/party.css">
+<style>
+@font-face{font-family:Grenze;src:url(../fonts/grenze-gotisch-latin-800-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Grenze;src:url(../fonts/grenze-gotisch-latin-ext-800-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:600;src:url(../fonts/rubik-latin-ext-600.woff2) format("woff2");font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{--bg:#1d1547;--ink:#fff;--onink:#1d1547;--paper:#372c74;--moon:#ffe9a8;--blood:#c3183b;--focus:#ffe9a8;--display:Grenze,system-ui,serif;--body:Rubik,system-ui,sans-serif}
+/* the sun comes up when the village talks */
+html:has(body.day),html:has(body.vote){--bg:#ffc65c;--ink:#2a1533;--onink:#fff;--paper:#fff0cf;--focus:#c3183b;--moon:#c3183b}
+html{transition:background .9s}
+h1{font-size:clamp(76px,24vw,132px);line-height:.8}h2{font-size:clamp(35px,10.5vw,54px);line-height:1}h3{font-size:28px}input::placeholder{color:#d5cdf5;opacity:1}
+.art svg{width:170px}.top{white-space:nowrap}.top button,.top a{font-size:16px}
+.big{font-size:20px;line-height:1.4}
+.mycard{display:block;width:100%;min-height:104px;border-radius:20px;background:var(--moon);color:#1d1547;text-align:center;padding:14px 16px}.mycard b{display:block;font:400 clamp(36px,11vw,50px)/1 var(--display)}.mycard span{display:block;font-size:17px;line-height:1.3;margin-top:7px}.mycard.shut{background:var(--paper);color:var(--ink);min-height:62px}.mycard.shut b{font-size:27px}body.day .mycard:not(.shut),body.vote .mycard:not(.shut){background:#2a1533;color:#fff}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.pick button{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 13px;min-width:0;position:relative}.pick button.on{background:var(--moon);color:var(--onink)}.pick small{position:absolute;right:10px;bottom:3px;font-size:13px}.pick button.wide{grid-column:1/-1;justify-content:center;min-height:52px}
+#clock{font:400 clamp(52px,15vw,70px)/1 var(--display);text-align:center;font-variant-numeric:tabular-nums}#clock.low{animation:lo 1s infinite}@keyframes lo{50%{opacity:.35}}
+.news{background:#2a1533;color:#fff;border-radius:20px;padding:16px;display:grid;gap:7px;text-align:center}.news h2{color:#ffc65c;font-size:clamp(29px,8.6vw,42px)}body.night .news,body.end .news{background:var(--blood)}body.night .news h2,body.end .news h2{color:#fff}
+.votes{display:grid;gap:5px;font-size:17px}.votes div{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.folk{display:flex;flex-wrap:wrap;gap:7px}.folk span{display:inline-flex;align-items:center;gap:7px;background:var(--paper);border-radius:12px;padding:6px 11px;font-size:16px}.folk span .dot{width:14px;height:14px}.folk span.dead{opacity:.72}.folk span.dead em{font-style:normal;text-decoration:line-through}
+.note{background:var(--paper);border-radius:16px;padding:11px 15px;font-size:17px}.note b{font:400 22px/1.15 var(--display);display:block}
+details{background:var(--paper);border-radius:14px;padding:2px 14px;font-size:16px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}details p{padding-bottom:9px}
+.rows{display:grid;gap:7px}.rows div{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:0 11px;background:var(--paper);border-radius:14px;padding:8px 14px;font-size:18px}.rows em{font-style:normal}.rows em.plus{color:var(--moon)}.rows small{grid-column:2/-1;font-size:15px;opacity:.92}
+@media (max-height:780px){.art svg{width:120px}}@media (max-height:680px){.art svg{width:84px}#app{gap:10px}.mid{gap:12px}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script src="../shared/room.js"></script>
+<script src="../shared/games.js"></script>
+<script src="../shared/party.js"></script>
+<script>
+'use strict';
+/* One start document per game: {role:{id:letter}, tot, seed}. v vampire, d doctor, s seer, k villager, j jester
+   r: {ok: read my card, n:{night:target}, c:{day:asked to vote}, u:{day: the clock ran out here}, v:{day: target or 'x' for nobody}}
+   Nights and days are worked out from those, in order, so every phone tells the same story. Everybody taps something at
+   night, villagers too, so that nobody can be spotted by the tapping. */
+const ART='<svg viewBox="0 0 170 160" aria-hidden="true"><circle cx="85" cy="78" r="70" fill="#ffe9a8"/><circle cx="112" cy="44" r="9" fill="#f2d27c"/><circle cx="50" cy="40" r="6" fill="#f2d27c"/><path d="M28 78q28-20 57-6 29-14 57 6-16 46-57 46T28 78z" fill="#c3183b"/><path d="M40 82q45 12 90 0l-4 10q-41 12-82 0z" fill="#fff"/><path d="M56 90l8 30 9-28zM114 90l-8 30-9-28z" fill="#fff"/><path d="M64 122q-6 10 0 14 6-4 0-14z" fill="#c3183b"/></svg>';
+const LETTERS=n=>[...'v'.repeat(n<7?1:n<10?2:3),'s',...(n>4?['d']:[]),...(n>5?['j']:[])], talkTime=n=>(60+20*n)*1000, NEWS=6500;
+const DIED=[[n=>`${n} didn’t come to breakfast.`,n=>`${n} kahvaltıya gelmedi.`],[n=>`The cock crowed. ${n} didn’t wake up.`,n=>`Horoz öttü, ${n} uyanmadı.`],[n=>`${n} opened the window for some fresh air. Bad idea.`,n=>`${n} hava almak için camı açtı. Kötü fikir.`],[n=>`${n} is a little pale this morning. And not breathing.`,n=>`${n} bu sabah biraz solgun. Nefes de almıyor.`],[n=>`They found ${n} with two small holes in the neck.`,n=>`${n} bulundu. Boynunda iki küçük delik var.`],[n=>`${n} ran out of garlic last night.`,n=>`${n} dün gece sarımsağı bitirmişti.`]];
+const GAME={game:'fang',title:'Fang Club',min:4,max:10,every:250,inks:['#5aa9ff','#ff7a5c','#4fd08a','#c58bff','#ffb52e','#3fc9c9','#ff8fc0','#b8a27e','#9bd14b','#8f9bb3'],
+ text:{en:{pitch:'One of you bites.',how:['Start a voice call or sit together. Everyone gets a secret role.','At night everyone taps a name in silence. The vampire picks a victim.','By day you argue, then vote somebody out of the village. Catch the vampire before nobody is left.'],
+   role:{v:'Vampire',d:'Doctor',s:'Seer',k:'Villager',j:'Jester'},about:{v:'Bite somebody every night. By day, look innocent.',d:'Protect one person every night. Not the same one twice in a row.',s:'Every night you learn whether one person is a vampire.',k:'You have no powers, only a loud voice.',j:'Get yourself voted out by day and you win alone.'},
+   see:'Tap to see your role',hide:'Tap to hide',ok:'Got it',others:(a,b)=>`${a} of ${b} are ready`,packed:l=>`In this village: ${l}`,
+   night:n=>`Night ${n}`,ask:{v:'Who will you bite?',d:'Who will you protect?',s:'Whose secret do you want?',k:'Who do you suspect?',j:'Who do you suspect?'},sure:'That’s my pick',asleep:'The village sleeps. Not a word!',nleft:(a,b)=>`${a} of ${b} have picked`,mates:n=>`The other vampire: ${n}`,yes:n=>`${n} is a vampire!`,no:n=>`${n} is not a vampire`,
+   alive:'Nobody died tonight!',saved:'The vampire went hungry.',was:(n,r)=>`${n} was: ${r}`,think:n=>`Villagers lay awake thinking about ${n}.`,talk:'Talk! Who is it?',tovote:'Vote now',called:(a,b)=>`${a} of ${b} want to vote`,
+   who:'Who has to go?',nobody:'Nobody',vleft:(a,b)=>`${a} of ${b} have voted`,out:n=>`${n} is out!`,stay:'Nobody was thrown out',tie:'The vote was split.',skip:n=>`Skip ${n}`,
+   dead:'You’re a ghost',ghost:'You see everything now. Don’t tell! Once a night you can scare somebody.',boo:'Tap a name to scare them',booed:'A cold hand on your shoulder…',did:n=>`You scared ${n}`,log:'What happened so far',logn:(n,t)=>`Night ${n}: ${t}`,logd:(n,t)=>`Day ${n}: ${t}`,none:'nobody died',
+   win:{v:'The vampires win!',k:'The village wins!',j:n=>`${n} fooled the village!`},winv1:'The vampire wins!',next:'New game',dayn:n=>`Day ${n}`},
+  tr:{pitch:'Biriniz ısırıyor.',how:['Sesli arama açın ya da yan yana oturun. Herkese gizli bir rol gelir.','Gece herkes sessizce bir isme dokunur. Vampir kurbanını seçer.','Gündüz tartışır, birini köyden kovarsınız. Kimse kalmadan vampiri bulun.'],
+   role:{v:'Vampir',d:'Doktor',s:'Gözcü',k:'Köylü',j:'Soytarı'},about:{v:'Her gece birini ısır. Gündüz masum görün.',d:'Her gece birini koru. Aynı kişi iki gece üst üste olmaz.',s:'Her gece bir kişinin vampir olup olmadığını öğrenirsin.',k:'Gücün yok, sesin var. Bağır.',j:'Gündüz kendini kovdurursan tek başına kazanırsın.'},
+   see:'Rolünü görmek için dokun',hide:'Gizlemek için dokun',ok:'Anladım',others:(a,b)=>`Hazır olanlar: ${a}/${b}`,packed:l=>`Bu köyde: ${l}`,
+   night:n=>`${n}. gece`,ask:{v:'Kimi ısıracaksın?',d:'Kimi koruyacaksın?',s:'Kimin sırrına bakacaksın?',k:'Kimden şüpheleniyorsun?',j:'Kimden şüpheleniyorsun?'},sure:'Seçimim bu',asleep:'Köy uyuyor. Tek kelime yok!',nleft:(a,b)=>`Seçenler: ${a}/${b}`,mates:n=>`Diğer vampir: ${n}`,yes:n=>`${n} vampir!`,no:n=>`${n} vampir değil`,
+   alive:'Bu gece kimse ölmedi!',saved:'Vampir aç kaldı.',was:(n,r)=>`${n} aslında: ${r}`,think:n=>`Gece köylülerin aklında ${n} vardı.`,talk:'Tartışın! Kim bu?',tovote:'Oylamaya geçelim',called:(a,b)=>`Oylama isteyen: ${a}/${b}`,
+   who:'Köyden kim gidecek?',nobody:'Kimse gitmesin',vleft:(a,b)=>`Oy verenler: ${a}/${b}`,out:n=>`${n} köyden kovuldu!`,stay:'Kimse kovulmadı',tie:'Oylar bölündü.',skip:n=>`Atla: ${n}`,
+   dead:'Artık hayaletsin',ghost:'Her şeyi görüyorsun ama söylemek yok! Gecede bir kez birini korkutabilirsin.',boo:'Korkutmak için bir isme dokun',booed:'Omzunda soğuk bir el…',did:n=>`Korkuttun: ${n}`,log:'Şu ana kadar olanlar',logn:(n,t)=>`${n}. gece: ${t}`,logd:(n,t)=>`${n}. gün: ${t}`,none:'ölen yok',
+   win:{v:'Vampirler kazandı!',k:'Köy kazandı!',j:n=>`${n} bütün köyü kandırdı!`},winv1:'Vampir kazandı!',next:'Yeni oyun',dayn:n=>`${n}. gün`}},
+ art:()=>el('div',{class:'art',html:ART}),
+ fresh:()=>({n:{},c:{},u:{},v:{}}),
+ deal(ps,S,G){ if(S&&G.ph!=='end') return null; const L_=LETTERS(ps.length); while(L_.length<ps.length) L_.push('k'); const ids=mix(ps.map(p=>p[0]),rand); return {role:Object.fromEntries(ids.map((id,i)=>[id,L_[i]])),seed:token(6),tot:S?G.tot:{}}; },
+ look(S,c){
+  const role=S.role, R=c.R, off=k=>c.skip.has(k), log=[], fate={}, notes=[]; let alive=c.ids.slice();
+  const got=(t,k)=>i=>(R(i)[t]||{})[k], left=(t,k)=>alive.filter(i=>got(t,k)(i)==null&&!off(t+k+i)), at=(ph,k,wait,x)=>Object.assign({ph,k,wait,alive,fate,log,notes,role},x);
+  const top=l=>{ const n={}; for(const x of l) if(x!=null) n[x]=(n[x]||0)+1; const m=Math.max(0,...Object.values(n)); return [Object.keys(n).filter(x=>n[x]===m).sort(),n]; };
+  const over=()=>{ const v=alive.filter(i=>role[i]==='v').length; return !v?'k':v>=alive.length-v?'v':null; };
+  const end=(win,k,who)=>{ const add={},tot=Object.assign({},S.tot); for(const i of c.ids){ add[i]=win==='j'?(i===who?3:0):win==='v'?(role[i]==='v'?3:0):role[i]!=='v'&&role[i]!=='j'?1+(fate[i]?0:1):0; tot[i]=(tot[i]||0)+add[i]; } return at('end',k,[],{win,who,add,tot}); };
+  let w=c.ids.filter(i=>!R(i).ok&&!off('r'+i)); if(w.length) return at('role',0,w);
+  for(let k=1;k<30;k++){
+   w=left('n',k); if(w.length) return at('night',k,w);
+   const N=got('n',k), V=alive.filter(i=>role[i]==='v'), [b]=top(V.map(N)), bite=b.length?b[seeded(S.seed+k)(b.length)]:null, doc=alive.find(i=>role[i]==='d'), seer=alive.find(i=>role[i]==='s'), [sus]=top(alive.filter(i=>role[i]==='k').map(N));
+   if(seer&&N(seer)!=null) notes.push([k,N(seer),role[N(seer)]==='v']); const dead=bite&&!(doc&&N(doc)===bite)?bite:null; log.push({t:'n',k,dead,sus:sus.length===1?sus[0]:null}); if(dead){ fate[dead]='n'; alive=alive.filter(i=>i!==dead); } let o=over(); if(o) return end(o,k);
+   const calls=alive.filter(i=>got('c',k)(i)).length, need=Math.floor(alive.length/2)+1; if(calls<need&&!off('u'+k)&&!c.ids.some(i=>got('u',k)(i))) return at('day',k,[],{calls,need});
+   w=left('v',k); if(w.length) return at('vote',k,w);
+   const votes=alive.map(i=>[i,got('v',k)(i)]).filter(v=>v[1]!=null), [t]=top(votes.map(v=>v[1])), out=t.length===1&&t[0]!=='x'?t[0]:null; log.push({t:'d',k,out,votes,tie:t.length>1}); if(out){ fate[out]='d'; alive=alive.filter(i=>i!==out); if(role[out]==='j') return end('j',k,out); } o=over(); if(o) return end(o,k);
+  }
+  return end('v',30);
+ },
+ step:G=>G.ph+G.k, key(G){ const r=mine.r, d=[net.up,open_,fresh(G),(G.wait||[]).filter(late).join('.')]; return (G.ph==='role'?[...d,r.ok]:G.ph==='night'?[...d,r.n[G.k],pick_,scared,vamps(G).map(i=>(G.R(i).n||{})[G.k]).join('.')]:G.ph==='day'?[...d,r.c[G.k]]:G.ph==='vote'?[...d,r.v[G.k],pick_]:[roster().map(d=>d.id),lang,net.up,fresh(G)]).join(); },
+ onStep(G){
+  pick_=null; scared=false; open_=false; const l=G.log[G.log.length-1]; if(G.ph==='role') beep(196,233,294);
+  else if(G.ph==='night'){ [196,185,175].forEach((h,i)=>tone(h,i*.4,.7,.25,'sine')); if(l&&l.out) buzz(150); }
+  else if(G.ph==='day'){ if(!mine.r.t||mine.r.t[0]!==G.k){ mine.r.t=[G.k,Date.now()]; save(); } if(l.dead){ tone(140,0,1.1,.3,'sawtooth',70); buzz([200,80,300]); } else beep(523,659,784,1047); }
+  else if(G.ph==='vote'){ tone(196,0,.5,.3,'sawtooth'); tone(196,.55,.5,.3,'sawtooth'); buzz([120,80,120]); } else beep(...(G.win==='k'?[523,659,784,1047]:[392,370,330,262]));
+ },
+ live(id,o){ if(o.boo===me&&!boos.has(o.k)&&/^[a-z0-9]{6}$/.test(o.k)){ boos.add(o.k); const G=look(); if(G.ph!=='night') return; toast(L.booed); tone(900,0,.9,.3,'sine',160); tone(953,0,.9,.25,'sine',150); buzz([60,40,60,40,300]); } },
+ loop(G){
+  const e=$('count'), n=G.alive.length; if(G.ph==='day'){ const ms=Math.max(0,talkTime(n)-(Date.now()-mine.r.t[1])), s=Math.ceil(ms/1000), c=$('clock'); if(c){ const t=Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); if(c.textContent!==t){ c.textContent=t; c.className=s<=20?'low':''; if(s<=5&&s>0) tone(880,0,.06,.15,'square'); } } if(e) e.textContent=G.calls?L.called(G.calls,G.need):''; if(!ms&&G.ids.includes(me)&&!mine.r.u[G.k]){ mine.r.u[G.k]=1; push(); } }
+  else if(e){ const all=G.ph==='role'?G.ids.length:n, t=(G.ph==='role'?L.others:G.ph==='night'?L.nleft:L.vleft)(all-G.wait.length,all); if(e.textContent!==t) e.textContent=t; }
+ },
+ screen(G){
+  const S=G.S, inn=G.ids.includes(me), my=G.role[me], live=G.alive.includes(me), k=G.k, r=mine.r, bar=topbar(G.ph==='day'||G.ph==='vote'?L.dayn(k):G.ph==='night'?L.night(k):'',G.ph!=='end');
+  if(!inn&&G.ph!=='end') return [bar,el('div',{class:'mid'},el('div',{class:'art',html:ART}),el('h2',{},L.watch))];
+  const letter={role:'r',night:'n'+k,vote:'v'+k}[G.ph], skips=(G.wait||[]).filter(i=>i!==me&&late(i)).map(i=>btn(L.skip(G.nm(i)),()=>{ r.skip.push(letter+i); push(); },'link'));
+  const mates=vamps(G).filter(i=>i!==me), card=()=>el('button',{class:'mycard'+(open_?'':' shut'),onclick:()=>{ open_=!open_; tone(open_?300:220,0,.1,.15); render(); }},open_?[el('b',{},L.role[my]),el('span',{},L.about[my]),my==='v'&&mates.length?el('span',{},L.mates(mates.map(G.nm).join(', '))):null].filter(Boolean):el('b',{},L.see));
+  const notes=G.notes.length&&my==='s'&&live&&open_?el('div',{class:'note'},G.notes.map(n=>el('b',{},n[2]?L.yes(G.nm(n[1])):L.no(G.nm(n[1]))))):null;
+  const folk=el('div',{class:'folk'},G.ids.map(i=>el('span',{class:G.fate[i]?'dead':''},dot(G.ink(i)),el('em',{style:'font-style:normal'},G.nm(i)),G.fate[i]||!live?L.role[G.role[i]]:null)));
+  const past=G.log.length>1?el('details',{},el('summary',{},L.log),G.log.map(l=>el('p',{},l.t==='n'?L.logn(l.k,l.dead?`${G.nm(l.dead)} (${L.role[G.role[l.dead]]})`:L.none):[L.logd(l.k,l.out?`${G.nm(l.out)} (${L.role[G.role[l.out]]})`:L.stay)+'. '+l.votes.map(v=>`${G.nm(v[0])} → ${v[1]==='x'?L.nobody:G.nm(v[1])}`).join(', ')]))):null;
+  if(G.ph==='role') return [bar,el('div',{class:'mid'},card(),r.ok?el('p',{class:'say'},L.asleep):btn(L.ok,()=>{ if(!open_){ open_=true; render(); return; } r.ok=1; open_=false; push(); },'go',!open_),el('p',{class:'say',id:'count'}),el('p',{class:'say',style:'font-size:17px'},L.packed([...'vsdjk'].map(x=>[x,G.ids.filter(i=>G.role[i]===x).length]).filter(x=>x[1]).map(x=>(x[1]>1?x[1]+' ':'')+L.role[x[0]].toLocaleLowerCase(lang)).join(', '))),skips)];
+  const grid=(ids,on,f,mark)=>el('div',{class:'pick'},ids.map(i=>el('button',{class:on===i?'on':'','aria-pressed':String(on===i),onclick:()=>f(i)},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),mark&&mark(i)?el('small',{},mark(i)):null)));
+  if(G.ph==='night'){
+   if(fresh(G)) return [bar,el('div',{class:'mid'},verdict(G))];
+   if(!live) return [bar,el('div',{class:'mid'},el('h2',{},L.dead),el('p',{class:'big'},L.ghost),folk,scared?null:[el('p',{class:'say'},L.boo),grid(G.alive,null,i=>{ scared=true; const k=token(6); for(const t of [0,300]) setTimeout(()=>net&&net.say({boo:i,k}),t); toast(L.did(G.nm(i))); render(); })],el('p',{class:'say',id:'count'}),skips)];
+   const did=r.n[k]!=null, can=G.alive.filter(i=>my==='d'?r.n[k-1]!==i:i!==me&&!(my==='v'&&G.role[i]==='v')), seen=did&&my==='s'?r.n[k]:null;
+   return [bar,el('div',{class:'mid'},did?[el('h2',{style:'text-align:center'},L.asleep),seen?el('div',{class:'note',style:'text-align:center'},el('b',{},G.role[seen]==='v'?L.yes(G.nm(seen)):L.no(G.nm(seen)))):null]:[el('h2',{},L.ask[my]),grid(can,pick_,i=>{ pick_=i; tone(330,0,.05,.08); render(); },i=>my==='v'&&mates.filter(m=>(G.R(m).n||{})[k]===i).map(G.nm).join(', ')),btn(L.sure,()=>{ if(pick_===null) return; r.n[k]=pick_; pick_=null; push(); },'go',pick_===null)],el('p',{class:'say',id:'count'}),skips)];
+  }
+  if(G.ph==='day') return [bar,verdict(G),el('div',{id:'clock'}),el('h3',{style:'text-align:center'},L.talk),live?card():el('p',{class:'say'},L.dead),notes,live?el('button',{class:'go',disabled:!!r.c[k],onclick:()=>{ r.c[k]=1; beep(520); push(); }},L.tovote):null,el('p',{class:'say',id:'count'}),folk,past];
+  if(G.ph==='vote') return [bar,el('div',{class:'mid'},el('h2',{style:'text-align:center'},L.who),live?r.v[k]!=null?el('p',{class:'say big'},r.v[k]==='x'?L.nobody:G.nm(r.v[k])):[grid(G.alive.filter(i=>i!==me),pick_,i=>{ pick_=i; tone(330,0,.05,.08); render(); }),el('div',{class:'pick'},el('button',{class:'wide'+(pick_==='x'?' on':''),onclick:()=>{ pick_='x'; render(); }},L.nobody)),btn(L.sure,()=>{ if(pick_===null) return; r.v[k]=pick_; pick_=null; push(); },'go',pick_===null)]:folk,el('p',{class:'say',id:'count'}),skips)];
+  const nv=G.ids.filter(i=>G.role[i]==='v').length; if(fresh(G)) return [bar,el('div',{class:'mid'},verdict(G))];
+  return [bar,el('div',{class:'mid'},el('h2',{},G.win==='j'?L.win.j(G.nm(G.who)):G.win==='v'&&nv<2?L.winv1:L.win[G.win]),el('div',{class:'rows'},[...G.ids].sort((a,b)=>G.tot[b]-G.tot[a]).map(i=>el('div',{},dot(G.ink(i)),el('span',{class:'name'},G.nm(i)),el('em',{class:'plus'},G.add[i]?'+'+G.add[i]:''),el('em',{},G.tot[i]),el('small',{},L.role[G.role[i]])))),startOr(L.next),past)];
+ }};
+let open_=false, pick_=null, scared=false; const boos=new Set(), late=i=>!net.here(i)||Date.now()-stepAt>45000, vamps=G=>G.alive.filter(i=>G.role[i]==='v');
+// The outcome of the vote (or the last night) fills the screen for a moment before the next step
+const fresh=G=>(G.ph==='night'&&G.k>1||G.ph==='end')&&Date.now()-stepAt<NEWS;
+function verdict(G){
+ const l=G.log[G.log.length-1], who=l.t==='n'?l.dead:l.out, n=who&&G.nm(who), was=who?el('p',{class:'big'},L.was(n,L.role[G.role[who]])):null;
+ if(l.t==='n') return el('div',{class:'news'},el('h2',{},who?DIED[seeded(G.S.seed+'m'+l.k)(DIED.length)][lang==='tr'?1:0](n):L.alive),was||el('p',{class:'big'},L.saved),l.sus?el('p',{},L.think(G.nm(l.sus))):null);
+ return el('div',{class:'news'},el('h2',{},who?L.out(n):L.stay),was||(l.tie?el('p',{class:'big'},L.tie):null),el('div',{class:'votes'},l.votes.map(v=>el('div',{},dot(G.ink(v[0])),G.nm(v[0]),'→',v[1]==='x'?L.nobody:[dot(G.ink(v[1])),G.nm(v[1])]))));
+}
+Party(GAME);
+</script>
+</body>
+</html>
