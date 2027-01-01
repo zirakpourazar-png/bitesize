@@ -29,6 +29,10 @@ h1{font:400 clamp(72px,19vw,190px)/1.1 "Bagel Fat One",system-ui,sans-serif;lett
   mask:radial-gradient(circle .15em at calc(100% - .05em) .36em,#0000 98%,#000),radial-gradient(circle .13em at calc(100% - .2em) .24em,#0000 98%,#000),radial-gradient(circle .12em at calc(100% - .03em) .54em,#0000 98%,#000);mask-composite:intersect}
 header p{margin-top:8px;font-size:clamp(20px,2.6vw,27px);line-height:1.3;font-weight:650;max-width:24em}
 main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+/* solo or with friends */
+.show{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}.show button{font:800 19px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--plum);background:#ffffff8c;border:0;border-radius:16px;padding:15px 20px;min-height:50px;cursor:pointer}.show button[aria-pressed=true]{background:var(--plum);color:#fff}.show button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+@media (max-width:460px){.show{gap:8px}.show button{flex:1 1 auto;padding:15px 12px;font-size:18px}}
+.game[hidden]{display:none!important}
 /* each game is a tile with a bite missing from its corner */
 .game{--r:30px;display:flex;flex-direction:column;background:var(--milk);border-radius:26px;overflow:hidden;color:inherit;text-decoration:none;
   -webkit-mask:radial-gradient(circle var(--r) at calc(100% - 14px) 46px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*.92) at calc(100% - 56px) 12px,#0000 98%,#000),radial-gradient(circle calc(var(--r)*1.15) at calc(100% - 16px) 6px,#0000 98%,#000);-webkit-mask-composite:source-in;
@@ -41,7 +45,7 @@ h2{font:400 clamp(28px,3.4vw,36px)/1.05 "Bagel Fat One",system-ui,sans-serif;let
 .go{grid-column:2;grid-row:1/4;background:var(--lime);border-radius:16px;padding:14px 24px;font-weight:800;font-size:20px;transition:transform .15s}
 .game:hover .go{transform:scale(1.07)}
 .game:focus-visible{outline:none}.game:focus-visible .go{outline:4px solid var(--plum);outline-offset:3px}
-@media (min-width:940px){.game:first-child:nth-last-child(odd){grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr}.game:first-child:nth-last-child(odd) .txt{align-content:center;padding:30px 40px}.game:first-child:nth-last-child(odd) h2{font-size:52px}.game:first-child:nth-last-child(odd) p{font-size:21px}.game:first-child:nth-last-child(odd) .go{grid-area:auto;justify-self:start;margin-top:16px}}
+@media (min-width:940px){.game.wide{grid-column:1/-1;display:grid;grid-template-columns:1.15fr 1fr}.game.wide .txt{align-content:center;padding:30px 40px}.game.wide h2{font-size:52px}.game.wide p{font-size:21px}.game.wide .go{grid-area:auto;justify-self:start;margin-top:16px}}
 footer{margin-top:auto;padding:34px 0 calc(env(safe-area-inset-bottom) + 30px);font-weight:600;font-size:16px}
 @media (max-width:460px){.txt{padding:16px 18px 20px}.go{padding:12px 18px;font-size:18px}}
 @media (prefers-reduced-motion:reduce){.go{transition:none}}
@@ -52,68 +56,79 @@ footer{margin-top:auto;padding:34px 0 calc(env(safe-area-inset-bottom) + 30px);f
   <h1>bitesize</h1>
   <p>Small games for a short break. Free, no sign-up, nothing to download.</p>
 </header>
+<div class="in show" role="group" aria-label="Show games" hidden><button data-p="">All</button><button data-p="solo">Solo</button><button data-p="multiplayer">Multiplayer</button></div>
 <main class="in">
-  <a class="game" href="guilty/">
+  <a class="game" data-p="solo" href="hang-on/">
+    <img src="img/hang-on.jpg" width="1200" height="750" alt="A sloth in a party hat swings on a green vine between hooks, above spinning saws">
+    <div class="txt"><h2>Hang On</h2><p>A sloth in a hurry. Hold to grab, let go to fly, and don’t look down.</p><small>1 player, about 1 minute</small><span class="go">Play</span></div>
+  </a>
+  <a class="game" data-p="multiplayer" href="guilty/">
     <img src="img/guilty.jpg" width="1200" height="750" alt="The scales of justice, an exhibit reading a love letter to a fridge, and a red guilty stamp">
     <div class="txt"><h2>Guilty!</h2><p>A silly crime, a prosecutor, a lawyer and evidence that makes no sense.</p><small>Together or on a voice call, 3 to 9 players, about 4 minutes a case</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="going-once/">
+  <a class="game" data-p="multiplayer" href="going-once/">
     <img src="img/going-once.jpg" width="1200" height="750" alt="An auctioneer’s hammer beside two tags: you paid 85, real value minus 30">
     <div class="txt"><h2>Going Once</h2><p>Secret bids on ridiculous things. One of you knows what they’re really worth.</p><small>Together or on a voice call, 3 to 8 players, about 10 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="last-orders/">
+  <a class="game" data-p="multiplayer" href="last-orders/">
     <img src="img/last-orders.jpg" width="1200" height="750" alt="A steaming frying pan with an egg next to an order that says one burger, one omelette, two fish, now">
     <div class="txt"><h2>Last Orders</h2><p>One kitchen, spread over all your phones. Shout, chop, fry, serve.</p><small>Everybody on one team, together or on a call, 2 to 8 players, 3 minutes a day</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="wrong-wire/">
+  <a class="game" data-p="multiplayer" href="wrong-wire/">
     <img src="img/wrong-wire.jpg" width="1200" height="750" alt="A bomb with a red timer and coloured wires, next to a page of a manual saying which wire to cut">
     <div class="txt"><h2>Wrong Wire</h2><p>One of you sees the bomb. The others have the manual. Talk fast.</p><small>Together or on a voice call, 2 to 8 players, four levels, 8 to 14 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="fang-club/">
+  <a class="game" data-p="multiplayer" href="fang-club/">
     <img src="img/fang-club.jpg" width="1200" height="750" alt="A grinning moon with vampire fangs over a sleeping village, one house with red windows">
     <div class="txt"><h2>Fang Club</h2><p>A vampire lives in your village. Find them before they find you.</p><small>Together or on a voice call, 4 to 10 players, about 8 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="great-minds/">
+  <a class="game" data-p="multiplayer" href="great-minds/">
     <img src="img/great-minds.jpg" width="1200" height="750" alt="Two smiling faces share one light bulb, but one answered mushroom and the other pineapple">
     <div class="txt"><h2>Great Minds</h2><p>You and your partner get the same question. Write the same answer without a word.</p><small>Online, 3 to 9 players in changing pairs, about 7 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="zip-it/">
+  <a class="game" data-p="multiplayer" href="zip-it/">
     <img src="img/zip-it.jpg" width="1200" height="750" alt="A pair of red lips closed with a zip, next to a card with the word pizza and five banned words">
     <div class="txt"><h2>Zip It</h2><p>Get your team to say the word without the banned ones. The other team holds the buzzer.</p><small>Two teams, together or on a voice call, 4 to 10 players, about 12 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="cover-story/">
+  <a class="game" data-p="multiplayer" href="cover-story/">
     <img src="img/cover-story.jpg" width="1200" height="750" alt="A spy in a hat and round glasses peeking over a row of cards, one of them marked with a question mark">
     <div class="txt"><h2>Cover Story</h2><p>Everybody knows where you are, except the spy. Ask, bluff and find them.</p><small>Online on a voice call, 3 to 8 players, about 6 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="you-obviously/">
+  <a class="game" data-p="multiplayer" href="you-obviously/">
     <img src="img/you-obviously.jpg" width="1200" height="750" alt="Three cartoon hands all pointing at the same worried yellow face">
     <div class="txt"><h2>You, Obviously</h2><p>Who dies first in a zombie film? Everyone points at a friend in secret.</p><small>Online, 3 to 8 players, about 5 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="sticky-fingers/">
+  <a class="game" data-p="multiplayer" href="sticky-fingers/">
     <img src="img/sticky-fingers.jpg" width="1200" height="750" alt="A museum from above: two thieves crowd one room, a third has the crown to himself, and the guard is near">
     <div class="txt"><h2>Sticky Fingers</h2><p>Rob a museum with friends. Everyone moves in secret, and two thieves in one room get nothing.</p><small>Online, 2 to 6 players, about 4 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="sinking-feeling/">
+  <a class="game" data-p="multiplayer" href="sinking-feeling/">
     <img src="img/sinking-feeling.jpg" width="1200" height="750" alt="A little orange ship tilting into the waves next to a card that says fog horn, push it">
     <div class="txt"><h2>Sinking Feeling</h2><p>Your orders are for somebody else’s controls. Shout them before the ship goes down.</p><small>Online on a voice call, 2 to 8 players, about 5 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="sketchy/">
+  <a class="game" data-p="multiplayer" href="sketchy/">
     <img src="img/sketchy.jpg" width="1200" height="750" alt="A cat drawn in four colours, one line per player, with one line that makes no sense">
     <div class="txt"><h2>Sketchy</h2><p>Everyone draws the same thing, one line each. One of you has no idea what it is.</p><small>Online, 3 to 8 players, about 3 minutes a round</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="short-fuse/">
+  <a class="game" data-p="multiplayer" href="short-fuse/">
     <img src="img/short-fuse.jpg" width="1200" height="750" alt="A lit cartoon bomb flying between four players, and a tomato splat">
     <div class="txt"><h2>Short Fuse</h2><p>Finish the tiny task, throw the bomb at a friend, hope it goes off there.</p><small>Online, 2 to 8 players, about 4 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="crown-and-rubble/">
+  <a class="game" data-p="solo multiplayer" href="crown-and-rubble/">
     <img src="img/crown-and-rubble.jpg" width="1200" height="750" alt="A bomb goes off on a stone castle with a king inside">
     <div class="txt"><h2>Crown and Rubble</h2><p>Build a castle around your king, then knock down theirs.</p><small>Alone or online with a friend, about 5 minutes</small><span class="go">Play</span></div>
   </a>
-  <a class="game" href="gap-rush/">
+  <a class="game" data-p="solo" href="gap-rush/">
     <img src="img/gap-rush.jpg" width="1200" height="750" alt="A yellow car waits for a gap in night traffic, seen from above">
     <div class="txt"><h2>Gap Rush</h2><p>Hold to speed up, let go to brake. Slip through the traffic.</p><small>1 player, about 1 minute</small><span class="go">Play</span></div>
   </a>
 </main>
 <footer class="in">Your progress is saved on this device only.</footer>
+<script>
+// Solo, multiplayer or everything. The choice sits in the address, so it can be shared and the back button works
+(()=>{ const bar=document.querySelector('.show'), cards=[...document.querySelectorAll('.game')];
+  const show=()=>{ const p=location.hash.slice(1), on=['solo','multiplayer'].includes(p)?p:''; for(const b of bar.children) b.setAttribute('aria-pressed',String(b.dataset.p===on)); for(const c of cards){ c.hidden=!!on&&!c.dataset.p.split(' ').includes(on); c.classList.remove('wide'); } const v=cards.filter(c=>!c.hidden); if(v.length%2) v[0].classList.add('wide'); };
+  bar.hidden=false; bar.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; history.replaceState(null,'',b.dataset.p?'#'+b.dataset.p:location.pathname+location.search); show(); }; addEventListener('hashchange',show); show(); })();
+</script>
 </body>
 </html>
